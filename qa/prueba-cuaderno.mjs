@@ -195,7 +195,7 @@ await espera(1500);
 r = await api("admin?t=cuaderno&g=" + gid, prof.j.token);
 const c = r.j.cuaderno;
 const cEx = c.cols.find(x => x.n === "Examen tema 1"), cEp = c.cols.find(x => x.n === "Exposición tema 3"), catT = c.cats.find(x => x.id === "trabajos");
-ok(c.cols.length === 2 && c.notas[cEx.id]["ana" + id] === 8 && c.asis[dia(0)]["max" + id] === "r" && c.pts.length >= 7 && c.plano.s["ana" + id] !== undefined && c.nom["ana" + id] === "Ana García", "en el servidor: columna, notas, asistencia, puntos, plano y nombre");
+ok(c.cols.length === 2 && c.notas[cEx.id]["ana" + id] === 8 && c.asis[dia(0)]["max" + id] === "r" && c.pts.length >= 7 && c.plano.L.find(d => d.id === c.plano.act).s["ana" + id] !== undefined && c.nom["ana" + id] === "Ana García", "en el servidor: columna, notas, asistencia, puntos, plano y nombre");
 ok(/^r/.test(catT.rub) && c.rub[catT.rub].niv[0].v === 9 && c.rn[cEp.id].r === catT.rub && c.rn[cEp.id].s["leo" + id].k4 === 3 && c.notas[cEp.id]["ana" + id] === 6.7 && /^r/.test(c.cats.find(x => x.id === "examenes").rub) && Object.keys(c.rub).length === 2,
   "en el servidor: rúbricas (la copia cambiada y la de la IA; las hechas, solo por su id), niveles elegidos y notas");
 ok(c.franjas.f.length === 5 && c.franjas.f[2].n === "Bien alto" && c.franjas.f[4].no === true && c.franjas.que === "trabajos", "en el servidor: las franjas del informe de la clase");
