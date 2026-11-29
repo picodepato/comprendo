@@ -56,7 +56,7 @@ const STR = {
     paso1: "1. Copy this prompt", paso1b: "Paste it into any AI (ChatGPT, Claude, Gemini, Copilot…) and add a photo of the textbook page or paste the text.",
     cuantas: "Questions", idioma: "Language", mismo: "Same as the text", nivel: "Level or year (optional)", nivelej: "e.g. Year 8, A2…",
     extra: "Anything else (optional)", extraej: "e.g. only unit 3, hard questions…", vf: "Some true/false",
-    copiar: "📋 Copy the prompt", paso2: "2. Paste the AI's answer here", pegaej: "TÍTULO: …\n---\nPREGUNTA: …\nA) …\nB) …\nC) …\nD) …\nCORRECTA: A\nTIEMPO: 20\n---",
+    copiar: "📋 Copy the prompt", paso2: "2. Paste the AI's answer here", pegaej: "TITLE: …\n---\nQUESTION: …\nA) …\nB) …\nC) …\nD) …\nCORRECT: A\nTIME: 20\n---",
     leer: "Create the quiz", nada: "I couldn't find any questions. Check you pasted the whole answer, with the PREGUNTA / A) B) C) D) / CORRECTA format.",
     avisos: "These questions couldn't be read and were skipped:", a_pocas: "missing answers", a_sincorrecta: "missing CORRECTA",
     formato: "See the format", formatop: "You can also write it yourself in this format:",
@@ -89,7 +89,7 @@ const STR = {
     paso1: "1. Copia aquest prompt", paso1b: "Enganxa'l a qualsevol IA (ChatGPT, Claude, Gemini, Copilot…) i afegeix la foto de la pàgina del llibre o enganxa el text.",
     cuantas: "Preguntes", idioma: "Llengua", mismo: "La del text", nivel: "Nivell o curs (opcional)", nivelej: "p. ex. 2n d'ESO, A2…",
     extra: "Alguna cosa més (opcional)", extraej: "p. ex. només del tema 3, preguntes difícils…", vf: "Alguna de vertader/fals",
-    copiar: "📋 Copiar el prompt", paso2: "2. Enganxa aquí el que et respongui la IA", pegaej: "TÍTULO: …\n---\nPREGUNTA: …\nA) …\nB) …\nC) …\nD) …\nCORRECTA: A\nTIEMPO: 20\n---",
+    copiar: "📋 Copiar el prompt", paso2: "2. Enganxa aquí el que et respongui la IA", pegaej: "TÍTOL: …\n---\nPREGUNTA: …\nA) …\nB) …\nC) …\nD) …\nCORRECTA: A\nTEMPS: 20\n---",
     leer: "Crear el concurs", nada: "No he trobat preguntes. Comprova que has enganxat tota la resposta de la IA, amb el format PREGUNTA / A) B) C) D) / CORRECTA.",
     avisos: "Aquestes preguntes no s'han pogut llegir i s'han saltat:", a_pocas: "hi falten respostes", a_sincorrecta: "hi falta la CORRECTA",
     formato: "Veure el format", formatop: "També ho pots escriure tu amb aquest format:",
@@ -117,6 +117,12 @@ const lang = () => { try { const l = st().S.learn; return STR[l] ? l : (STR[st()
 const t = (k, v) => { let o = STR[lang()][k] ?? STR.es[k] ?? k; for (const x in v || {}) o = o.split(`{${x}}`).join(v[x]); return o; };
 /* A1: con el idioma que ya sabe al lado, como el resto de la web (solo si dice algo distinto) */
 const t2 = (k, v) => { try { const S = st().S, b = STR[S.know] && S.know !== lang() && window.LYA?.both?.() ? S.know : null; if (!b) return ""; let o = STR[b][k] ?? STR.es[k] ?? k; for (const x in v || {}) o = o.split(`{${x}}`).join(v[x]); return o === t(k, v) ? "" : o; } catch (e) { return ""; } };
+/* el ejemplo de «Ver el formato», en el idioma de la web */
+const EJEMPLO = {
+  es: {titulo: "Los volcanes", preguntas: [{p: "¿Qué sale de un volcán en erupción?", o: ["Lava", "Nieve", "Agua", "Arena"], c: 0, s: 20}, {p: "El Teide está en Canarias.", o: ["Verdadero", "Falso"], c: 0, s: 15}]},
+  en: {titulo: "Volcanoes", preguntas: [{p: "What comes out of an erupting volcano?", o: ["Lava", "Snow", "Water", "Sand"], c: 0, s: 20}, {p: "Mount Teide is in the Canary Islands.", o: ["True", "False"], c: 0, s: 15}]},
+  ca: {titulo: "Els volcans", preguntas: [{p: "Què surt d'un volcà en erupció?", o: ["Lava", "Neu", "Aigua", "Sorra"], c: 0, s: 20}, {p: "El Teide és a les Canàries.", o: ["Vertader", "Fals"], c: 0, s: 15}]}
+};
 const T = (k, v) => { const b = t2(k, v); return esc(t(k, v)) + (b ? " · " + esc(b) : ""); };
 const SIMB = ["★", "♥", "☾", "✚"];
 const barra = (quedan, s, parado) => `<div class="cc-tiempo"><i class="${parado ? "parado" : ""}" style="--f:${Math.max(0, Math.min(1, quedan / (s * 1000))).toFixed(3)};animation-duration:${Math.round(quedan)}ms"></i></div>`;
@@ -215,16 +221,16 @@ function crear(app) {
         <label class="cc-ancho">${T("extra")}<input data-op="tema" maxlength="120" value="${esc(o.tema)}" placeholder="${T("extraej")}"></label>
         <label class="cc-chk"><input type="checkbox" data-op="vf"${o.vf ? " checked" : ""}> ${T("vf")}</label>
       </div>
-      <textarea class="cc-prompt" id="cc-prompt" readonly rows="9">${esc(F().prompt(o))}</textarea>
+      <textarea class="cc-prompt" id="cc-prompt" readonly rows="9">${esc(F().prompt({...o, ui: lang()}))}</textarea>
       <button class="btn main" data-cc="copiarprompt">${T("copiar")}</button> <span class="cc-ok" id="cc-copiado" hidden>✓ ${T("copiado")}</span>
     </div>
     <div class="cc-paso"><h2>${T("paso2")}</h2>
       <textarea class="cc-pega" id="cc-pega" rows="10" placeholder="${esc(t("pegaej"))}">${esc(V.pegado || "")}</textarea>
       <p class="cc-msg" id="cc-msg" hidden></p>
       <button class="btn main" data-cc="leer">${T("leer")}</button>
-      <details class="cc-fmt"><summary>${T("formato")}</summary><p class="cc-small">${T("formatop")}</p><pre>${esc(F().escribir({titulo: "Los volcanes", preguntas: [{p: "¿Qué sale de un volcán en erupción?", o: ["Lava", "Nieve", "Agua", "Arena"], c: 0, s: 20}, {p: "El Teide está en Canarias.", o: ["Verdadero", "Falso"], c: 0, s: 15}]}))}</pre></details>
+      <details class="cc-fmt"><summary>${T("formato")}</summary><p class="cc-small">${T("formatop")}</p><pre>${esc(F().escribir(EJEMPLO[lang()] || EJEMPLO.es, lang()))}</pre></details>
     </div></section>`;
-  const pinta = () => { app.querySelector("#cc-prompt").value = F().prompt(o); };
+  const pinta = () => { app.querySelector("#cc-prompt").value = F().prompt({...o, ui: lang()}); };
   app.querySelectorAll("[data-op]").forEach(el => el.addEventListener(el.tagName === "INPUT" && el.type !== "checkbox" ? "input" : "change", () => {
     const k = el.dataset.op; o[k] = el.type === "checkbox" ? el.checked : k === "n" ? +el.value : el.value; pinta();
   }));
@@ -605,7 +611,7 @@ document.addEventListener("click", async ev => {
   else if (a === "quitarp") { E.preguntas.splice(i, 1); pintarEditor(V.app); }
   else if (a === "masp") { E.preguntas.push(nuevaP()); pintarEditor(V.app); V.app.querySelectorAll(".cc-q textarea")[E.preguntas.length - 1]?.focus(); }
   else if (a === "guardar") guardar();
-  else if (a === "comotexto") { const c = E && V.h.startsWith("concursos-editar") ? revisar()[1] : V.c; if (c && await copiar(F().escribir(c))) aviso(t("copiado")); else if (!c) aviso(revisar()[0], true); }
+  else if (a === "comotexto") { const c = E && V.h.startsWith("concursos-editar") ? revisar()[1] : V.c; if (c && await copiar(F().escribir(c, lang()))) aviso(t("copiado")); else if (!c) aviso(revisar()[0], true); }
   else if (a === "directo") { ev.preventDefault(); abrirDirecto(b.dataset.id); }
   else if (a === "enlace") { if (await copiar(urlJuego() + "#concurso-" + V.id)) aviso(t("copiado")); }
   else if (a === "copia") { E = {id: null, titulo: V.c.titulo, preguntas: JSON.parse(JSON.stringify(V.c.preguntas))}; guardar(); }

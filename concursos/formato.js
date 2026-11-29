@@ -73,26 +73,28 @@ function leer(texto) {
 }
 
 /* concurso → texto en el formato (para copiar, editar o pasar a otro aparato) */
-function escribir(c) {
-  const out = [`TÍTULO: ${c.titulo || ""}`];
+/* las palabras del formato en cada idioma (leer() entiende las tres) */
+const PAL = {es: {tit: "TÍTULO", preg: "PREGUNTA", cor: "CORRECTA", tiempo: "TIEMPO"}, en: {tit: "TITLE", preg: "QUESTION", cor: "CORRECT", tiempo: "TIME"}, ca: {tit: "TÍTOL", preg: "PREGUNTA", cor: "CORRECTA", tiempo: "TEMPS"}};
+function escribir(c, ui) {
+  const W = PAL[ui] || PAL.es;
+  const out = [`${W.tit}: ${c.titulo || ""}`];
   for (const q of c.preguntas || []) {
-    out.push("---", `PREGUNTA: ${q.p}`);
+    out.push("---", `${W.preg}: ${q.p}`);
     q.o.forEach((o, i) => out.push(`${LETRAS[i]}) ${o}`));
-    out.push(`CORRECTA: ${LETRAS[q.c]}`, `TIEMPO: ${q.s || LIM.tDef}`);
+    out.push(`${W.cor}: ${LETRAS[q.c]}`, `${W.tiempo}: ${q.s || LIM.tDef}`);
   }
   out.push("---");
   return out.join("\n");
 }
 
-/* el prompt que se copia a cualquier IA (ChatGPT, Claude, Gemini, Copilot…) */
+/* el prompt que se copia a cualquier IA (ChatGPT, Claude, Gemini, Copilot…), en el idioma de la web del profe (op.ui: es, en, ca) */
 const IDIOMAS = {es: "español", en: "inglés (English)", ca: "catalán (català)", fr: "francés", de: "alemán", it: "italiano", pt: "portugués"};
-function prompt(op = {}) {
-  const n = Math.min(LIM.preguntas, Math.max(3, +op.n || 10));
-  const idioma = op.idioma && IDIOMAS[op.idioma] ? `en ${IDIOMAS[op.idioma]}` : "en el mismo idioma que el texto o la foto";
-  const nivel = op.nivel ? `\n- Nivel de los alumnos: ${op.nivel}. Adapta el vocabulario y la dificultad.` : "";
-  const tema = op.tema ? `\n- Tema o instrucciones extra: ${op.tema}` : "";
-  const vf = op.vf ? "\n- Puedes incluir alguna pregunta de verdadero/falso (solo A) Verdadero y B) Falso)." : "";
-  return `Eres un profesor que prepara un concurso de preguntas para su clase.
+const IDIOMAS_EN = {es: "Spanish (español)", en: "English", ca: "Catalan (català)", fr: "French", de: "German", it: "Italian", pt: "Portuguese"};
+const IDIOMAS_CA = {es: "castellà (español)", en: "anglès (English)", ca: "català", fr: "francès", de: "alemany", it: "italià", pt: "portuguès"};
+const PROMPT = {
+  es: {idioma: l => `en ${IDIOMAS[l]}`, mismo: "en el mismo idioma que el texto o la foto", nivel: x => `\n- Nivel de los alumnos: ${x}. Adapta el vocabulario y la dificultad.`, tema: x => `\n- Tema o instrucciones extra: ${x}`,
+    vf: "\n- Puedes incluir alguna pregunta de verdadero/falso (solo A) Verdadero y B) Falso).",
+    cuerpo: (n, idioma, extra) => `Eres un profesor que prepara un concurso de preguntas para su clase.
 
 Te voy a pasar un texto o una foto (por ejemplo, la página de un libro). Léelo con atención y crea ${n} preguntas tipo test sobre su contenido.
 
@@ -102,35 +104,66 @@ Reglas:
 - Las respuestas incorrectas deben ser creíbles, no absurdas.
 - Cambia de sitio la correcta: que no sea siempre la misma letra.
 - Preguntas cortas (máximo 200 caracteres) y respuestas cortas (máximo 90 caracteres), porque se leen en un móvil.
-- TIEMPO son los segundos para contestar: 20 normalmente, 30 si la pregunta es larga o difícil.${nivel}${tema}${vf}
+- TIEMPO son los segundos para contestar: 20 normalmente, 30 si la pregunta es larga o difícil.${extra}
 - Usa SOLO la información del texto o de la foto. Si no puedes leer bien la foto, dímelo en vez de inventar.
 
-Responde ÚNICAMENTE con el concurso dentro de un bloque de código, sin explicaciones ni negritas, con este formato EXACTO:
+Responde ÚNICAMENTE con el concurso dentro de un bloque de código, sin explicaciones ni negritas, con este formato EXACTO:`,
+    plantilla: ["(un título corto para el concurso)", "(texto de la pregunta {i})", "(respuesta)", "(letra de la correcta: A, B, C o D)"],
+    fin: n => `(y así hasta la pregunta ${n}).\n\nAquí tienes el texto o la foto:`},
+  en: {idioma: l => `in ${IDIOMAS_EN[l]}`, mismo: "in the same language as the text or the photo", nivel: x => `\n- Students' level: ${x}. Adapt the vocabulary and the difficulty.`, tema: x => `\n- Topic or extra instructions: ${x}`,
+    vf: "\n- You may include some true/false questions (only A) True and B) False).",
+    cuerpo: (n, idioma, extra) => `You are a teacher preparing a quiz for your class.
+
+I'm going to give you a text or a photo (for example, a page from a textbook). Read it carefully and write ${n} multiple-choice questions about its content.
+
+Rules:
+- Write the questions and the answers ${idioma}.
+- Each question has 4 answers (A, B, C, D) and only ONE is correct.
+- The wrong answers must be believable, not silly.
+- Move the correct answer around: not always the same letter.
+- Short questions (200 characters max) and short answers (90 characters max), because they are read on a phone.
+- TIME is the seconds to answer: 20 normally, 30 if the question is long or hard.${extra}
+- Use ONLY the information in the text or the photo. If you can't read the photo well, tell me instead of making things up.
+
+Reply ONLY with the quiz inside a code block, with no explanations or bold text, in this EXACT format:`,
+    plantilla: ["(a short title for the quiz)", "(text of question {i})", "(answer)", "(letter of the correct one: A, B, C or D)"],
+    fin: n => `(and so on until question ${n}).\n\nHere is the text or the photo:`},
+  ca: {idioma: l => `en ${IDIOMAS_CA[l]}`, mismo: "en la mateixa llengua que el text o la foto", nivel: x => `\n- Nivell dels alumnes: ${x}. Adapta el vocabulari i la dificultat.`, tema: x => `\n- Tema o instruccions extra: ${x}`,
+    vf: "\n- Pots incloure alguna pregunta de vertader/fals (només A) Vertader i B) Fals).",
+    cuerpo: (n, idioma, extra) => `Ets un professor que prepara un concurs de preguntes per a la seva classe.
+
+Et passaré un text o una foto (per exemple, la pàgina d'un llibre). Llegeix-lo amb atenció i crea ${n} preguntes tipus test sobre el seu contingut.
+
+Regles:
+- Escriu les preguntes i les respostes ${idioma}.
+- Cada pregunta té 4 respostes (A, B, C, D) i només UNA és correcta.
+- Les respostes incorrectes han de ser creïbles, no absurdes.
+- Canvia de lloc la correcta: que no sigui sempre la mateixa lletra.
+- Preguntes curtes (màxim 200 caràcters) i respostes curtes (màxim 90 caràcters), perquè es llegeixen en un mòbil.
+- TEMPS són els segons per contestar: 20 normalment, 30 si la pregunta és llarga o difícil.${extra}
+- Fes servir NOMÉS la informació del text o de la foto. Si no pots llegir bé la foto, digues-m'ho en lloc d'inventar.
+
+Respon ÚNICAMENT amb el concurs dins d'un bloc de codi, sense explicacions ni negretes, amb aquest format EXACTE:`,
+    plantilla: ["(un títol curt per al concurs)", "(text de la pregunta {i})", "(resposta)", "(lletra de la correcta: A, B, C o D)"],
+    fin: n => `(i així fins a la pregunta ${n}).\n\nAquí tens el text o la foto:`}
+};
+function prompt(op = {}) {
+  const ui = PROMPT[op.ui] ? op.ui : "es", P = PROMPT[ui], W = PAL[ui];
+  const n = Math.min(LIM.preguntas, Math.max(3, +op.n || 10));
+  const idioma = op.idioma && IDIOMAS[op.idioma] ? P.idioma(op.idioma) : P.mismo;
+  const extra = (op.nivel ? P.nivel(op.nivel) : "") + (op.tema ? P.tema(op.tema) : "") + (op.vf ? P.vf : "");
+  const [pt, pp, pr, pc] = P.plantilla;
+  const preg = i => [`${W.preg}: ${pp.replace("{i}", i)}`, ...(i === 1 ? ["A", "B", "C", "D"].map(l => `${l}) ${pr}`) : ["A) …", "B) …", "C) …", "D) …"]), `${W.cor}: ${i === 1 ? pc : "…"}`, `${W.tiempo}: 20`, "---"].join("\n");
+  return `${P.cuerpo(n, idioma, extra)}
 
 \`\`\`
-TÍTULO: (un título corto para el concurso)
+${W.tit}: ${pt}
 ---
-PREGUNTA: (texto de la pregunta 1)
-A) (respuesta)
-B) (respuesta)
-C) (respuesta)
-D) (respuesta)
-CORRECTA: (letra de la correcta: A, B, C o D)
-TIEMPO: 20
----
-PREGUNTA: (texto de la pregunta 2)
-A) …
-B) …
-C) …
-D) …
-CORRECTA: …
-TIEMPO: 20
----
+${preg(1)}
+${preg(2)}
 \`\`\`
 
-(y así hasta la pregunta ${n}).
-
-Aquí tienes el texto o la foto:`;
+${P.fin(n)}`;
 }
 
 /* comprueba un concurso que llega como objeto (servidor y editor) → objeto limpio o null */

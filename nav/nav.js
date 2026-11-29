@@ -119,7 +119,7 @@ const TX = {
   }
 };
 /* la navegación sigue la misma regla que el resto de la web: va en el idioma que se aprende y,
-   en A1 (CAT.settings.ui = "both"), con el idioma que ya sabe al lado */
+   en A1 (CAT.settings.ui = "both"), con el idioma que ya sabe al lado. Los profes, en un solo idioma (LYA.both() es false para ellos). */
 const lg = () => { const S = st().S; return S && TX[S.learn] ? S.learn : "es"; };
 const kn = () => { const S = st().S; return S && TX[S.know] ? S.know : null; };
 const dos = () => { try { return !!L().both?.() && !!kn() && kn() !== lg(); } catch (e) { return false; } };
@@ -155,7 +155,7 @@ function bar(view) {
   const cur = secOf(view);
   return SECS.filter(([k]) => k !== "profe" || esProfe()).map(([k, ic]) => {
     const n = k === "inicio" ? pendientes() : 0;
-    return `<a href="#${k}" data-sec="${k}"${kn() && kn() !== lg() ? ` title="${esc(t(k, null, kn()))}"` : ""} ${cur === k ? 'aria-current="page"' : ""}><span class="nvi" aria-hidden="true">${ic}</span><span class="nvl">${esc(t(k))}</span>${n ? `<span class="nvn" aria-label="(${n})">${n}</span>` : ""}</a>`;
+    return `<a href="#${k}" data-sec="${k}"${kn() && kn() !== lg() && !esProfe() ? ` title="${esc(t(k, null, kn()))}"` : ""} ${cur === k ? 'aria-current="page"' : ""}><span class="nvi" aria-hidden="true">${ic}</span><span class="nvl">${esc(t(k))}</span>${n ? `<span class="nvn" aria-label="(${n})">${n}</span>` : ""}</a>`;
   }).join("");
 }
 

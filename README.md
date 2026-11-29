@@ -42,6 +42,7 @@ Web de lecturas para aprender idiomas, con cuentas de usuario.
 - **Mis clases**: si ya hay clases, crear otra es un botón «➕ Crear una clase» que abre el formulario.
 - Prueba: `node qa/prueba-deberes-pasos.mjs http://localhost:8790 [capturas]`.
 - El admin lo ve todo, y además borra usuarios, aprueba propuestas (pasan a la votación) y gestiona los temas de la votación.
+- **Idioma de los profes**: un profe (o el admin) ve toda la web en **un solo idioma**, el que elige con 🌐 (el de «Quiero aprender…», `S.learn`: es, en o ca), nunca «texto · text». Lo decide `both()` en index.html (`LYA.both()`, que usan nav/ y todos los módulos): es `false` para profes, salvo en «👀 Ver la web como un alumno», que enseña lo mismo que ve un alumno. Los alumnos siguen igual (A1 con el idioma que saben al lado). La portada del profe (`profe/profe.js`, tabla `TR`), los concursos y los vídeos (también el prompt de «Crear con IA», con las palabras del formato en su idioma: TITLE/QUESTION/CORRECT/TIME, TÍTOL/…/TEMPS) están en es, en y ca. Prueba: `qa/prueba-idioma-profe.mjs <url> [capturas]`.
 - API: `GET|POST /api/admin` (admin y profes, según quién), `GET|POST /api/avisos` (alumno: su clase, mensajes, deberes, unirse a una clase).
 - Límites: 10 contraseñas mal seguidas por usuario y conexión (15 min); 100 cuentas nuevas por hora y conexión (una clase entera puede registrarse a la vez).
 

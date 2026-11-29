@@ -401,7 +401,10 @@ function migrateOld() {
 const uiMode = lv => (CAT.settings.ui || {})[lv] || "both";
 const lvNow = () => S.view === "read" ? (rdById(S.read)?.level || S.level) : S.level;
 const U = (k, lang, vars) => { let s = (UI[lang] || UI.en)[k] ?? k; for (const v in vars || {}) s = s.replace(`{${v}}`, vars[v]); return s; };
-const both = () => uiMode(lvNow()) === "both" && S.know !== S.learn;
+/* los profes (y el admin) ven toda la web en un solo idioma, el del 🌐 (S.learn): nunca «texto · text».
+   Salvo con «👀 Ver la web como un alumno» (profe/profe.js), que enseña lo mismo que ve un alumno. */
+const profeUnIdioma = () => { try { const r = window.LYACuentas?.rol; return (r === "profe" || r === "admin") && !window.LYAProfe?.verComoAlumno?.(); } catch (e) { return false; } };
+const both = () => uiMode(lvNow()) === "both" && S.know !== S.learn && !profeUnIdioma();
 /* block: main text + small line in the language you know (A1 only) */
 const two = (a, b) => both() && a !== b; /* no repetir «Jugar · Jugar» cuando las dos lenguas lo dicen igual */
 const TB = (k, vars, tag = "p") => { const a = U(k, S.learn, vars), b = U(k, S.know, vars); return `${esc(a)}${two(a, b) ? `<span class="en" style="display:block">${esc(b)}</span>` : ""}`; };
