@@ -166,6 +166,7 @@ async function portada(app) {
     <div class="pf-acc">
       <a class="btn main" href="#profe-clases">${t("🎒 Mis alumnos")}</a>
       <a class="btn main" href="#profe-cuaderno">${t("📒 Cuaderno de clase")}</a>
+      ${window.LYAForos ? LYAForos.botonesProfe() : ""}
       <button class="btn main" type="button" data-pf="panel" data-tab="deberes">${t("📚 Mandar deberes")}</button>
       <a class="btn" href="#concursos-crear">${t("🏆 Crear un concurso")}</a>
       <a class="btn" href="#grupo">${t("🏫 Jugar en clase")}</a>

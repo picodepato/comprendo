@@ -8,6 +8,7 @@
     { "source": "/api/temas", "destination": "/api/admin?t=temas" },
     { "source": "/api/perfiles", "destination": "/api/admin?t=perfiles" },
     { "source": "/api/reportes", "destination": "/api/propuestas?reportes=1" },
+    { "source": "/api/foros", "destination": "/api/admin?t=foros" },
     { "source": "/api/votos", "destination": "/api/propuestas?votos=1" }
   ],
   "functions": {

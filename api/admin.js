@@ -7,6 +7,7 @@ import { redis, quienPanel, claveAdminPorDefecto, normUsuario, claveValida, hash
 import { leerPropuestas } from "./propuestas.js";
 import temas, { leerPeticiones } from "./_temas.js";
 import perfiles from "./_perfiles.js";
+import foros, { borrarForosDe } from "./_foros.js";
 
 /* estado guardado por la web: S.a = respuestas ("<lectura>:q0", "<lectura>:g0"…, "<lectura>:fin" al terminar), S.g.rd[lectura] = {n veces, best estrellas, bp mejor %, last} */
 const empezadas = s => { const m = {}; for (const k of Object.keys((s && s.a) || {})) { const [id, ex] = k.split(":"); if (ex !== "fin") m[id] = (m[id] || 0) + 1; } return m; };
@@ -101,6 +102,7 @@ async function accion(b, yo) {
       if (!A.esMio(b.id)) return [403, "no_es_tu_clase"];
       delete G.grupos[b.id]; for (const k in G.miembros) if (G.miembros[k] === b.id) delete G.miembros[k];
       await redis("DEL", "cuaderno:" + b.id);  /* su cuaderno de clase */
+      await borrarForosDe(b.id);  /* sus foros y el panel de sus alumnos */
       await guardarJSON("admin:grupos", G); return [200, {}];
     }
     case "grupo_asignar": {
@@ -185,6 +187,7 @@ export default (req, res) => seguro(res, async () => {
   const ruta = new URL(req.url || "/", "http://x").searchParams.get("t") ?? (req.query || {}).t;
   if (ruta === "temas") return temas(req, res);
   if (ruta === "perfiles") return perfiles(req, res);
+  if (ruta === "foros") return foros(req, res);  /* /api/foros: foros de clase y panel del alumno (api/_foros.js) */
   const yo = await quienPanel(req);
   if (!yo) return responder(res, 403, { error: "solo_admin" });
   /* cuaderno de clase (notas, asistencia, comportamiento, plano): api/_cuaderno.js */
