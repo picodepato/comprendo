@@ -26,6 +26,34 @@ function resumen(u, d, p, grupo) {
     act: g.act || {}, dias: g.dias || {}, semana: (g.wk && g.wk.w) ? g.wk : null, mh: g.mh || {},
     mates: Object.fromEntries(Object.entries(g.mt || {}).flatMap(([k, v]) => ((v && v.h) || []).map((h, i) => h ? ["mates-" + k + "-" + (i + 1), { best: h.best || 0, ok: h.ok || 0, tot: h.tot || 0, n: h.n || 0, last: h.last || 0, pi: h.pi || 0, mal: (h.mal || []).slice(0, 12) }] : null).filter(Boolean))) };  /* S.g.ac[actividad] = {n, best, bp, last} (concursos y vídeos con preguntas) */
 }
+/* Deberes: nota EN PLAZO y nota FUERA DE PLAZO. La web guarda en cada resultado hx = los 8 últimos intentos [segundos, nota sobre 10]
+   (index.html S.g.rd, dictados S.g.dc, mates S.g.mt[..].h[d], actividades.js S.g.ac, canciones y doblaje S.g.cn). Sin hx (datos de antes) no se
+   devuelve enPlazo y el cuaderno usa la mejor nota, como siempre. El plazo acaba al terminar el día límite (hora de España). */
+function finDia(lim) {
+  const [y, m, d] = String(lim).split("-").map(Number), t = Date.UTC(y, m - 1, d + 1);
+  let off = 60;
+  try { const z = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Madrid", timeZoneName: "shortOffset" }).formatToParts(new Date(t)).find(p => p.type === "timeZoneName").value, x = z.match(/GMT([+-])(\d+)(?::(\d+))?/);
+    off = x ? (x[1] === "-" ? -1 : 1) * (+x[2] * 60 + (+x[3] || 0)) : z === "GMT" ? 0 : 60; } catch (e) {}
+  return t - off * 60000;
+}
+function resultadoDe(p, k, d) {  /* el objeto guardado de una actividad (con n, best y hx) */
+  const g = ((p || {}).s || {}).g || {}, mm = /^mates-(.+)-([123])$/.exec(k);
+  if (mm) return (((g.mt || {})[mm[1]] || {}).h || [])[mm[2] - 1] || null;
+  if (/^dictado-/.test(k)) return (g.dc || {})[k.slice(8)] || null;
+  return ((d && d.actividad ? g.ac : d && d.cancion ? g.cn : g.rd) || {})[k] || null;
+}
+const r1 = x => Math.round(x * 10) / 10;
+function plazo(o, d, mates) {
+  const hx = o && Array.isArray(o.hx) ? o.hx.filter(e => Array.isArray(e) && typeof e[0] === "number" && typeof e[1] === "number") : [];
+  if (!hx.length) return {};
+  const fin = finDia(d.limite) / 1000, desde = mates ? Math.floor((d.creado || 0) / 1000) : 0;  /* mates: solo lo hecho después de mandarlo (como «hecho») */
+  const perdidos = (o.n || 0) > hx.length;  /* intentos más viejos que no están en hx */
+  if (perdidos && hx[0][0] > fin) return {};  /* no se sabe qué sacó en plazo: como antes */
+  let en = null, tarde = null;
+  for (const [t, n] of hx) { if (t > fin) tarde = Math.max(tarde ?? 0, n); else if (t >= desde) en = Math.max(en ?? 0, n); }
+  if (perdidos && !mates) { const mejor = (o.best || 0) * 10 / 3, maxHx = Math.max(...hx.map(e => e[1])); if (mejor > maxHx + .05) en = Math.max(en ?? 0, mejor); }  /* la mejor fue un intento viejo, en plazo */
+  return { enPlazo: en === null ? null : r1(en), ...(tarde !== null && tarde > (en ?? -1) ? { tarde: r1(tarde) } : {}) };
+}
 const leer = x => { try { return JSON.parse(x || "null") || {}; } catch (e) { return {}; } };
 /* qué ve cada uno: el admin todo; un profe sus clases y los alumnos que están en ellas */
 function alcance(yo, G) {
@@ -182,12 +210,14 @@ export default (req, res) => seguro(res, async () => {
   const usuarios = lista.map(({ u, d, p }) => resumen(u, d, p, G.miembros[u]));
   const alumnos = usuarios.filter(x => x.rol !== "profe");
   const porU = Object.fromEntries(usuarios.map(x => [x.usuario, x]));
+  const porP = Object.fromEntries(lista.map(x => [x.u, x.p]));
   const misGrupos = Object.fromEntries(A.grupos.map(id => [id, { ...G.grupos[id], alumnos: Object.keys(G.miembros).filter(k => G.miembros[k] === id).length }]));
   const deberes = (await leerJSON("admin:deberes", [])).filter(d => yo.admin || d.profe === yo.usuario).map(d => {
     const para = alumnos.filter(x => (d.grupo ? x.grupo === d.grupo : !d.profe || (x.grupo && (G.grupos[x.grupo] || {}).profe === d.profe)) && (!d.para || d.para.includes(x.usuario))).map(x => x.usuario);
     if (/^mates-/.test(d.lectura || "")) return { ...d, alumnos: para.map(u => { const v = (porU[u].mates || {})[d.lectura], hecho = !!v && v.last >= (d.creado || 0);  /* solo cuenta si lo ha hecho después de mandarlo */
-      return { usuario: u, hecho, estrellas: hecho ? v.best : 0, ok: hecho ? v.ok : 0, tot: hecho ? v.tot : 0, veces: hecho ? v.n : 0, mal: hecho ? v.mal : [] }; }) };
-    return { ...d, alumnos: para.map(u => { const m = d.actividad ? porU[u].actividades : d.cancion ? porU[u].canciones : porU[u].lecturas, k = d.actividad || d.cancion || d.lectura; return { usuario: u, hecho: m[k] !== undefined, estrellas: m[k] || 0 }; }) };
+      return { usuario: u, hecho, estrellas: hecho ? v.best : 0, ok: hecho ? v.ok : 0, tot: hecho ? v.tot : 0, veces: hecho ? v.n : 0, mal: hecho ? v.mal : [], ...(hecho ? plazo(resultadoDe(porP[u], d.lectura, d), d, true) : {}) }; }) };
+    return { ...d, alumnos: para.map(u => { const m = d.actividad ? porU[u].actividades : d.cancion ? porU[u].canciones : porU[u].lecturas, k = d.actividad || d.cancion || d.lectura, hecho = m[k] !== undefined;
+      return { usuario: u, hecho, estrellas: m[k] || 0, ...(hecho ? plazo(resultadoDe(porP[u], k, d), d, false) : {}) }; }) };  /* + enPlazo (null: no lo hizo en plazo) y tarde (mejor nota fuera de plazo, si es más alta) */
   });
   const base = { soy: yo, usuarios, grupos: misGrupos, deberes, fallos: fallos(lista.filter(x => (x.d.rol || "alumno") !== "profe")), enviados: await leerJSON("enviados:" + yo.usuario, []) };
   if (!yo.admin) return responder(res, 200, { ...base, propuestas: [], votos: {}, temasExtra: [], temasPedidos: [] });

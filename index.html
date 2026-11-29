@@ -533,6 +533,7 @@ function recordRun(L) {
   S.a[fk] = 1; g.rd = g.rd || {};
   const st = starsOf(r.pts, r.tot), o = g.rd[id] || {n: 0, best: 0, bp: 0}, prev = o.best;
   o.n++; o.last = st; o.best = Math.max(o.best, st); o.bp = Math.max(o.bp, Math.round(r.pts / r.tot * 100)); g.rd[id] = o;
+  o.hx = [...(o.hx || []), [Math.floor(Date.now() / 1000), Math.round(st * 100 / 3) / 10]].slice(-8);  /* historial para los deberes (nota en plazo / fuera de plazo): los 8 últimos intentos [segundos, nota sobre 10] */
   /* qué falló en este intento (se reescribe al repetirla): preguntas de comprensión y de gramática, y cuántas de vocabulario y frases */
   o.fq = L.q.map((q, i) => S.a[`${id}:q${i}`] === q[2] ? -1 : i).filter(i => i >= 0); o.fg = L.grammar.items.map((q, i) => S.a[`${id}:g${i}`] === q[2] ? -1 : i).filter(i => i >= 0);
   o.fv = r.vocab[1] - r.vocab[0]; o.fh = r.halves[1] - r.halves[0]; o.pct = Math.round(r.pts / r.tot * 100); o.t = Date.now();

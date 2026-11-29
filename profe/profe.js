@@ -173,6 +173,7 @@ async function portada(app) {
       <button class="btn" type="button" data-pf="panel" data-tab="mensajes">${t("✉️ Mensaje a la clase")}</button>
       <button class="btn" type="button" data-pf="alumno-vista">${t("👀 Ver la web como un alumno")}</button>
     </div>
+    <div id="pf-tarde"></div>
     <div class="pf-cards">
       ${tarjeta("🎒", A.length, nn(A.length, "alumno", "alumnos"), t("{0} han entrado esta semana", activos))}
       ${tarjeta("⚡", xpSemana, t("XP esta semana"), A.length ? t("{0} por alumno", Math.round(xpSemana / A.length)) : "")}
@@ -200,6 +201,7 @@ async function portada(app) {
     <h2 class="pf-h2">🧰 ${t("Herramientas")}</h2>
     <div class="pf-herr">${herr}</div>
   </section>`;
+  window.LYACuaderno?.avisoTarde?.(app.querySelector("#pf-tarde"), D, clase());  /* notas nuevas fuera de plazo: cuaderno/cuaderno.js */
 }
 
 /* ---------- ficha de un alumno ---------- */

@@ -332,6 +332,7 @@ function terminar() {
   x.h ||= [null, null, null];
   const h = x.h[P.d - 1] ||= {n: 0, best: 0};
   Object.assign(h, {n: h.n + 1, best: Math.max(h.best, e), ok: P.ok, tot: P.serie.length, last: Date.now(), mal: P.mal.slice(0, 12), pi: P.pistasTot || 0});
+  h.hx = [...(h.hx || []), [Math.floor(Date.now() / 1000), Math.round(100 * P.ok / P.serie.length) / 10]].slice(-8);  /* historial para los deberes (nota en plazo / fuera de plazo): los 8 últimos intentos [segundos, nota sobre 10] */
   try { L().save?.(); } catch (er) {}
   pintar();
 }
