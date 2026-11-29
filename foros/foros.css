@@ -1,0 +1,57 @@
+/* Foros de clase y panel del alumno (foros/foros.js) */
+.fo{min-width:0}
+.fo h1{overflow-wrap:anywhere}
+.fo-atras{margin:0 0 6px}.fo-atras a{color:var(--mute);text-decoration:none}.fo-atras a:hover{color:var(--ink)}
+.fo-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0}
+.fo-top>div{min-width:0}
+.fo-foros{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.fo-foro{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;min-width:0}
+.fo-foro:hover,.fo-foro:focus-visible{border-color:var(--acc,#ff4141)}
+.fo-foro b{font-size:17px;overflow-wrap:anywhere}
+.fo-meta{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.fo-pfila{display:flex;flex-direction:column;gap:6px}
+.fo-avisado{border-color:#e0a100;box-shadow:inset 4px 0 0 #e0a100}
+.fo-flag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:#ffe29a;color:#4a3300;margin-left:6px}
+.fo-cerr{font-weight:700}
+.fo-cerrado,.fo-alerta,.fo-banda{padding:10px 14px;border-radius:12px;background:var(--panel2);margin:10px 0}
+.fo-alerta{border:1px solid #e0a100}.fo-alerta a{color:var(--ink)}
+.fo-banda{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:1000px;margin:12px auto;box-sizing:border-box}
+.fo-intro{padding:12px 16px;border-radius:12px;border:1px dashed var(--line);margin:10px 0}
+.fo-vacio{color:var(--mute);margin:14px 0}
+.fo-ms{list-style:none;margin:14px 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.fo-m{padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);min-width:0}
+.fo-mp{border-color:var(--acc,#ff4141)}
+.fo-mh{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.fo-mh small{color:var(--mute)}
+.fo-mh b{overflow-wrap:anywhere}
+.fo-tag{padding:0 6px;border-radius:999px;background:var(--panel2)}
+.fo-ht{margin:6px 0 0;font-size:18px;overflow-wrap:anywhere}
+.fo-tx{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.fo-mb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.fo-b{min-height:36px;padding:4px 10px;font-size:14px}
+.fo-ok{color:var(--mute);font-size:14px}
+.fo-form{display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:12px;border-radius:12px;background:var(--panel2);max-width:720px;box-sizing:border-box}
+.fo-l{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.fo-form input,.fo-form textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.fo-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fo-emo{display:flex;flex-wrap:wrap;gap:4px}
+.fo-e{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:20px;cursor:pointer;padding:0}
+.fo-fb{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fo-n{color:var(--mute)}
+.fo-msg{margin:0;min-height:1.2em;font-weight:600}
+.fo-nota{margin:0;color:var(--mute);font-size:13px}
+.fo-nuevo{margin:10px 0}.fo-nuevo>summary{list-style:none;display:inline-flex}.fo-nuevo>summary::-webkit-details-marker{display:none}
+.fo-tipo{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.fo-tipo legend{font-weight:600;padding:0;margin-bottom:4px}
+.fo-tipo label{display:flex;gap:8px;align-items:flex-start}
+.fo-sel select{max-width:100%}
+/* panel del alumno (profe) */
+.fo-ppcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:800px){.fo-ppcols{grid-template-columns:minmax(0,1fr)}}
+.fo-orden{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fo-oi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);opacity:.75}
+.fo-oi.on{opacity:1;border-color:var(--acc,#ff4141)}
+.fo-oi label{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere;flex:1}
+.fo-ob{display:flex;gap:4px;flex:0 0 auto}.fo-ob .btn{min-width:40px;justify-content:center}
+.fo-prevcaja{border:2px dashed var(--line);border-radius:16px;padding:4px;pointer-events:none;overflow:hidden}
+.fo-prevcaja .wrap{padding:12px}
+.fo-prevcaja h1{font-size:22px}
+.fo-panel .nvtiles{margin-top:12px}

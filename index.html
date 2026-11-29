@@ -343,6 +343,7 @@ a.stk:focus-visible{outline:3px solid var(--hi,var(--beam));outline-offset:2px}
 <link rel="stylesheet" href="nav/nav.css">
 <link rel="stylesheet" href="cuaderno/cuaderno.css">
 <link rel="stylesheet" href="alumnos/alumnos.css">
+<link rel="stylesheet" href="foros/foros.css">
 <script src="nav/nav.js"></script>
 </head>
 <body>
@@ -652,10 +653,11 @@ function renderHome() {
   /* un profe no ve la portada del alumno: va a la suya (profe/profe.js), salvo si ha pedido «ver la web como un alumno» */
   if (window.LYAProfe?.esProfe() && !LYAProfe.verComoAlumno() && window.LYANav) { history.replaceState(null, "", "#profe"); return route(); }
   if (!window.LYANav) return renderLearn();
+  if (window.LYAForos?.portada($("app"))) return;  /* «Panel de clase» que ha preparado su profe (foros/foros.js); el alumno puede pasar al panel libre */
   const g = S.g, n = lvOf(g.xp), last = rdById(S.read);
   $("app").innerHTML = `<section class="intro nvintro"><div class="in">
     <h1>${esc(U("home_title", S.learn))}</h1><p class="lead">${TB("home_sub")}</p>${LYANav.idiomaLinea()}${window.LYAMascota ? LYAMascota.homeCard() : ""}</div></section>
-    ${window.LYAProfe ? LYAProfe.banda() : ""}${window.LYAAvisos ? LYAAvisos.html() : ""}
+    ${window.LYAProfe ? LYAProfe.banda() : ""}${window.LYAForos ? LYAForos.banda() : ""}${window.LYAAvisos ? LYAAvisos.html() : ""}
     <div class="nvhome">${LYANav.inicio({card: last && last.file ? cardHTML(last) : "", streak: streakNow(), lvl: n, xp: g.xp, a: lvStart(n), b: lvStart(n + 1), wk: g.wk && g.wk.w === weekId() ? g.wk.xp : 0})}</div>
     <div class="nvhome nvhome2">${LYANav.mapa()}</div>
     ${window.LYAVotos ? LYAVotos.html() : ""}${window.LYAPropuestas ? LYAPropuestas.html() : ""}`;
@@ -1168,6 +1170,7 @@ function render() {
   if (S.view === "deb" && window.LYAAvisos?.render) return LYAAvisos.render($("app"));
   if (S.view === "pronto" && window.LYAPronto) return LYAPronto.render($("app"));
   if (S.view === "camara" && window.LYACamara) return LYACamara.render($("app"));
+  if (S.view === "foro" && window.LYAForos) return LYAForos.render($("app"));
   if (S.view === "read" && R) return renderRead();
   if (S.view === "learn") return renderLearn();
   if (S.view === "hub" && window.LYANav) return LYANav.render($("app"));
@@ -1201,6 +1204,7 @@ async function route() {
   else if (window.LYAAvisos?.isDeb?.(h)) S.view = "deb";
   else if (window.LYAPronto?.isPronto(h)) S.view = "pronto";
   else if (window.LYACamara?.isCam(h)) S.view = "camara";
+  else if (window.LYAForos?.isForo(h)) S.view = "foro";  /* foros de clase y panel del alumno: foros/foros.js */
   else if (lv) { S.view = "learn"; S.level = lv[1].toUpperCase(); }
   else if (rdById(h)?.file) {
     const meta = rdById(h);
@@ -1278,6 +1282,7 @@ start();
 <script src="temas-profe/perfiles.js"></script>
 <script src="alumnos/dificultades.js"></script>
 <script src="alumnos/alumnos.js"></script>
+<script src="foros/foros.js"></script>
 <script src="profe/profe.js"></script>
 <script src="imprimir/imprimir.js"></script>
 <script src="imprimir/lectura.js"></script>

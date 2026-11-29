@@ -146,6 +146,7 @@ function secOf(view, h = hash()) {
   if (view === "duelo" || view === "escape" || view === "retos") return "grupo";
   if (view === "mates") return /^mates-(sala|pizarra)-/.test(h) ? "grupo" : "mates";
   if (view === "tp") return /^profe-/.test(h) ? "profe" : "aprender";
+  if (view === "foro") return /^profe-/.test(h) ? "profe" : h === "panel-clase" ? "inicio" : "grupo";  /* foros/foros.js */
   if (view === "fpb") return /^fpb-(sala|pizarra)-/.test(h) ? "grupo" : "fpb";
   if (["dict", "fc", "pet", "prog"].includes(view)) return "mizona";
   return "inicio";
@@ -191,6 +192,7 @@ function renderGrupo(el) {
       <p class="nvmsg" id="nvcmsg" role="alert"></p></form>
     <h2 class="nvh2">${esc(t("crear_sala"))}${t2("crear_sala")}</h2>
     <div class="nvtiles">${[
+      window.LYAForos && LYAForos.tile(),  /* 💬 foros de la clase (foros/foros.js) */
       window.LYADuelo && tile("#duelo", "⚔️", "t_duelo"),
       window.LYAConcursos && tile("#concursos", "🏆", "t_concursos"),
       window.LYAEscape && tile("#escape", "🔐", "t_escape"),
