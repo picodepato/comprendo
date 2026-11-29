@@ -34,7 +34,7 @@ const TX = {
     t_dicc: "Mi diccionario", t_dicc_p: "Tus palabras guardadas y el Remix.",
     t_fichas: "Flashcards", t_fichas_p: "Tarjetas con dibujos para repasar.",
     t_canpal: "Palabras de canciones", t_canpal_p: "Las que guardas de las canciones.",
-    t_mascota: "Mascota", t_mascota_p: "Cuídala y cámbiale el aspecto.",
+    t_mascota: "Mascota", t_mascota_p: "Cuídala y cámbiale el aspecto.", t_avatar: "Mi avatar", t_avatar_p: "Elige tu cara y tu color.",
     t_logros: "Logros y progreso", t_logros_p: "Nivel, racha, medallas y cromos.",
     t_debhist: "Historial de deberes", t_debhist_p: "Los pendientes y los que ya has hecho.",
     t_duelo: "Duelos", t_duelo_p: "La misma lectura, a la vez, contra tu clase.",
@@ -43,9 +43,9 @@ const TX = {
     t_garabatos: "Garabatos", t_garabatos_p: "Uno dibuja y los demás adivinan la palabra.",
     t_rprueba: "Encuentra la prueba", t_rprueba_p: "Toca en el texto la frase que lo demuestra.", t_rapuesta: "Atrapa los puntos", t_rapuesta_p: "¿Verdadero o falso? Apuesta y demuéstralo.", t_rcartas: "Cartas a la mesa", t_rcartas_p: "Lanza tus palabras a los huecos del texto.", t_rtabu: "Palabra secreta", t_rtabu_p: "Explícala sin decir las prohibidas.", t_rpiloto: "Lector y piloto", t_rpiloto_p: "Unos ven el texto y otros las preguntas.",
     t_vdirecto: "Vídeos en directo", t_vdirecto_p: "Un vídeo con preguntas para toda la clase.",
-    t_juegos: "Mini-juegos", t_gram: "Gramática y verbos",
+    t_juegos: "Mini-juegos", t_drag: "Dragones contra esqueletos", t_drag_p: "Defiende los huevos con mates.", t_gram: "Gramática y verbos",
     f_clases_p: "Tus alumnos y los códigos de clase.", f_creadas_p: "Pruébalas, lánzalas en directo o mándalas como deberes.", f_deberes_p: "Mandados, entregados y notas.", f_result_p: "El progreso de cada alumno y de la clase.", f_fallos: "Fallos", f_fallos_p: "Las preguntas que más fallan.", f_msgs: "Mensajes", f_msgs_p: "Escribe a tu clase.", f_admin: "Propuestas y votos", f_admin_p: "Temas propuestos y votación.",
-    c_quiz: "Concurso con IA", c_quiz_p: "Con la foto del libro o un texto.", c_video: "Vídeo con preguntas", c_video_p: "Pega un enlace de YouTube.", c_dob: "Doblaje", c_dob_p: "Una escena o canción para doblar.", c_cancion: "Canción", c_cancion_p: "Una canción con huecos para tu clase.", t_tnuevo: "Añadir un tema", t_tnuevo_p: "Curso, tema y fotos del libro: lo preparamos para tu clase.", t_tmios: "Mis peticiones de temas", t_tperfil: "Perfil de la clase", t_tperfil_p: "Las dificultades de cada alumno, para adaptarle los temas.", t_tmios_p: "En qué estado están los temas que has pedido.", t_tprofes: "Temas de mis profes", t_tprofes_p: "Temas preparados para tu clase."
+    c_quiz: "Concurso con IA", c_quiz_p: "Con la foto del libro o un texto.", c_video: "Vídeo con preguntas", c_video_p: "Pega un enlace de YouTube.", c_dob: "Doblaje", c_dob_p: "Una escena o canción para doblar.", c_cancion: "Canción", c_cancion_p: "Una canción con huecos para tu clase.", t_tnuevo: "Crear un tema con IA", t_tnuevo_p: "Hasta 16 fotos del libro: Claude lo prepara adaptado a tu clase.", t_herr: "Herramientas de clase", t_herr_p: "Ruleta, turno de palabra, pizarra y rutinas con pictogramas.", t_tmios: "Mis temas", t_tperfil: "Perfil de la clase", t_tperfil_p: "Las dificultades de cada alumno, para adaptarle los temas.", t_tmios_p: "En qué estado están los temas que has pedido.", t_tprofes: "Temas de mis profes", t_tprofes_p: "Temas preparados para tu clase."
   },
   en: {
     mates: "Maths", t_mates: "Maths (in Spanish)", t_mates_p: "Explanations and endless exercises.", t_mgrupo: "Maths together", t_mgrupo_p: "Human number line, operation chain and more.", fpb: "FP Básica", t_fpb: "FP Básica (in Spanish)", t_fpb_p: "Easy-read explanations and multiple-choice practice.", t_fgrupo: "FP Básica together", t_fgrupo_p: "Quiz, pairs and the whiteboard game.", g_fpb: "FP Básica games", g_mates: "Maths games",
@@ -69,7 +69,7 @@ const TX = {
     t_dicc: "My dictionary", t_dicc_p: "Your saved words and the Remix.",
     t_fichas: "Flashcards", t_fichas_p: "Picture cards to review.",
     t_canpal: "Words from songs", t_canpal_p: "The ones you save from songs.",
-    t_mascota: "Pet", t_mascota_p: "Look after it and change its look.",
+    t_mascota: "Pet", t_mascota_p: "Look after it and change its look.", t_avatar: "My avatar", t_avatar_p: "Choose your face and colour.",
     t_logros: "Achievements and progress", t_logros_p: "Level, streak, medals and stickers.",
     t_debhist: "Homework history", t_debhist_p: "To do and already done.",
     t_duelo: "Duels", t_duelo_p: "The same reading, at the same time, against your class.",
@@ -78,9 +78,9 @@ const TX = {
     t_garabatos: "Scribbles", t_garabatos_p: "One draws and the others guess the word.",
     t_rprueba: "Find the proof", t_rprueba_p: "Tap the sentence in the text that proves it.", t_rapuesta: "Catch the points", t_rapuesta_p: "True or false? Bet and prove it.", t_rcartas: "Cards on the table", t_rcartas_p: "Play your words into the gaps in the text.", t_rtabu: "Secret word", t_rtabu_p: "Explain it without the forbidden words.", t_rpiloto: "Reader and pilot", t_rpiloto_p: "Some see the text, others the questions.",
     t_vdirecto: "Live videos", t_vdirecto_p: "A video with questions for the whole class.",
-    t_juegos: "Mini-games", t_gram: "Grammar and verbs",
+    t_juegos: "Mini-games", t_drag: "Dragons vs Skeletons", t_drag_p: "Defend the eggs with maths.", t_gram: "Grammar and verbs",
     f_clases_p: "Your students and class codes.", f_creadas_p: "Try them, play them live or set them as homework.", f_deberes_p: "Set, handed in and marks.", f_result_p: "Each student's and the class's progress.", f_fallos: "Mistakes", f_fallos_p: "The questions they get wrong most.", f_msgs: "Messages", f_msgs_p: "Write to your class.", f_admin: "Ideas and votes", f_admin_p: "Topic ideas and voting.",
-    c_quiz: "Quiz with AI", c_quiz_p: "From a photo of the book or a text.", c_video: "Video with questions", c_video_p: "Paste a YouTube link.", c_dob: "Dubbing", c_dob_p: "A scene or song to dub.", c_cancion: "Song", c_cancion_p: "A song with gaps for your class.", t_tnuevo: "Add a unit", t_tnuevo_p: "Course, unit and photos of the book: we prepare it for your class.", t_tmios: "My unit requests", t_tperfil: "Class profile", t_tperfil_p: "Each student's needs, to adapt the units for them.", t_tmios_p: "The status of the units you asked for.", t_tprofes: "My teachers' units", t_tprofes_p: "Units prepared for your class."
+    c_quiz: "Quiz with AI", c_quiz_p: "From a photo of the book or a text.", c_video: "Video with questions", c_video_p: "Paste a YouTube link.", c_dob: "Dubbing", c_dob_p: "A scene or song to dub.", c_cancion: "Song", c_cancion_p: "A song with gaps for your class.", t_tnuevo: "Create a unit with AI", t_tnuevo_p: "Up to 16 photos of the book: Claude prepares it adapted to your class.", t_herr: "Classroom tools", t_herr_p: "Wheel, speaking turns, whiteboard and picture routines.", t_tmios: "My units", t_tperfil: "Class profile", t_tperfil_p: "Each student's needs, to adapt the units for them.", t_tmios_p: "The status of the units you asked for.", t_tprofes: "My teachers' units", t_tprofes_p: "Units prepared for your class."
   },
   ca: {
     mates: "Mates", t_mates: "Matemàtiques (en castellà)", t_mates_p: "Explicacions i exercicis que no s’acaben.", t_mgrupo: "Mates en grup", t_mgrupo_p: "Recta humana, cadena d’operacions i més.", fpb: "FP Bàsica", t_fpb: "FP Bàsica (en castellà)", t_fpb_p: "Lectura fàcil, activitats per triar i moltes pistes.", t_fgrupo: "FP Bàsica en grup", t_fgrupo_p: "Concurs, parelles i el joc de la pissarra.", g_fpb: "Jocs de FP Bàsica", g_mates: "Jocs de mates",
@@ -104,7 +104,7 @@ const TX = {
     t_dicc: "El meu diccionari", t_dicc_p: "Les paraules desades i el Remix.",
     t_fichas: "Flashcards", t_fichas_p: "Targetes amb dibuixos per repassar.",
     t_canpal: "Paraules de cançons", t_canpal_p: "Les que deses de les cançons.",
-    t_mascota: "Mascota", t_mascota_p: "Cuida-la i canvia-li l'aspecte.",
+    t_mascota: "Mascota", t_mascota_p: "Cuida-la i canvia-li l'aspecte.", t_avatar: "El meu avatar", t_avatar_p: "Tria la teua cara i el teu color.",
     t_logros: "Assoliments i progrés", t_logros_p: "Nivell, ratxa, medalles i cromos.",
     t_debhist: "Historial de deures", t_debhist_p: "Els pendents i els que ja has fet.",
     t_duelo: "Duels", t_duelo_p: "La mateixa lectura, alhora, contra la classe.",
@@ -113,13 +113,13 @@ const TX = {
     t_garabatos: "Gargots", t_garabatos_p: "Un dibuixa i els altres endevinen la paraula.",
     t_rprueba: "Troba la prova", t_rprueba_p: "Toca al text la frase que ho demostra.", t_rapuesta: "Atrapa els punts", t_rapuesta_p: "Vertader o fals? Aposta i demostra-ho.", t_rcartas: "Cartes a la taula", t_rcartas_p: "Llança les teves paraules als buits del text.", t_rtabu: "Paraula secreta", t_rtabu_p: "Explica-la sense dir les prohibides.", t_rpiloto: "Lector i pilot", t_rpiloto_p: "Uns veuen el text i altres les preguntes.",
     t_vdirecto: "Vídeos en directe", t_vdirecto_p: "Un vídeo amb preguntes per a tota la classe.",
-    t_juegos: "Minijocs", t_gram: "Gramàtica i verbs",
+    t_juegos: "Minijocs", t_drag: "Dracs contra esquelets", t_drag_p: "Defensa els ous amb mates.", t_gram: "Gramàtica i verbs",
     f_clases_p: "Els teus alumnes i els codis de classe.", f_creadas_p: "Prova-les, llança-les en directe o envia-les com a deures.", f_deberes_p: "Enviats, entregats i notes.", f_result_p: "El progrés de cada alumne i de la classe.", f_fallos: "Errades", f_fallos_p: "Les preguntes que més fallen.", f_msgs: "Missatges", f_msgs_p: "Escriu a la teva classe.", f_admin: "Propostes i vots", f_admin_p: "Temes proposats i votació.",
-    c_quiz: "Concurs amb IA", c_quiz_p: "Amb la foto del llibre o un text.", c_video: "Vídeo amb preguntes", c_video_p: "Enganxa un enllaç de YouTube.", c_dob: "Doblatge", c_dob_p: "Una escena o cançó per doblar.", c_cancion: "Cançó", c_cancion_p: "Una cançó amb buits per a la classe.", t_tnuevo: "Afegir un tema", t_tnuevo_p: "Curs, tema i fotos del llibre: el preparem per a la teva classe.", t_tmios: "Les meves peticions de temes", t_tperfil: "Perfil de la classe", t_tperfil_p: "Les dificultats de cada alumne, per adaptar-li els temes.", t_tmios_p: "En quin estat estan els temes que has demanat.", t_tprofes: "Temes dels meus profes", t_tprofes_p: "Temes preparats per a la teva classe."
+    c_quiz: "Concurs amb IA", c_quiz_p: "Amb la foto del llibre o un text.", c_video: "Vídeo amb preguntes", c_video_p: "Enganxa un enllaç de YouTube.", c_dob: "Doblatge", c_dob_p: "Una escena o cançó per doblar.", c_cancion: "Cançó", c_cancion_p: "Una cançó amb buits per a la classe.", t_tnuevo: "Crear un tema amb IA", t_tnuevo_p: "Fins a 16 fotos del llibre: Claude el prepara adaptat a la teva classe.", t_herr: "Eines de classe", t_herr_p: "Ruleta, torn de paraula, pissarra i rutines amb pictogrames.", t_tmios: "Els meus temes", t_tperfil: "Perfil de la classe", t_tperfil_p: "Les dificultats de cada alumne, per adaptar-li els temes.", t_tmios_p: "En quin estat estan els temes que has demanat.", t_tprofes: "Temes dels meus profes", t_tprofes_p: "Temes preparats per a la teva classe."
   }
 };
 /* la navegación sigue la misma regla que el resto de la web: va en el idioma que se aprende y,
-   en A1 (CAT.settings.ui = "both"), con el idioma que ya sabe al lado */
+   en A1 (CAT.settings.ui = "both"), con el idioma que ya sabe al lado. Los profes, en un solo idioma (LYA.both() es false para ellos). */
 const lg = () => { const S = st().S; return S && TX[S.learn] ? S.learn : "es"; };
 const kn = () => { const S = st().S; return S && TX[S.know] ? S.know : null; };
 const dos = () => { try { return !!L().both?.() && !!kn() && kn() !== lg(); } catch (e) { return false; } };
@@ -133,10 +133,10 @@ const esProfe = () => rol() === "profe" || rol() === "admin";
 /* ---------- apartados ---------- */
 const SECS = [["inicio", "🏠"], ["aprender", "📖"], ["practicar", "🎮"], ["mates", "➗"], ["fpb", "🛠️"], ["grupo", "🏫"], ["mizona", "📚"], ["profe", "👩‍🏫"]];
 const HUBS = ["grupo", "mizona", "profe"];
-const isHub = h => HUBS.includes(h) || /^profe-alumno-./.test(h) || /^profe-cuaderno(-[a-z]+)?$/.test(h);  /* profe-alumno-<usuario>: ficha de un alumno (profe/profe.js); profe-cuaderno: cuaderno de clase (cuaderno/) */
+const isHub = h => HUBS.includes(h) || /^profe-alumno-./.test(h) || /^profe-cuaderno(-[a-z]+)?$/.test(h) || /^profe-clases?(-.+)?$/.test(h) || /^profe-herramientas(-[a-z]+)?$/.test(h) || h === "mi-avatar";  /* profe-herramientas: herramientas/ */  /* profe-clases / profe-clase-<id>: Mis alumnos (alumnos/alumnos.js); mi-avatar: el avatar del alumno */  /* profe-alumno-<usuario>: ficha de un alumno (profe/profe.js); profe-cuaderno: cuaderno de clase (cuaderno/) */
 const hash = () => location.hash.replace(/^#/, "");
 function secOf(view, h = hash()) {
-  if (view === "hub") return isHub(h) ? h.replace(/^profe-(alumno|cuaderno).*/, "profe") : "inicio";
+  if (view === "hub") return h === "mi-avatar" ? "mizona" : isHub(h) ? h.replace(/^profe-(alumno|cuaderno|clase|herramientas).*/, "profe") : "inicio";
   if (view === "home") return "inicio";
   if (view === "deb") return "mizona";
   if (["learn", "read", "dictado", "camara", "songs", "dub", "pronto"].includes(view)) return "aprender";
@@ -144,8 +144,10 @@ function secOf(view, h = hash()) {
   if (view === "cc") return /^concursos-(crear|editar)/.test(h) && esProfe() ? "profe" : "grupo";
   if (view === "games") return /^garabatos/.test(h) ? "grupo" : "practicar";
   if (view === "duelo" || view === "escape" || view === "retos") return "grupo";
+  if (view === "drag") return "mates";
   if (view === "mates") return /^mates-(sala|pizarra)-/.test(h) ? "grupo" : "mates";
   if (view === "tp") return /^profe-/.test(h) ? "profe" : "aprender";
+  if (view === "foro") return /^profe-/.test(h) ? "profe" : h === "panel-clase" ? "inicio" : "grupo";  /* foros/foros.js */
   if (view === "fpb") return /^fpb-(sala|pizarra)-/.test(h) ? "grupo" : "fpb";
   if (["dict", "fc", "pet", "prog"].includes(view)) return "mizona";
   return "inicio";
@@ -155,7 +157,7 @@ function bar(view) {
   const cur = secOf(view);
   return SECS.filter(([k]) => k !== "profe" || esProfe()).map(([k, ic]) => {
     const n = k === "inicio" ? pendientes() : 0;
-    return `<a href="#${k}" data-sec="${k}"${kn() && kn() !== lg() ? ` title="${esc(t(k, null, kn()))}"` : ""} ${cur === k ? 'aria-current="page"' : ""}><span class="nvi" aria-hidden="true">${ic}</span><span class="nvl">${esc(t(k))}</span>${n ? `<span class="nvn" aria-label="(${n})">${n}</span>` : ""}</a>`;
+    return `<a href="#${k}" data-sec="${k}"${kn() && kn() !== lg() && !esProfe() ? ` title="${esc(t(k, null, kn()))}"` : ""} ${cur === k ? 'aria-current="page"' : ""}><span class="nvi" aria-hidden="true">${ic}</span><span class="nvl">${esc(t(k))}</span>${n ? `<span class="nvn" aria-label="(${n})">${n}</span>` : ""}</a>`;
   }).join("");
 }
 
@@ -191,6 +193,7 @@ function renderGrupo(el) {
       <p class="nvmsg" id="nvcmsg" role="alert"></p></form>
     <h2 class="nvh2">${esc(t("crear_sala"))}${t2("crear_sala")}</h2>
     <div class="nvtiles">${[
+      window.LYAForos && LYAForos.tile(),  /* 💬 foros de la clase (foros/foros.js) */
       window.LYADuelo && tile("#duelo", "⚔️", "t_duelo"),
       window.LYAConcursos && tile("#concursos", "🏆", "t_concursos"),
       window.LYAEscape && tile("#escape", "🔐", "t_escape"),
@@ -230,6 +233,7 @@ function renderZona(el) {
     <div class="nvtiles">${tile("#diccionario", "📖", "t_dicc", n ? ` data-n="${n}"` : "")}
       ${window.LYACanciones ? tile("#diccionario", "🎵", "t_canpal", nc ? ` data-n="${nc}"` : "") : ""}
       ${window.LYAFichas ? tile("#fichas", "🃏", "t_fichas") : ""}
+      ${window.LYAAlumnos ? tile("#mi-avatar", "🙂", "t_avatar") : ""}
       ${window.LYAMascota ? tile("#mascota", "🐾", "t_mascota") : ""}
       ${tile("#progreso", "🏅", "t_logros")}
       ${window.LYAAvisos ? tile("#deberes", "🗂️", "t_debhist") : ""}</div></section>`;
@@ -241,14 +245,13 @@ function renderProfe(el) {
   }
   const P = k => `data-nv="panel" data-tab="${k}"`;
   el.innerHTML = `<section class="wrap nvhub"><h1>👩‍🏫 ${esc(t("f_h1"))}${t2("f_h1")}</h1><p class="nvsub">${esc(t("f_sub"))}${tb("f_sub")}</p>
-    <div class="nvtiles">${btile(P("clases"), "🏫", "f_clases")}</div>
+    <div class="nvtiles">${window.LYATemasProfe ? tile("#profe-tema-nuevo", "➕", "t_tnuevo", " data-tp-top") : ""}${btile(P("clases"), "🏫", "f_clases")}${window.LYAHerramientas ? tile("#profe-herramientas", "🧰", "t_herr") : ""}</div>
     <h2 class="nvh2">🧩 ${esc(t("f_crear"))}${t2("f_crear")}</h2>
     <div class="nvtiles">${[
       window.LYAConcursos && tile("#concursos-crear", "🏆", "c_quiz"),
       window.LYAVideos && tile("#videos-editar", "📺", "c_video"),
       window.LYADoblaje && tile("#doblaje", "🎬", "c_dob"),
       window.LYACanciones && tile("#canciones", "🎵", "c_cancion"),
-      window.LYATemasProfe && tile("#profe-tema-nuevo", "➕", "t_tnuevo"),
       window.LYAPerfiles && tile("#profe-perfil-clase", "🧩", "t_tperfil"),
       window.LYATemasProfe && tile("#profe-temas", "📥", "t_tmios"),
       window.LYATemasProfe && tile("#mis-temas", "📚", "t_tprofes")].filter(Boolean).join("")}</div>
@@ -260,7 +263,8 @@ function renderProfe(el) {
 function render(el) {
   const h = hash();
   if (h === "grupo") renderGrupo(el);
-  else if (h === "profe" || /^profe-(alumno|cuaderno)/.test(h)) renderProfe(el);
+  else if (h === "profe" || /^profe-(alumno|cuaderno|clase|herramientas)/.test(h)) renderProfe(el);
+  else if (h === "mi-avatar" && window.LYAAlumnos) LYAAlumnos.miAvatar(el);
   else renderZona(el);
   try { L().setAcc?.("#ff4141"); } catch (e) {}
 }
@@ -279,7 +283,7 @@ const ULT = "lyaNavUltimo";
 const LUGARES = [
   [/^juego-/, "🎮", "t_juegos"], [/^gram-/, "✏️", "t_gram"], [/^dictado/, "✍️", "t_dictados"], [/^camara$/, "📷", "t_camara"],
   [/^canciones/, "🎵", "t_canciones"], [/^(videos$|video-solo-)/, "📺", "t_videos"], [/^doblaje/, "🎬", "t_doblaje"], [/^fichas$/, "🃏", "t_fichas"],
-  [/^diccionario$/, "📖", "t_dicc"], [/^mascota$/, "🐾", "t_mascota"], [/^fpb-[a-z]\d+-\d+$/, "🛠️", "t_fpb"]
+  [/^diccionario$/, "📖", "t_dicc"], [/^mascota$/, "🐾", "t_mascota"], [/^fpb-[a-z]\d+-\d+$/, "🛠️", "t_fpb"], [/^dragones$/, "🐲", "t_drag"]
 ];
 function apuntar() {
   const h = hash(), m = LUGARES.find(([re]) => re.test(h));
@@ -290,13 +294,13 @@ addEventListener("hashchange", apuntar);
 function mapa() {
   const G = [
     ["aprender", "📖", "#aprender", [["#aprender", "📚", "t_lect"], ...APRENDER()]],
-    ["practicar", "🎮", "#practicar", [window.LYAGram && ["#practicar", "✏️", "t_gram"], ["#diccionario", "📝", "p_vocab"], window.LYAFichas && ["#fichas", "🃏", "t_fichas"], window.LYAJuegos && ["#practicar", "🎲", "t_juegos"]]],
+    ["practicar", "🎮", "#practicar", [window.LYAGram && ["#practicar", "✏️", "t_gram"], ["#diccionario", "📝", "p_vocab"], window.LYAFichas && ["#fichas", "🃏", "t_fichas"], window.LYAJuegos && ["#practicar", "🎲", "t_juegos"], window.LYADragones && ["#dragones", "🐲", "t_drag"]]],
     ["grupo", "🏫", "#grupo", [["#grupo", "🔑", "codigo_t"], window.LYADuelo && ["#duelo", "⚔️", "t_duelo"], window.LYAConcursos && ["#concursos", "🏆", "t_concursos"], window.LYAEscape && ["#escape", "🔐", "t_escape"], window.LYAGarabatos && ["#garabatos", "✏️", "t_garabatos"], window.LYAVideos && ["#videos", "📺", "t_vdirecto"], ...(window.LYARetos ? Object.entries(LYARetos.JUEGOS).map(([j, x]) => ["#reto-" + j, x.ic, "t_r" + j]) : [])]],
-    ["mates", "➗", "#mates", [window.LYAMates && ["#mates", "📚", "t_mates"], window.LYAMatesGrupo && ["#mates-grupo", "🏫", "t_mgrupo"]]],
+    ["mates", "➗", "#mates", [window.LYAMates && ["#mates", "📚", "t_mates"], window.LYAMatesGrupo && ["#mates-grupo", "🏫", "t_mgrupo"], window.LYADragones && ["#dragones", "🐲", "t_drag"]]],
     ["fpb", "🛠️", "#fpb", [window.LYAFpb && ["#fpb", "📚", "t_fpb"], window.LYAFpbGrupo && ["#fpb-grupo", "🏫", "t_fgrupo"]]],
     ["mizona", "📚", "#mizona", [["#diccionario", "📖", "t_dicc"], window.LYACanciones && ["#diccionario", "🎵", "t_canpal"], window.LYAFichas && ["#fichas", "🃏", "t_fichas"], window.LYAMascota && ["#mascota", "🐾", "t_mascota"], ["#progreso", "🏅", "t_logros"], window.LYAAvisos && ["#deberes", "🗂️", "t_debhist"]]]
   ];
-  if (esProfe()) G.push(["profe", "👩‍🏫", "#profe", [["#profe", "🏫", "f_clases"], window.LYAConcursos && ["#concursos-crear", "🏆", "c_quiz"], window.LYAVideos && ["#videos-editar", "📺", "c_video"], window.LYADoblaje && ["#doblaje", "🎬", "c_dob"], window.LYACanciones && ["#canciones", "🎵", "c_cancion"], window.LYATemasProfe && ["#profe-tema-nuevo", "➕", "t_tnuevo"], ["#profe", "📋", "f_seg"]]]);
+  if (esProfe()) G.push(["profe", "👩‍🏫", "#profe", [window.LYATemasProfe && ["#profe-tema-nuevo", "➕", "t_tnuevo"], ["#profe", "🏫", "f_clases"], window.LYAConcursos && ["#concursos-crear", "🏆", "c_quiz"], window.LYAVideos && ["#videos-editar", "📺", "c_video"], window.LYADoblaje && ["#doblaje", "🎬", "c_dob"], window.LYACanciones && ["#canciones", "🎵", "c_cancion"], ["#profe", "📋", "f_seg"]]]);
   return `<section class="nvmapa"><h2>🧭 ${esc(t("todo"))}${t2("todo")}</h2><p class="nvsub">${esc(t("todo_p"))}${tb("todo_p")}</p>
     ${G.map(([k, ic, h, items]) => `<div class="nvgr nvgr-${k}"><div class="nvgrh"><h3>${ic} ${esc(t(k))}</h3><a href="${h}">${esc(t("ver_todo"))} →</a></div>
       <div class="nvtiles">${items.filter(Boolean).map(([hh, i2, kk]) => tile(hh, i2, kk)).join("")}</div></div>`).join("")}</section>`;

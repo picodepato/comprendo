@@ -81,6 +81,7 @@ function marcar(id, aciertos, total) {
     const pct = total ? Math.round(100 * aciertos / total) : 100, est = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
     const o = S.g.ac[id] || {n: 0, best: 0, bp: 0};
     o.n++; o.best = Math.max(o.best, est); o.bp = Math.max(o.bp, pct); o.last = Date.now();
+    o.hx = [...(o.hx || []), [Math.floor(Date.now() / 1000), Math.round(est * 100 / 3) / 10]].slice(-8);  /* historial para los deberes (nota en plazo / fuera de plazo): los 8 últimos intentos [segundos, nota sobre 10] */
     S.g.ac[id] = o; window.LYA.save();
   } catch (e) {}
 }

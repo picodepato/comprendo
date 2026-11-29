@@ -8,6 +8,9 @@
      POST {accion:"abrir", id | concurso}            → {codigo, clave}  (la clave solo la tiene quien proyecta)
      POST {accion:"entrar", codigo, nombre}          → {pid}
      POST {accion:"responder", codigo, pid, i, o}    → {ok}   (el tiempo lo mide el servidor)
+     POST {accion:"responder", codigo, pid, i, t}    → lo mismo en las preguntas de escribir ({p, w: "palabra"|"numero", r: [que valen]}):
+                                                       el servidor corrige con coincide() de concursos/formato.js (sin mayúsculas,
+                                                       tildes ni espacios; coma o punto). Al móvil nunca le llega r hasta el resultado.
      POST {accion:"pasar", codigo, clave}            → espera/resultado → siguiente pregunta (3 s de cuenta atrás);
                                                        pregunta → cerrar y puntuar; última → fin
      POST {accion:"echar", codigo, clave, nombre}    → quita a un jugador
@@ -25,6 +28,8 @@
            · csala:<código>:r<i> (hash de respuestas a la pregunta i). */
 import crypto from "node:crypto";
 import { redis, usuarioDeSesion, ADMIN, leerJSON, guardarJSON, leerGrupos, nuevoId, contar, ipDe, responder, cuerpo, seguro } from "./_db.js";
+import "../concursos/formato.js"; /* globalThis.LYAFormatoConcurso: preguntas de escribir (escrita, coincide) */
+const FC = globalThis.LYAFormatoConcurso;
 
 const MAX_MIOS = 100, MAX_JUG = 30, TTL = 4 * 3600, CUENTA = 3000, MARGEN = 1500;
 const LIM = { preguntas: 40, pregunta: 200, respuesta: 90, titulo: 80, tMin: 5, tMax: 120, tDef: 20 };
@@ -38,7 +43,9 @@ export function validar(c) {
   if (!c || typeof c !== "object") return null;
   const titulo = corta(limpia(c.titulo), LIM.titulo);
   const preguntas = (Array.isArray(c.preguntas) ? c.preguntas : []).slice(0, LIM.preguntas).map(q => {
-    if (!q || typeof q !== "object" || !Array.isArray(q.o)) return null;
+    if (!q || typeof q !== "object") return null;
+    if (q.w != null) return c.tipo === "video" ? null : FC.escrita(q, limpia, corta);  /* escribir una palabra o un número */
+    if (!Array.isArray(q.o)) return null;
     const p = corta(limpia(q.p), LIM.pregunta), o = q.o.slice(0, 4).map(x => corta(limpia(x), LIM.respuesta));
     const ci = Number.isInteger(q.c) ? q.c : -1, s = Math.min(LIM.tMax, Math.max(LIM.tMin, Math.round(+q.s || LIM.tDef)));
     if (!p || o.length < 2 || o.some(x => !x) || ci < 0 || ci >= o.length) return null;
@@ -72,8 +79,8 @@ async function publico(cod, S) {
   const q = S.i >= 0 && S.i < S.c.preguntas.length ? S.c.preguntas[S.i] : null;
   const o = { ok: true, fase: S.fase, i: S.i, total: S.c.preguntas.length, titulo: S.c.titulo, ahora: Date.now(), v: S.v || 0 };
   if (S.fase === "espera") o.jugadores = (await jugadores(cod)).map(j => j.n).sort((a, b) => a.localeCompare(b));
-  if (q && (S.fase === "pregunta" || S.fase === "resultado")) { o.pregunta = { p: q.p, o: q.o, s: q.s }; o.t0 = S.t0; }
-  if (S.fase === "resultado") { o.correcta = q.c; o.cuantos = S.cuantos || []; }
+  if (q && (S.fase === "pregunta" || S.fase === "resultado")) { o.pregunta = q.w ? { p: q.p, w: q.w, s: q.s } : { p: q.p, o: q.o, s: q.s }; o.t0 = S.t0; }
+  if (S.fase === "resultado") { o.correcta = q.w ? 0 : q.c; o.cuantos = S.cuantos || []; if (q.w) o.solucion = q.r[0]; }  /* escribir: cuantos = [bien, mal] */
   if (S.fase === "resultado" || S.fase === "fin") o.ranking = S.ranking || [];
   if (S.fase === "pregunta") o.njug = S.njug || 0;
   o.idc = S.idc || null;
@@ -89,11 +96,12 @@ async function publico(cod, S) {
 
 async function cerrarPregunta(cod, S) {
   const q = S.c.preguntas[S.i], resp = await hget(`csala:${cod}:r${S.i}`), js = await jugadores(cod);
-  const cuantos = q.o.map(() => 0);
+  const cuantos = q.w ? [0, 0] : q.o.map(() => 0);
   for (const j of js) {
     const r = jsonDe(resp[j.pid] || "null");
-    if (r && Number.isInteger(r.o) && r.o >= 0 && r.o < q.o.length) cuantos[r.o]++;
-    const ok = !!r && r.o === q.c;
+    if (q.w) { if (r) cuantos[r.ok === true ? 0 : 1]++; }
+    else if (r && Number.isInteger(r.o) && r.o >= 0 && r.o < q.o.length) cuantos[r.o]++;
+    const ok = !!r && (q.w ? r.ok === true : r.o === q.c);
     j.ra = ok ? (j.ra || 0) + 1 : 0;
     /* racha: +100 por cada acierto seguido a partir del segundo, máximo +300 */
     j.d = ok ? puntos(r.ms, q.s) + Math.min(300, Math.max(0, j.ra - 1) * 100) : 0;
@@ -196,11 +204,12 @@ async function salas(req, res, b, u) {
     const pid = String(b.pid || ""), i = +b.i, o = +b.o, ahora = Date.now();
     if (!PID.test(pid) || S.fase !== "pregunta" || i !== S.i) return responder(res, 409, { error: "fuera_de_tiempo" });
     const q = S.c.preguntas[i];
-    if (!Number.isInteger(o) || o < 0 || o >= q.o.length) return responder(res, 400, { error: "respuesta_no_valida" });
+    const t = q.w ? corta(limpia(typeof b.t === "string" ? b.t : ""), LIM.respuesta) : "";
+    if (q.w ? !t : (!Number.isInteger(o) || o < 0 || o >= q.o.length)) return responder(res, 400, { error: "respuesta_no_valida" });
     const ms = Math.max(0, ahora - S.t0);
     if (ahora < S.t0 - 300 || ms > q.s * 1000 + MARGEN) return responder(res, 409, { error: "fuera_de_tiempo" });
     if (!(await redis("HEXISTS", `csala:${cod}:j`, pid))) return responder(res, 403, { error: "no_jugador" });
-    const nuevo = await redis("HSETNX", `csala:${cod}:r${i}`, pid, JSON.stringify({ o, ms: Math.min(ms, q.s * 1000) }));
+    const nuevo = await redis("HSETNX", `csala:${cod}:r${i}`, pid, JSON.stringify(q.w ? { t, ok: FC.coincide(q, t), ms: Math.min(ms, q.s * 1000) } : { o, ms: Math.min(ms, q.s * 1000) }));
     if (nuevo) await redis("EXPIRE", `csala:${cod}:r${i}`, TTL);
     return responder(res, 200, { ok: true, repetida: !nuevo });
   }

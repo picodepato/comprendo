@@ -85,6 +85,11 @@ ca: {
   "Todos los usuarios": "Tots els usuaris", "Todos mis alumnos": "Tots els meus alumnes", "Clase {0}": "Classe {0}", "Mensaje": "Missatge", "Un aviso o una felicitación. Lo verán al entrar en la web.": "Un avís o una felicitació. El veuran en entrar al web.", "✉️ Enviar": "✉️ Enviar", "Enviados": "Enviats", "clase {0}": "classe {0}", "Todavía no has enviado mensajes.": "Encara no has enviat missatges.",
   "✓ Enviado a {0} alumno.": "✓ Enviat a {0} alumne.", "✓ Enviado a {0} alumnos.": "✓ Enviat a {0} alumnes.", "{0} voto": "{0} vot", "{0} votos": "{0} vots", "Todavía no hay votos.": "Encara no hi ha vots.", "Temas añadidos desde propuestas": "Temes afegits des de propostes", "Quitar de la votación": "Treure de la votació"
 }};
+/* textos nuevos (deberes por pasos, fallos por actividad, crear una clase) */
+Object.assign(TR.en, {"📊 Resultados ({0})": "📊 Results ({0})", "🎒 Mis alumnos: fichas, dificultades y fotos": "🎒 My students: cards, difficulties and photos", "1. ¿Qué?": "1. What?", "2. ¿A quién?": "2. Who for?", "3. ¿Para cuándo?": "3. When is it due?", "Tipo": "Type", "Curso": "Year", "Tema": "Unit", "Apartado": "Section", "Idioma": "Language", "Nivel": "Level", "Lectura": "Reading", "Clase": "Class", "👥 Toda la clase ({0} alumnos) · toca para elegir solo algunos": "👥 The whole class ({0} students) · tap to choose only some", "👤 Solo 1 alumno: {0}": "👤 Only 1 student: {0}", "👥 {0} de {1} alumnos": "👥 {0} of {1} students", "Todos": "All", "Ninguno": "None", "Marca al menos un alumno.": "Tick at least one student.", "✓ Deber asignado a {0}.": "✓ Homework set for {0}.", "media: <b>{0}</b>/10": "average: <b>{0}</b>/10", "Fallos por actividad": "Mistakes by activity", "Abre una actividad para ver qué preguntas fallan más.": "Open an activity to see which questions they get wrong most.", "{0} pregunta con fallos": "{0} question with mistakes", "{0} preguntas con fallos": "{0} questions with mistakes", "{0} fallos": "{0} mistakes", "Hasta: {0}": "Due: {0}", "{0} alumno con fallos": "{0} student with mistakes", "{0} alumnos con fallos": "{0} students with mistakes", "➕ Crear una clase": "➕ Create a class", "no lo hizo en plazo": "not done on time", "⏰ {0} fuera de plazo": "⏰ {0} after the deadline"});
+Object.assign(TR.en, {"Notas para la IA": "Notes for the AI", "Multinivel: básico, medio y avanzado": "Multilevel: basic, intermediate and advanced"});
+Object.assign(TR.ca, {"Notas para la IA": "Notes per a la IA", "Multinivel: básico, medio y avanzado": "Multinivell: bàsic, mitjà i avançat"});
+Object.assign(TR.ca, {"📊 Resultados ({0})": "📊 Resultats ({0})", "🎒 Mis alumnos: fichas, dificultades y fotos": "🎒 Els meus alumnes: fitxes, dificultats i fotos", "1. ¿Qué?": "1. Què?", "2. ¿A quién?": "2. A qui?", "3. ¿Para cuándo?": "3. Per a quan?", "Tipo": "Tipus", "Curso": "Curs", "Tema": "Tema", "Apartado": "Apartat", "Idioma": "Llengua", "Nivel": "Nivell", "Lectura": "Lectura", "Clase": "Classe", "👥 Toda la clase ({0} alumnos) · toca para elegir solo algunos": "👥 Tota la classe ({0} alumnes) · toca per triar-ne només alguns", "👤 Solo 1 alumno: {0}": "👤 Només 1 alumne: {0}", "👥 {0} de {1} alumnos": "👥 {0} de {1} alumnes", "Todos": "Tots", "Ninguno": "Cap", "Marca al menos un alumno.": "Marca almenys un alumne.", "✓ Deber asignado a {0}.": "✓ Deure assignat a {0}.", "media: <b>{0}</b>/10": "mitjana: <b>{0}</b>/10", "Fallos por actividad": "Errors per activitat", "Abre una actividad para ver qué preguntas fallan más.": "Obre una activitat per veure quines preguntes fallen més.", "{0} pregunta con fallos": "{0} pregunta amb errors", "{0} preguntas con fallos": "{0} preguntes amb errors", "{0} fallos": "{0} errors", "Hasta: {0}": "Fins: {0}", "{0} alumno con fallos": "{0} alumne amb errors", "{0} alumnos con fallos": "{0} alumnes amb errors", "➕ Crear una clase": "➕ Crear una classe", "no lo hizo en plazo": "no ho va fer dins del termini", "⏰ {0} fuera de plazo": "⏰ {0} fora de termini"});
 /* t("texto en español con {0}", valor): el texto en el idioma del curso */
 const t = (s, ...v) => String((TR[LG()] || {})[s] ?? s).replace(/\{(\d)\}/g, (_, i) => v[+i] ?? "");
 
@@ -139,22 +144,23 @@ const nGrupo = id => (D.grupos[id] || {}).nombre || "—";
 const esAdmin = () => D && D.soy && D.soy.admin, titulo = () => esAdmin() ? t("🛠 Administración") : t("🧑‍🏫 Panel del profe");
 const alumnos = () => D.usuarios.filter(u => u.rol !== "profe");
 const optsGrupo = (sel, vacio = t("Sin clase")) => `<option value="">${vacio}</option>${Object.entries(D.grupos).map(([id, g]) => `<option value="${esc(id)}"${id === sel ? " selected" : ""}>${esc(g.nombre)}</option>`).join("")}`;
-const optsLectura = () => { const ls = Object.values(T).sort((a, b) => (a.lengua !== LG()) - (b.lengua !== LG()) || (a.lengua > b.lengua) - (a.lengua < b.lengua) || a.orden - b.orden).filter(l => l.file);
-  return `<optgroup label="${t("📖 Lecturas")}">${ls.map(l => `<option value="${esc(l.id)}">${esc(nombreL(T, l.id))}</option>`).join("")}</optgroup><optgroup label="${t("✍️ Dictados (5 frases de la lectura)")}">${ls.map(l => `<option value="dictado-${esc(l.id)}">${esc(nombreL(T, "dictado-" + l.id))}</option>`).join("")}</optgroup>${mTemas().map(x => `<optgroup label="➗ ${t("Mates")} ${esc(x.curso)} · ${t("Tema {0}", x.n)}: ${esc(x.titulo)}">${[...x.aps.map(a => a.n), "repaso"].map(n => `<option value="mates-${x.id}-${n}">${esc(nombreM(`mates-${x.id}-${n}`))}</option>`).join("")}</optgroup>`).join("")}`; };
 
 function pintar() {
   const nG = Object.keys(D.grupos).length;
-  const tabs = [["propuestas", t("💡 Propuestas ({0})", D.propuestas.length)], ["usuarios", esAdmin() ? t("👥 Usuarios ({0})", D.usuarios.length) : t("🎒 Mis alumnos ({0})", D.usuarios.length)], ["clases", esAdmin() ? t("🏫 Clases ({0})", nG) : t("🏫 Mis clases ({0})", nG)],
+  const tabs = [["propuestas", t("💡 Propuestas ({0})", D.propuestas.length)], ["usuarios", esAdmin() ? t("👥 Usuarios ({0})", D.usuarios.length) : t("📊 Resultados ({0})", D.usuarios.length)], ["clases", esAdmin() ? t("🏫 Clases ({0})", nG) : t("🏫 Mis clases ({0})", nG)],
     ["actividades", t("🧩 Actividades creadas")], ["deberes", t("📚 Deberes ({0})", D.deberes.length)], ["fallos", t("❌ Fallos")], ["mensajes", t("✉️ Mensajes")], ["votos", t("🗳 Votos")]].filter(([k]) => esAdmin() || !["propuestas", "votos"].includes(k));
   if (esAdmin()) tabs.splice(1, 0, ["temas", t("📥 Temas pedidos ({0})", (D.temasPedidos || []).filter(p => p.estado === "pendiente").length)]);
   if (!tabs.some(([k]) => k === tabActual)) tabActual = tabs[0][0];
   ventana(`<h2>${titulo()}</h2>
     ${!esAdmin() && !nG ? `<p class="ctas">${t("👋 Empieza creando una clase en «Mis clases». Da su código a tus alumnos: lo ponen al crear su cuenta o en «Mi cuenta».")}</p>` : ""}
     ${D.claveAdminPorDefecto ? `<p class="ctam">${t("⚠ La contraseña de admin sigue siendo «admin». Cámbiala en Vercel → Settings → Environment Variables → ADMIN_CLAVE.")}</p>` : ""}
+    ${esAdmin() && window.LYAReportes ? `<p class="admbt"><button class="btn main" type="button" data-rp="admin">${LYAReportes.t("🐞 Fallos y sugerencias")}</button></p>` : ""}
+    ${!esAdmin() && window.LYAAlumnos ? `<p class="admbt"><a class="btn main" href="#profe-clases" data-cierra>${t("🎒 Mis alumnos: fichas, dificultades y fotos")}</a></p>` : ""}
     <div class="ctatabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" class="btn${k === tabActual ? " main" : ""}" data-tab="${k}" role="tab" aria-selected="${k === tabActual}">${n}</button>`).join("")}</div>
     <p class="ctam" id="admm" role="status"></p>
     <div id="admc">${VISTAS[tabActual]()}</div>`);
   $$("[data-tab]").forEach(b => b.onclick = () => abrir(b.dataset.tab)); /* siempre datos al día */
+  $$(".admbt [data-cierra]").forEach(a => a.onclick = () => C.ui.cerrar());
   (ACCIONES[tabActual] || (() => {}))();
 }
 
@@ -188,6 +194,7 @@ VISTAS.temas = () => {
     <small>🧑‍🏫 ${esc(p.profe)} · ${fecha(p.enviado || p.creado)} · ${esc(n)}${p.pr ? ` · <a href="${esc(p.pr)}" target="_blank" rel="noopener">PR</a>` : ""}${p.temaId ? ` · <a href="#fpb-${esc(p.temaId)}">#fpb-${esc(p.temaId)}</a>` : ""}</small>
     ${p.apartados ? `<p><b>${t("Apartados")}:</b><br>${esc(p.apartados).replace(/\n/g, "<br>")}</p>` : ""}
     <p><b>${t("Alumnado")}:</b> ${p.alumnado && p.alumnado.length ? p.alumnado.map(k => esc(TPD(k))).join(", ") : "—"}${p.notas ? `<br>${esc(p.notas)}` : ""}</p>
+    ${p.notasIA ? `<p class="tp-nia"><b>📝 ${t("Notas para la IA")}:</b> ${esc(p.notasIA)}</p>` : ""}${p.multinivel ? `<p><b>📶 ${t("Multinivel: básico, medio y avanzado")}</b></p>` : ""}
     ${p.metodologia && p.metodologia.length ? `<p><b>${t("Metodología")}:</b> ${p.metodologia.map(esc).join(", ")}</p>` : ""}
     ${p.actividades && p.actividades.length ? `<p><b>${t("Actividades")}:</b> ${p.actividades.map(esc).join(", ")}${(p.juegos || []).length || p.juegoOtro ? `<br><b>${t("Juegos")}:</b> ${[...(p.juegos || []), p.juegoOtro].filter(Boolean).map(esc).join(", ")}` : ""}</p>` : ""}
     ${p.adaptarClase ? `<p><b>🧩 ${t("Adaptar para todo su alumnado")}${p.clase ? " (" + esc(p.clase) + ")" : ""}:</b> ${Object.entries((p.difsClase || {}).dif || {}).map(([k, n]) => `${esc(TPD(k))} · ${n}`).join(", ") || t("sin dificultades marcadas")} ${t("(de {0} alumnos)", (p.difsClase || {}).n || 0)}</p>` : ""}
@@ -295,12 +302,13 @@ VISTAS.clases = () => {
   const gs = Object.entries(D.grupos);
   const res = id => { const us = D.usuarios.filter(u => u.grupo === id), n = us.length || 1; return {n: us.length, term: us.reduce((s, u) => s + u.terminadas, 0), est: us.reduce((s, u) => s + u.estrellas, 0), xp: us.reduce((s, u) => s + u.xp, 0), media: (us.reduce((s, u) => s + u.terminadas, 0) / n).toFixed(1), mediaE: (us.reduce((s, u) => s + u.estrellas, 0) / n).toFixed(1)}; };
   const th = ["Clase", "Código", ...(esAdmin() ? ["Profe"] : []), "Alumnos", "Lecturas terminadas", "Media por alumno", "Estrellas", "Media de estrellas", "XP total"].map(h => `<th>${t(h)}</th>`).join("") + "<th></th>";
-  return `<form id="admgc" class="admform"><label>${t("Nombre de la clase")}<input name="nombre" maxlength="40" required placeholder="${t("Ej. 3ºA Inglés")}"></label><label>${t("Código para unirse")}<input name="codigo" maxlength="20" required placeholder="${t("Ej. 3a-ingles")}" autocapitalize="none" spellcheck="false"></label><button class="btn main" type="submit">${t("➕ Crear clase")}</button></form>
+  return `<p class="admbt"><button class="btn main" type="button" id="admgcb"${gs.length ? "" : " hidden"}>${t("➕ Crear una clase")}</button></p><form id="admgc" class="admform"${gs.length ? " hidden" : ""}><label>${t("Nombre de la clase")}<input name="nombre" maxlength="40" required placeholder="${t("Ej. 3ºA Inglés")}"></label><label>${t("Código para unirse")}<input name="codigo" maxlength="20" required placeholder="${t("Ej. 3a-ingles")}" autocapitalize="none" spellcheck="false"></label><button class="btn main" type="submit">${t("➕ Crear clase")}</button></form>
   <p class="ctas">${t("Tus alumnos ponen el código al crear su cuenta o después en «Mi cuenta».")}</p>
   ${gs.length ? `<div class="ctatb"><table><thead><tr>${th}</tr></thead><tbody>${gs.map(([id, g]) => { const r = res(id); return `<tr><td><b>${esc(g.nombre)}</b></td><td><code>${esc(g.codigo || "—")}</code></td>${esAdmin() ? `<td>${g.profe ? esc(g.profe) : "admin"}</td>` : ""}<td>${r.n}</td><td>${r.term}</td><td>${r.media}</td><td>⭐ ${r.est}</td><td>${r.mediaE}</td><td>${r.xp}</td><td><button type="button" class="ctal" data-verg="${esc(id)}">${t("Ver alumnos")}</button> · <button type="button" class="ctal" data-borrag="${esc(id)}">${t("Borrar")}</button></td></tr>`; }).join("")}</tbody></table></div>` : `<p class="ctas">${t("Todavía no hay clases. Crea una y luego elige la clase de cada alumno aquí abajo.")}</p>`}
   ${alumnos().length && gs.length ? `<h3 style="margin-top:18px">${t("Alumnos y su clase")}</h3><div class="ctatb"><table><tbody>${alumnos().map(u => `<tr><td><b>${esc(u.usuario)}</b></td><td><select data-asig="${esc(u.usuario)}" aria-label="${t("Clase de {0}", esc(u.usuario))}">${optsGrupo(u.grupo || "", esAdmin() ? t("Sin clase") : t("Sacar de mis clases"))}</select></td></tr>`).join("")}</tbody></table></div>` : ""}`;
 };
 ACCIONES.clases = () => {
+  $d("#admgcb").onclick = e => { e.currentTarget.hidden = true; $d("#admgc").hidden = false; $d("#admgc [name=nombre]").focus(); };
   $d("#admgc [name=nombre]").oninput = e => { const c = $d("#admgc [name=codigo]"); if (!c.dataset.tocado) c.value = e.target.value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9ñ]+/g, "-").replace(/^-|-$/g, "").slice(0, 20); };
   $d("#admgc [name=codigo]").oninput = e => { e.target.dataset.tocado = "1"; };
   $d("#admgc").onsubmit = async e => { e.preventDefault(); const r = await hacer({accion: "grupo_crear", nombre: e.target.nombre.value, codigo: e.target.codigo.value}, e.target.querySelector("button")); if (r) { await abrir("clases"); alerta(t("✓ Clase creada. Código para tus alumnos: {0}", r.codigo)); } };
@@ -313,21 +321,74 @@ ACCIONES.clases = () => {
 };
 
 /* ---------- deberes ---------- */
-VISTAS.deberes = () => `<form id="admdc" class="admform"><label class="admw">${t("Lectura, dictado o mates")}<select name="lectura" required>${optsLectura()}</select></label>
-  <label id="admdif" hidden>${t("Dificultad")}<select name="dif">${[1, 2, 3].map(d => `<option value="${d}">${"●".repeat(d)}${"○".repeat(3 - d)} ${t(MDIF[d])}</option>`).join("")}</select></label>
-  <label>${t("Para")}<select name="grupo">${optsGrupo("", esAdmin() ? t("Todos los alumnos") : t("Todas mis clases"))}</select></label><label>${t("Fecha límite")}<input name="limite" type="date" required value="${hoy()}"></label>
+/* «¿Qué?» con desplegables encadenados: tipo → idioma → nivel → lectura (o mates: curso → tema → apartado → dificultad).
+   «¿A quién?»: una clase (o todas) y, dentro de la clase, toda o solo los alumnos marcados (deber_crear con «para»).
+   La nota sobre 10 es la misma que usa el cuaderno: mates aciertos/total·10; lo demás estrellas/3·10. */
+const n10 = a => a.tot ? a.ok / a.tot * 10 : (a.estrellas || 0) / 3 * 10;
+const fmt1 = n => (Math.round(n * 10) / 10).toLocaleString(LOC());
+/* en plazo: /api/admin da enPlazo (mejor nota hasta el fin del día límite; null = no lo hizo en plazo) y tarde (mejor después, si es más alta).
+   Sin enPlazo (datos de antes) se usa la nota de siempre. */
+const n10p = a => typeof a.enPlazo === "number" ? a.enPlazo : a.enPlazo === null ? null : n10(a);
+const nota10 = a => fmt1(n10p(a));
+const media10 = d => { const h = d.alumnos.filter(a => a.hecho && n10p(a) !== null); return h.length ? fmt1(h.reduce((s, a) => s + n10p(a), 0) / h.length) : "—"; };
+const lecturasDe = () => Object.values(T).filter(l => l.file).sort((a, b) => a.orden - b.orden);
+const opts = (xs, sel) => xs.map(([v, n]) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(n)}</option>`).join("");
+let DQ = {tipo: "lectura"};  /* lo último elegido en «¿Qué?» (se queda al volver a la pestaña) */
+function pasosQue() {
+  const q = DQ, ls = lecturasDe(), sel = [];
+  const fila = (k, et, xs) => { if (!xs.length) return; if (!xs.some(x => x[0] === q[k])) q[k] = xs[0][0]; sel.push(`<label>${t(et)}<select data-dq="${k}">${opts(xs, q[k])}</select></label>`); };
+  fila("tipo", "Tipo", [["lectura", t("📖 Lecturas")], ["dictado", t("✍️ Dictados (5 frases de la lectura)")], ...(mTemas().length ? [["mates", "➗ " + t("Mates")]] : [])]);
+  let valor = "";
+  if (q.tipo === "mates") {
+    fila("curso", "Curso", [...new Set(mTemas().map(x => x.curso))].map(c => [c, c]));
+    const temas = mTemas().filter(x => x.curso === q.curso);
+    fila("tema", "Tema", temas.map(x => [x.id, t("Tema {0}", x.n) + ": " + x.titulo]));
+    const T0 = temas.find(x => x.id === q.tema);
+    if (T0) { fila("ap", "Apartado", [...T0.aps.map(a => [String(a.n), a.n + ". " + a.titulo]), ["repaso", t("Repaso del tema")]]);
+      fila("dif", "Dificultad", [1, 2, 3].map(d => [String(d), "●".repeat(d) + "○".repeat(3 - d) + " " + t(MDIF[d])]));
+      valor = `mates-${T0.id}-${q.ap}-${q.dif}`; }
+  } else {
+    fila("lengua", "Idioma", [...new Set(ls.map(l => l.lengua))].sort((a, b) => (a !== LG()) - (b !== LG())).map(l => [l, nomLengua(l)]));
+    fila("nivel", "Nivel", [...new Set(ls.filter(l => l.lengua === q.lengua).map(l => l.nivel))].sort().map(n => [n, n]));
+    fila("lect", "Lectura", ls.filter(l => l.lengua === q.lengua && l.nivel === q.nivel).map(l => [l.id, `${l.titulo} (${l.tema})`]));
+    if (q.lect) valor = (q.tipo === "dictado" ? "dictado-" : "") + q.lect;
+  }
+  return `${sel.join("")}<input type="hidden" name="lectura" value="${esc(valor)}">`;
+}
+const alumnosDe = g => alumnos().filter(u => u.grupo === g).sort((a, b) => a.usuario.localeCompare(b.usuario));
+const resumenQuien = (n, tot, uno) => n === tot ? t("👥 Toda la clase ({0} alumnos) · toca para elegir solo algunos", tot) : n === 1 ? t("👤 Solo 1 alumno: {0}", uno) : t("👥 {0} de {1} alumnos", n, tot);
+function pasoQuien(g) {
+  if (!g) return "";
+  const us = alumnosDe(g);
+  if (!us.length) return `<p class="ctas">${t("Nadie en esta clase.")}</p>`;
+  return `<details class="ctapal" id="admdq"><summary>${resumenQuien(us.length, us.length)}</summary>
+    <p class="admbt"><button type="button" class="ctal" data-dqt="1">${t("Todos")}</button> · <button type="button" class="ctal" data-dqt="0">${t("Ninguno")}</button></p>
+    <p class="admchk">${us.map(u => `<label><input type="checkbox" name="para" value="${esc(u.usuario)}" checked> ${esc(u.usuario)}</label>`).join("")}</p></details>`;
+}
+VISTAS.deberes = () => `<form id="admdc" class="admform"><h3 class="admw admpaso">${t("1. ¿Qué?")}</h3><div class="admw admfila" id="admque">${pasosQue()}</div>
+  <h3 class="admw admpaso">${t("2. ¿A quién?")}</h3><label>${t("Clase")}<select name="grupo">${optsGrupo("", esAdmin() ? t("Todos los alumnos") : t("Todas mis clases"))}</select></label><div class="admw" id="admquien"></div>
+  <h3 class="admw admpaso">${t("3. ¿Para cuándo?")}</h3><label>${t("Fecha límite")}<input name="limite" type="date" required value="${hoy()}"></label>
   <label class="admw">${t("Nota (opcional)")}<input name="nota" maxlength="200" placeholder="${t("Por ejemplo: intenta sacar 3 estrellas")}"></label><button class="btn main" type="submit">${t("📚 Asignar deber")}</button></form>
   ${D.deberes.length ? `<ul class="ctali">${[...D.deberes].sort((a, b) => a.limite.localeCompare(b.limite)).map(d => { const hechos = d.alumnos.filter(a => a.hecho).length, venc = d.limite < hoy();
     return `<li><p><b>${d.actividad ? `${{quiz: "🏆", video: "📺", doblaje: "🎬"}[d.tipo] || "🧩"} ${esc(d.titulo || t("Actividad"))}${d.directo ? t(" · 🔴 en clase, en directo") : ""}` : d.cancion ? (d.doblaje ? "🎬 " : "🎵 ") + esc(d.titulo || (d.doblaje ? t("Doblaje") : t("Canción"))) : esc(nombreL(T, d.lectura))}</b></p>
-    ${d.actividad && d.directo && d.tipo !== "doblaje" ? `<p class="admbt"><a class="btn main" href="#${d.tipo === "video" ? "video-" : "concurso-"}${esc(d.actividad)}" data-sala="${esc(d.actividad)}" data-grupo="${esc(d.grupo || "")}">${t("📺 Abrir la sala ahora")}</a></p>` : ""}<small>${t("Para: {0} · Hasta: {1}", d.grupo ? esc(nGrupo(d.grupo)) : esAdmin() ? t("todos") : t("todas mis clases"), dia(d.limite))}${venc ? t(" (terminado el plazo)") : ""}${d.nota ? " · " + esc(d.nota) : ""}</small>
-    <p style="margin-top:6px">${t("✅ <b>{0}</b> de {1} la han hecho", hechos, d.alumnos.length)}</p>
-    <details class="ctapal"><summary>${t("Ver quién")}</summary><p>${d.alumnos.map(a => `<span${a.hecho ? "" : ' class="fallo"'}>${a.hecho ? "✓" : "✗"} ${esc(a.usuario)}${a.hecho ? " " + "★".repeat(a.estrellas) : ""}${a.hecho && a.tot ? ` (${a.ok}/${a.tot})` : ""}</span>`).join(" ") || t("Nadie en esta clase.")}</p>
+    ${d.actividad && d.directo && d.tipo !== "doblaje" ? `<p class="admbt"><a class="btn main" href="#${d.tipo === "video" ? "video-" : "concurso-"}${esc(d.actividad)}" data-sala="${esc(d.actividad)}" data-grupo="${esc(d.grupo || "")}">${t("📺 Abrir la sala ahora")}</a></p>` : ""}<small>${t("Para: {0} · Hasta: {1}", (d.grupo ? esc(nGrupo(d.grupo)) : esAdmin() ? t("todos") : t("todas mis clases")) + (d.para ? " · 👤 " + d.para.map(esc).join(", ") : ""), dia(d.limite))}${venc ? t(" (terminado el plazo)") : ""}${d.nota ? " · " + esc(d.nota) : ""}</small>
+    <p style="margin-top:6px">${t("✅ <b>{0}</b> de {1} la han hecho", hechos, d.alumnos.length)}${hechos ? " · " + t("media: <b>{0}</b>/10", media10(d)) : ""}</p>
+    <details class="ctapal"><summary>${t("Ver quién")}</summary><p>${d.alumnos.map(a => `<span${a.hecho ? "" : ' class="fallo"'}>${a.hecho ? "✓" : "✗"} ${esc(a.usuario)}${a.hecho ? " " + "★".repeat(a.estrellas) : ""}${a.hecho && a.tot ? ` (${a.ok}/${a.tot})` : ""}${a.hecho ? (n10p(a) !== null ? ` · <b>${nota10(a)}</b>/10` : ` · ${t("no lo hizo en plazo")}`) : ""}${a.hecho && typeof a.tarde === "number" ? ` · <small class="admtarde">${t("⏰ {0} fuera de plazo", fmt1(a.tarde))}</small>` : ""}</span>`).join(" ") || t("Nadie en esta clase.")}</p>
     ${d.alumnos.some(a => a.mal && a.mal.length) ? `<p class="ctas" style="margin-top:6px">${t("❌ Lo que fallaron en su último intento (ejercicio → solución buena):")}</p><ul class="admmal">${d.alumnos.filter(a => a.mal && a.mal.length).map(a => `<li><b>${esc(a.usuario)}</b> · ${a.ok}/${a.tot}${a.veces > 1 ? " · " + t("{0} intentos", a.veces) : ""}<br><small>${a.mal.map(esc).join("<br>")}</small></li>`).join("")}</ul>` : ""}</details>
     <button type="button" class="ctal" data-borrad="${esc(d.id)}">${t("Quitar")}</button></li>`; }).join("")}</ul>` : `<p class="ctas">${t("No hay deberes. Puedes mandar una lectura o un dictado; los alumnos los verán en la portada con la fecha límite.")}</p>`}
   <p class="ctas">${t("🎵 Para mandar una canción de YouTube, ábrela en la pestaña «Canciones» y pulsa «Mandar como deberes».")}<br>${t("🧩 Los concursos y los vídeos con preguntas se mandan desde «Actividades creadas».")}</p><p class="ctas">${t("🎬 Para mandar una escena para doblar, prepárala en la pestaña «Doblaje» y pulsa «Mandar a la clase».")}</p>`;
 ACCIONES.deberes = () => {
-  const fdc = $d("#admdc"), verDif = () => { $d("#admdif").hidden = !/^mates-/.test(fdc.lectura.value); }; fdc.lectura.onchange = verDif; verDif();
-  $d("#admdc").onsubmit = async e => { e.preventDefault(); const f = e.target; if (await hacer({accion: "deber_crear", lectura: f.lectura.value + (/^mates-/.test(f.lectura.value) ? "-" + f.dif.value : ""), grupo: f.grupo.value, limite: f.limite.value, nota: f.nota.value}, f.querySelector("[type=submit]"))) { await abrir("deberes"); alerta(t("✓ Deber asignado.")); } };
+  const fdc = $d("#admdc"), que = $d("#admque"), quien = $d("#admquien");
+  que.onchange = e => { const k = e.target.dataset.dq; if (!k) return; DQ[k] = e.target.value; que.innerHTML = pasosQue(); };
+  const verQuien = () => { quien.innerHTML = pasoQuien(fdc.grupo.value); }; fdc.grupo.onchange = verQuien; verQuien();
+  const contar = () => { const cs = [...quien.querySelectorAll("[name=para]")], m = cs.filter(c => c.checked), s = quien.querySelector("summary"); if (s) s.textContent = resumenQuien(m.length, cs.length, m[0] && m[0].value); };
+  quien.onchange = contar;
+  quien.onclick = e => { const v = e.target.dataset.dqt; if (v === undefined) return; quien.querySelectorAll("[name=para]").forEach(c => { c.checked = v === "1"; }); contar(); };
+  fdc.onsubmit = async e => { e.preventDefault(); const f = e.target, cs = [...f.querySelectorAll("[name=para]")], marcados = cs.filter(c => c.checked).map(c => c.value);
+    if (!f.lectura.value) return alerta(t("Elige una lectura y una fecha."));
+    if (cs.length && !marcados.length) return alerta(t("Marca al menos un alumno."));
+    const algunos = marcados.length < cs.length;
+    if (await hacer({accion: "deber_crear", lectura: f.lectura.value, grupo: f.grupo.value, ...(algunos ? {para: marcados} : {}), limite: f.limite.value, nota: f.nota.value}, f.querySelector("[type=submit]"))) { await abrir("deberes"); alerta(algunos ? t("✓ Deber asignado a {0}.", marcados.join(", ")) : t("✓ Deber asignado.")); } };
   $$("[data-sala]").forEach(a => a.onclick = () => { window.LYAActividades?.preparar(a.dataset.sala, a.dataset.grupo); C.ui.cerrar(); });
   $$("[data-borrad]").forEach(b => b.onclick = async () => { if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = t("¿Seguro? Pulsa otra vez"); return; } if (await hacer({accion: "deber_borrar", id: b.dataset.borrad}, b)) abrir("deberes"); });
 };
@@ -363,7 +424,7 @@ ACCIONES.actividades = async () => {
 /* ---------- fallos: palabras «por repasar» y preguntas más falladas ---------- */
 VISTAS.fallos = () => `<h3>${t("Palabras que más cuestan")}</h3>
   ${D.fallos.palabras.length ? `<p class="ctas">${t("Palabras que los alumnos tienen marcadas «por repasar» en su diccionario (fallaron al repasarlas).")}</p><div class="ctatb"><table><thead><tr><th>${t("Palabra")}</th><th>${t("Alumnos")}</th></tr></thead><tbody>${D.fallos.palabras.slice(0, 40).map(p => `<tr><td><b>${esc(p.palabra)}</b>${marcaL(p.lengua)}</td><td>${p.n}</td></tr>`).join("")}</tbody></table></div>` : `<p class="ctas">${t("Aún no hay palabras falladas.")}</p>`}
-  <h3 style="margin-top:18px">${t("Preguntas más falladas")}</h3><div id="admpq"><p class="ctas">${t("Calculando…")}</p></div>`;
+  <h3 style="margin-top:18px">${t("Fallos por actividad")}</h3><p class="ctas">${t("Abre una actividad para ver qué preguntas fallan más.")}</p><div id="admpq"><p class="ctas">${t("Calculando…")}</p></div>`;
 ACCIONES.fallos = async () => {
   const R = D.fallos.respuestas, porL = {};
   for (const k of Object.keys(R)) { const [id] = k.split(":"); (porL[id] ||= []).push(k); }
@@ -381,7 +442,16 @@ ACCIONES.fallos = async () => {
   }
   filas.sort((a, b) => b.mal - a.mal || b.pct - a.pct);
   const el = $d("#admpq"); if (!el) return;
-  el.innerHTML = filas.length ? `<div class="ctatb"><table><thead><tr>${["Pregunta", "Respuesta buena", "Lectura", "Tipo", "Fallan"].map(h => `<th>${t(h)}</th>`).join("")}</tr></thead><tbody>${filas.slice(0, 40).map(f => `<tr><td style="white-space:normal;min-width:220px">${esc(f.texto)}</td><td>${esc(f.buena)}</td><td>${esc(nombreL(T, f.id))}</td><td>${f.tipo}</td><td>${t("<b>{0}</b> de {1} ({2} %)", f.mal, f.tot, f.pct)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="ctas">${t("Aún no hay preguntas falladas.")}</p>`;
+  /* una caja por lectura (de más a menos fallos) y otra por cada deber de mates con lo que falló cada alumno */
+  const porAct = {};
+  for (const f of filas) (porAct[f.id] ||= []).push(f);
+  const lects = Object.entries(porAct).map(([id, fs]) => ({id, fs, mal: fs.reduce((s, f) => s + f.mal, 0)})).sort((a, b) => b.mal - a.mal);
+  const cajaL = ({id, fs, mal}) => `<details class="ctapal admfal"><summary><b>📖 ${esc(nombreL(T, id))}</b> <small>· ${t(fs.length === 1 ? "{0} pregunta con fallos" : "{0} preguntas con fallos", fs.length)} · ${t("{0} fallos", mal)}</small></summary>
+    <div class="ctatb"><table><thead><tr>${["Pregunta", "Respuesta buena", "Tipo", "Fallan"].map(h => `<th>${t(h)}</th>`).join("")}</tr></thead><tbody>${fs.map(f => `<tr><td style="white-space:normal;min-width:220px">${esc(f.texto)}</td><td>${esc(f.buena)}</td><td>${f.tipo}</td><td>${t("<b>{0}</b> de {1} ({2} %)", f.mal, f.tot, f.pct)}</td></tr>`).join("")}</tbody></table></div></details>`;
+  const mates = D.deberes.filter(d => /^mates-/.test(d.lectura || "") && d.alumnos.some(a => a.mal && a.mal.length));
+  const cajaM = d => { const xs = d.alumnos.filter(a => a.mal && a.mal.length); return `<details class="ctapal admfal"><summary><b>${esc(nombreM(d.lectura))}</b> <small>· ${t("Hasta: {0}", dia(d.limite))} · ${t(xs.length === 1 ? "{0} alumno con fallos" : "{0} alumnos con fallos", xs.length)}</small></summary>
+    <p class="ctas">${t("❌ Lo que fallaron en su último intento (ejercicio → solución buena):")}</p><ul class="admmal">${xs.map(a => `<li><b>${esc(a.usuario)}</b> · ${a.ok}/${a.tot}${a.veces > 1 ? " · " + t("{0} intentos", a.veces) : ""}<br><small>${a.mal.map(esc).join("<br>")}</small></li>`).join("")}</ul></details>`; };
+  el.innerHTML = lects.length || mates.length ? lects.map(cajaL).join("") + mates.map(cajaM).join("") : `<p class="ctas">${t("Aún no hay preguntas falladas.")}</p>`;
 };
 
 /* ---------- mensajes ---------- */

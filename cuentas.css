@@ -57,6 +57,10 @@
 .admform label{flex:1 1 160px}
 .admform .admw,.admgest .admw{flex:1 1 100%}
 .admform select{width:100%}
+.admform .admpaso{margin:6px 0 -4px;font-size:1rem}
+.admfila{display:flex;flex-wrap:wrap;gap:10px}.admfila label{flex:1 1 150px}
+.admchk{display:flex;flex-wrap:wrap;gap:6px 14px}.admchk label{flex:0 0 auto;display:flex;gap:6px;align-items:center}
+.admfal{margin:8px 0}.admfal summary{cursor:pointer}
 .admgest{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:10px 0 16px;padding:12px;border-radius:12px;background:var(--panel2)}
 .admgest form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;flex:1 1 260px}
 .admgest form label{flex:1 1 180px}

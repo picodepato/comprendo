@@ -1,0 +1,14 @@
+/* «Reportar un fallo / Sugerir algo» (reportes/reportes.js) */
+.rp-flot{position:fixed;left:12px;bottom:16px;z-index:35;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:.85}
+.rp-flot:hover,.rp-flot:focus-visible{opacity:1;border-color:var(--acc,#ff4141)}
+@media (max-width:1180px){.rp-flot{bottom:calc(76px + env(safe-area-inset-bottom,0px));width:40px;height:40px;font-size:20px}}
+@media print{.rp-flot{display:none}}
+.rp{display:flex;flex-direction:column;gap:10px}
+.rp-tipo{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 16px}.rp-tipo legend{font-weight:700;margin-bottom:6px}
+.rp-tipo label{display:flex;gap:6px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--panel2);cursor:pointer}
+.rp-tx{display:flex;flex-direction:column;gap:4px}.rp-tx textarea{width:100%;box-sizing:border-box}
+.rp p{margin:0}.rp-nota code,.rp-adm code{overflow-wrap:anywhere}
+.rp-mios{margin-top:12px}.rp-mios summary{cursor:pointer}
+.rp-l{padding-left:18px}.rp-l li{margin:6px 0;overflow-wrap:anywhere}
+.rp-est{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--panel2);white-space:nowrap}.rp-hecho{opacity:.7}
+.rp-adm .rp-txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}.rp-adm .rp-tt{margin:0}.rp-bt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}

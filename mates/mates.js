@@ -68,6 +68,7 @@ function portada(app) {
       const aps = C.temas.reduce((n, T) => n + T.aps.length, 0), hechos = C.temas.reduce((n, T) => n + hechosTema(T), 0);
       return `<a class="mt-curso" href="#mates-${C.id}" style="--c:${C.color}"><span class="mt-cic" aria-hidden="true">${C.ic}</span><span class="mt-cbody"><b>${esc(C.n)}</b><span class="mt-small">${esc(C.temas.map(T => "Tema " + T.n + " · " + T.titulo).join(" · "))}</span><span class="mt-bar"><i style="width:${aps ? 100 * hechos / aps : 0}%"></i></span><span class="mt-small">${hechos} de ${aps} apartados practicados</span></span><span class="mt-cgo" aria-hidden="true">→</span></a>`;
     }).join("")}</div>
+    ${window.LYADragones ? window.LYADragones.tile() : ""}
     <h2 class="mt-h2">🏫 Jugar con la clase</h2>
     <p class="mt-small">Con sala y código, como los juegos de las lecturas. Dentro de cada curso están sus juegos.</p>
     <p class="mt-acc"><a class="btn main" href="#mates-grupo">🏫 Mates en grupo</a></p>
@@ -332,6 +333,7 @@ function terminar() {
   x.h ||= [null, null, null];
   const h = x.h[P.d - 1] ||= {n: 0, best: 0};
   Object.assign(h, {n: h.n + 1, best: Math.max(h.best, e), ok: P.ok, tot: P.serie.length, last: Date.now(), mal: P.mal.slice(0, 12), pi: P.pistasTot || 0});
+  h.hx = [...(h.hx || []), [Math.floor(Date.now() / 1000), Math.round(100 * P.ok / P.serie.length) / 10]].slice(-8);  /* historial para los deberes (nota en plazo / fuera de plazo): los 8 últimos intentos [segundos, nota sobre 10] */
   try { L().save?.(); } catch (er) {}
   pintar();
 }

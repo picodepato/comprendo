@@ -24,10 +24,10 @@ const n = Date.now() % 100000, P1 = "profe" + n, P2 = "otraprofe" + n, AL1 = "lu
   await P.click("#cta"); ok(await P.isVisible("#ctaadm") && (await P.textContent("#ctaadm")).includes("profe"), "profe: botón «Panel del profe»");
   await P.click("#ctaadm"); await P.waitForSelector("#admc"); const tabs = await P.textContent(".ctatabs");
   ok(!tabs.includes("Propuestas") && !tabs.includes("Votos"), "profe: no ve propuestas ni votos");
-  await tab(P, "clases"); await P.fill("#admgc [name=nombre]", "Inglés " + n); await P.fill("#admgc [name=codigo]", COD); await P.click("#admgc [type=submit]");
+  await tab(P, "clases"); if (await P.isVisible("#admgcb")) await P.click("#admgcb"); await P.fill("#admgc [name=nombre]", "Inglés " + n); await P.fill("#admgc [name=codigo]", COD); await P.click("#admgc [type=submit]");
   await P.waitForFunction(c => ((document.getElementById("admm") || {}).textContent || "").includes(c), COD); ok(true, "profe crea clase con su código");
   /* código repetido */
-  await P.fill("#admgc [name=nombre]", "Otra"); await P.fill("#admgc [name=codigo]", COD); await P.click("#admgc [type=submit]");
+  if (await P.isVisible("#admgcb")) await P.click("#admgcb"); await P.fill("#admgc [name=nombre]", "Otra"); await P.fill("#admgc [name=codigo]", COD); await P.click("#admgc [type=submit]");
   await P.waitForFunction(() => /ya lo usa/.test(((document.getElementById("admm") || {}).textContent || ""))); ok(true, "código de clase repetido rechazado");
   /* alumno 1: inglés y con código al crear la cuenta */
   const A = await nueva(); await crear(A, AL1, {codigo: COD.toUpperCase(), curso: "en>es"}); await hecho(A);
@@ -44,7 +44,7 @@ const n = Date.now() % 100000, P1 = "profe" + n, P2 = "otraprofe" + n, AL1 = "lu
   await B.keyboard.press("Escape"); await B.evaluate(() => { LYA.S.g.rd = {"bear-a1": {n: 1, best: 3, bp: 100, last: 3}}; LYA.S.a["bear-a1:fin"] = 1; LYA.save(); }); await B.waitForTimeout(2600);
   /* alumno 3 de otra profe */
   const Q = await nueva(1280); await crear(Q, P2, {rol: "profe"}); await hecho(Q);
-  await Q.click("#cta"); await Q.click("#ctaadm"); await Q.waitForSelector("#admc"); await tab(Q, "clases"); await Q.fill("#admgc [name=nombre]", "Otra " + n); await Q.fill("#admgc [name=codigo]", "otra-" + n); await Q.click("#admgc [type=submit]"); await Q.waitForFunction(() => /Clase creada/.test(((document.getElementById("admm") || {}).textContent || "")));
+  await Q.click("#cta"); await Q.click("#ctaadm"); await Q.waitForSelector("#admc"); await tab(Q, "clases"); if (await Q.isVisible("#admgcb")) await Q.click("#admgcb"); await Q.fill("#admgc [name=nombre]", "Otra " + n); await Q.fill("#admgc [name=codigo]", "otra-" + n); await Q.click("#admgc [type=submit]"); await Q.waitForFunction(() => /Clase creada/.test(((document.getElementById("admm") || {}).textContent || "")));
   const C3 = await nueva(); await crear(C3, AL3, {codigo: "otra-" + n}); await hecho(C3);
   /* profe 1 solo ve a los suyos */
   await tab(P, "usuarios"); await P.waitForSelector(".ctatb");
@@ -52,7 +52,7 @@ const n = Date.now() % 100000, P1 = "profe" + n, P2 = "otraprofe" + n, AL1 = "lu
   ok((await P.evaluate(u => window.LYACuentas.api("admin?usuario=" + u).then(r => r.code), AL3)) === 403, "profe no puede ver el detalle de alumnos ajenos");
   ok((await P.evaluate(() => window.LYACuentas.api("admin", "POST", {accion: "borrar_usuario", usuario: "x"}).then(r => r.code))) === 403, "profe no puede borrar usuarios");
   /* deberes del profe para todas sus clases */
-  await tab(P, "deberes"); await P.selectOption("#admdc [name=lectura]", "bear-a1"); await P.click("#admdc [type=submit]"); await P.waitForSelector("[data-borrad]");
+  await tab(P, "deberes"); for (const [k, v] of [["tipo", "lectura"], ["lengua", "es"], ["nivel", "A1"], ["lect", "bear-a1"]]) await P.selectOption(`#admdc [data-dq=${k}]`, v); await P.click("#admdc [type=submit]"); await P.waitForSelector("[data-borrad]");
   ok(/1<\/b> de 2/.test(await P.innerHTML("#admc")), "deber del profe: 1 de 2 alumnos lo han hecho");
   await P.click(`.ctatabs [data-tab=usuarios]`); await P.click(`[data-usuario="${AL2}"]`); await P.waitForSelector(".ctares"); ok(!(await P.$("#admub")), "detalle para el profe sin botón de borrar");
   await P.screenshot({ path: "/tmp/profe-detalle.png" });

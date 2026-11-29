@@ -315,9 +315,11 @@ a.stk:focus-visible{outline:3px solid var(--hi,var(--beam));outline-offset:2px}
 <link rel="stylesheet" href="juegos/juegos.css">
 <link rel="stylesheet" href="gramatica/gramatica.css">
 <link rel="stylesheet" href="cuentas.css">
+<link rel="stylesheet" href="reportes/reportes.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
 <script src="cuentas.js"></script>
 <script src="propuestas.js"></script>
+<script src="reportes/reportes.js"></script>
 <script src="avisos.js"></script>
 <link rel="stylesheet" href="mascota/mascota.css">
 <link rel="stylesheet" href="votos/votos.css">
@@ -334,14 +336,18 @@ a.stk:focus-visible{outline:3px solid var(--hi,var(--beam));outline-offset:2px}
 <link rel="stylesheet" href="concursos/concursos.css">
 <link rel="stylesheet" href="videos/videos.css">
 <link rel="stylesheet" href="mates/mates.css">
+<link rel="stylesheet" href="dragones/dragones.css">
 <link rel="stylesheet" href="fpb/fpb.css">
 <link rel="stylesheet" href="fpb/sociales.css">
 <link rel="stylesheet" href="temas-profe/temas-profe.css">
 <link rel="stylesheet" href="profe/profe.css">
+<link rel="stylesheet" href="herramientas/herramientas.css">
 <link rel="stylesheet" href="imprimir/imprimir.css">
 <link rel="stylesheet" href="diseno.css">
 <link rel="stylesheet" href="nav/nav.css">
 <link rel="stylesheet" href="cuaderno/cuaderno.css">
+<link rel="stylesheet" href="alumnos/alumnos.css">
+<link rel="stylesheet" href="foros/foros.css">
 <script src="nav/nav.js"></script>
 </head>
 <body>
@@ -401,7 +407,10 @@ function migrateOld() {
 const uiMode = lv => (CAT.settings.ui || {})[lv] || "both";
 const lvNow = () => S.view === "read" ? (rdById(S.read)?.level || S.level) : S.level;
 const U = (k, lang, vars) => { let s = (UI[lang] || UI.en)[k] ?? k; for (const v in vars || {}) s = s.replace(`{${v}}`, vars[v]); return s; };
-const both = () => uiMode(lvNow()) === "both" && S.know !== S.learn;
+/* los profes (y el admin) ven toda la web en un solo idioma, el del 🌐 (S.learn): nunca «texto · text».
+   Salvo con «👀 Ver la web como un alumno» (profe/profe.js), que enseña lo mismo que ve un alumno. */
+const profeUnIdioma = () => { try { const r = window.LYACuentas?.rol; return (r === "profe" || r === "admin") && !window.LYAProfe?.verComoAlumno?.(); } catch (e) { return false; } };
+const both = () => uiMode(lvNow()) === "both" && S.know !== S.learn && !profeUnIdioma();
 /* block: main text + small line in the language you know (A1 only) */
 const two = (a, b) => both() && a !== b; /* no repetir «Jugar · Jugar» cuando las dos lenguas lo dicen igual */
 const TB = (k, vars, tag = "p") => { const a = U(k, S.learn, vars), b = U(k, S.know, vars); return `${esc(a)}${two(a, b) ? `<span class="en" style="display:block">${esc(b)}</span>` : ""}`; };
@@ -529,6 +538,7 @@ function recordRun(L) {
   S.a[fk] = 1; g.rd = g.rd || {};
   const st = starsOf(r.pts, r.tot), o = g.rd[id] || {n: 0, best: 0, bp: 0}, prev = o.best;
   o.n++; o.last = st; o.best = Math.max(o.best, st); o.bp = Math.max(o.bp, Math.round(r.pts / r.tot * 100)); g.rd[id] = o;
+  o.hx = [...(o.hx || []), [Math.floor(Date.now() / 1000), Math.round(st * 100 / 3) / 10]].slice(-8);  /* historial para los deberes (nota en plazo / fuera de plazo): los 8 últimos intentos [segundos, nota sobre 10] */
   /* qué falló en este intento (se reescribe al repetirla): preguntas de comprensión y de gramática, y cuántas de vocabulario y frases */
   o.fq = L.q.map((q, i) => S.a[`${id}:q${i}`] === q[2] ? -1 : i).filter(i => i >= 0); o.fg = L.grammar.items.map((q, i) => S.a[`${id}:g${i}`] === q[2] ? -1 : i).filter(i => i >= 0);
   o.fv = r.vocab[1] - r.vocab[0]; o.fh = r.halves[1] - r.halves[0]; o.pct = Math.round(r.pts / r.tot * 100); o.t = Date.now();
@@ -647,10 +657,11 @@ function renderHome() {
   /* un profe no ve la portada del alumno: va a la suya (profe/profe.js), salvo si ha pedido «ver la web como un alumno» */
   if (window.LYAProfe?.esProfe() && !LYAProfe.verComoAlumno() && window.LYANav) { history.replaceState(null, "", "#profe"); return route(); }
   if (!window.LYANav) return renderLearn();
+  if (window.LYAForos?.portada($("app"))) return;  /* «Panel de clase» que ha preparado su profe (foros/foros.js); el alumno puede pasar al panel libre */
   const g = S.g, n = lvOf(g.xp), last = rdById(S.read);
   $("app").innerHTML = `<section class="intro nvintro"><div class="in">
     <h1>${esc(U("home_title", S.learn))}</h1><p class="lead">${TB("home_sub")}</p>${LYANav.idiomaLinea()}${window.LYAMascota ? LYAMascota.homeCard() : ""}</div></section>
-    ${window.LYAProfe ? LYAProfe.banda() : ""}${window.LYAAvisos ? LYAAvisos.html() : ""}
+    ${window.LYAProfe ? LYAProfe.banda() : ""}${window.LYAForos ? LYAForos.banda() : ""}${window.LYAAvisos ? LYAAvisos.html() : ""}
     <div class="nvhome">${LYANav.inicio({card: last && last.file ? cardHTML(last) : "", streak: streakNow(), lvl: n, xp: g.xp, a: lvStart(n), b: lvStart(n + 1), wk: g.wk && g.wk.w === weekId() ? g.wk.xp : 0})}</div>
     <div class="nvhome nvhome2">${LYANav.mapa()}</div>
     ${window.LYAVotos ? LYAVotos.html() : ""}${window.LYAPropuestas ? LYAPropuestas.html() : ""}`;
@@ -1156,6 +1167,7 @@ function render() {
   if (S.view === "escape" && window.LYAEscape) return LYAEscape.render($("app"));
   if (S.view === "retos" && window.LYARetos) return LYARetos.render($("app"));
   if (S.view === "mates" && window.LYAMates) return LYAMates.render($("app"));
+  if (S.view === "drag" && window.LYADragones) return LYADragones.render($("app"));
   if (S.view === "fpb" && window.LYAFpb) return LYAFpb.render($("app"));
   if (S.view === "tp" && window.LYATemasProfe) return LYATemasProfe.render($("app"));
   if (S.view === "cc" && window.LYAConcursos) return LYAConcursos.render($("app"));
@@ -1163,6 +1175,7 @@ function render() {
   if (S.view === "deb" && window.LYAAvisos?.render) return LYAAvisos.render($("app"));
   if (S.view === "pronto" && window.LYAPronto) return LYAPronto.render($("app"));
   if (S.view === "camara" && window.LYACamara) return LYACamara.render($("app"));
+  if (S.view === "foro" && window.LYAForos) return LYAForos.render($("app"));
   if (S.view === "read" && R) return renderRead();
   if (S.view === "learn") return renderLearn();
   if (S.view === "hub" && window.LYANav) return LYANav.render($("app"));
@@ -1178,6 +1191,7 @@ async function route() {
   if (h === "aprender" || h === "lecturas") S.view = "learn";
   else if (window.LYANav?.isHub(h)) S.view = "hub";
   else if (window.LYAMates?.isMates(h)) S.view = "mates";
+  else if (window.LYADragones?.isDragones(h)) S.view = "drag";
   else if (window.LYAFpb?.isFpb(h)) S.view = "fpb";
   else if (window.LYATemasProfe?.isTp(h)) S.view = "tp";
   else if (h === "diccionario") S.view = "dict";
@@ -1196,6 +1210,7 @@ async function route() {
   else if (window.LYAAvisos?.isDeb?.(h)) S.view = "deb";
   else if (window.LYAPronto?.isPronto(h)) S.view = "pronto";
   else if (window.LYACamara?.isCam(h)) S.view = "camara";
+  else if (window.LYAForos?.isForo(h)) S.view = "foro";  /* foros de clase y panel del alumno: foros/foros.js */
   else if (lv) { S.view = "learn"; S.level = lv[1].toUpperCase(); }
   else if (rdById(h)?.file) {
     const meta = rdById(h);
@@ -1249,6 +1264,7 @@ start();
 <script src="retos/retos.js"></script>
 <script src="concursos/formato.js"></script>
 <script src="concursos/concursos.js"></script>
+<script src="concursos/fuentes.js"></script>
 <script src="actividades.js"></script>
 <script src="videos/preparados.js"></script>
 <script src="videos/ia.js"></script>
@@ -1260,6 +1276,8 @@ start();
 <script src="mates/monta.js"></script>
 <script src="mates/grupo.js"></script>
 <script src="mates/mates.js"></script>
+<script src="dragones/preguntas.js"></script>
+<script src="dragones/dragones.js"></script>
 <script src="cuaderno/cuaderno.js"></script>
 <script src="fpb/fpb.js"></script>
 <script src="fpb/grupo.js"></script>
@@ -1268,8 +1286,13 @@ start();
 <script src="fpb/sociales-dibujos.js"></script>
 <script src="fpb/sociales-temas.js"></script>
 <script src="fpb/sociales-banco.js"></script>
+<script src="temas-profe/textos.js"></script>
 <script src="temas-profe/temas-profe.js"></script>
 <script src="temas-profe/perfiles.js"></script>
+<script src="alumnos/dificultades.js"></script>
+<script src="alumnos/alumnos.js"></script>
+<script src="foros/foros.js"></script>
+<script src="herramientas/herramientas.js"></script>
 <script src="profe/profe.js"></script>
 <script src="imprimir/imprimir.js"></script>
 <script src="imprimir/lectura.js"></script>

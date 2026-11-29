@@ -263,6 +263,7 @@ function finish() {
   const P = prog(), pct = Math.round(D.res.reduce((a, r) => a + r.pct, 0) / D.res.length), n = pct >= 90 ? 3 : pct >= 70 ? 2 : 1;
   const p = P[D.id] ||= {n: 0, best: 0, bp: 0, last: null};
   p.n++; p.best = Math.max(p.best, n); p.bp = Math.max(p.bp, pct); p.last = today();
+  p.hx = [...(p.hx || []), [Math.floor(Date.now() / 1000), Math.round(n * 100 / 3) / 10]].slice(-8);  /* historial para los deberes (nota en plazo / fuera de plazo): los 8 últimos intentos [segundos, nota sobre 10] */
   try { L().award(10, "dictado:" + D.id, D.id); if (n === 3) L().award(10, "dictado3:" + D.id, D.id); else L().save(); } catch (e) {}
   D.phase = "end";
 }
