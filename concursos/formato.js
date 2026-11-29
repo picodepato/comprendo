@@ -15,7 +15,13 @@
    - De 2 a 4 respuestas por pregunta (A-D). Verdadero/falso = 2 respuestas.
    - TIEMPO (segundos) es opcional: 20 si no se pone. Entre 5 y 120.
    - Tolera lo que suelen añadir las IA: ```bloques```, **negritas**, «1.» delante de la pregunta,
-     «a.» o «(a)» en las respuestas, «Respuesta correcta: b)», o un * / ✅ al lado de la correcta. */
+     «a.» o «(a)» en las respuestas, «Respuesta correcta: b)», o un * / ✅ al lado de la correcta.
+   Preguntas de escribir (sin opciones): en vez de A) B) C) D) y CORRECTA,
+     TIPO: ESCRIBIR UNA PALABRA   (o ESCRIBIR UN NÚMERO)
+     SOLUCIÓN: Madrid | madrid de españa   (hasta 4 que valen, separadas por |)
+   En el concurso: {p, w: "palabra" | "numero", r: [respuestas que valen], s}. Se corrige con coincide(), que no tiene en
+   cuenta mayúsculas, tildes, espacios ni signos de puntuación; en los números da igual coma o punto (2,5 = 2.5), el signo
+   − o -, los puntos de miles, las fracciones (3/4 = 0,75) y una unidad al final (12 €). */
 (function (raiz) {
 const LIM = {preguntas: 40, pregunta: 200, respuesta: 90, titulo: 80, tMin: 5, tMax: 120, tDef: 20};
 const LETRAS = "ABCD";
@@ -31,6 +37,49 @@ const RE_COR = /^(?:respuesta\s+correcta|respuesta|correcta|correct\s+answer|cor
 const RE_TIEMPO = /^(?:tiempo|time|temps|segundos|seconds|segons)\s*[:：]\s*(\d{1,3})/i;
 const RE_MARCA = /\s*(?:\(\s*correcta\s*\)|\(\s*correct\s*\)|\(\s*correcte\s*\)|✅|✔️?|☑️?|\*)\s*$/i;
 const RE_MARCA_INI = /^(?:✅|✔️?|\*)\s*/;
+const RE_TIPO = /^(?:tipo|type|tipus)\s*[:：]\s*(.+)$/i;
+const RE_SOL = /^(?:soluci[oó]n?|solution)\s*[:：]\s*(.+)$/i;
+const tipoDe = x => /n[uú]mero|number|nombre/i.test(x) ? "numero" : /escrib|write|escriu|palabra|word|paraula|texto|text/i.test(x) ? "palabra" : null;
+
+/* ---------- respuestas escritas: comparar sin ser tiquismiquis ---------- */
+const TIPOS_W = ["palabra", "numero"];
+/* minúsculas, sin tildes, sin signos de puntuación, espacios de uno en uno (la coma o el punto entre cifras queda como «.») */
+const normaliza = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/[\u2212\u2012\u2013\u2014]/g, "-").replace(/(\d)\s*[.,]\s*(?=\d)/g, "$1\u2027")
+  .replace(/[«»"“”'‘’`´.,;:!¡?¿()\[\]{}…*_]/g, " ").replace(/\s+/g, " ").trim().replace(/\u2027/g, ".");
+/* los números que puede querer decir un texto: «1.000» → [1, 1000]; «2,5» → [2.5]; «3/4» → [0.75]; «12 €» → [12] */
+function valores(s) {
+  let x = String(s ?? "").replace(/[\u2212\u2012\u2013\u2014]/g, "-").replace(/[\u00a0\u202f]/g, " ").trim()
+    .replace(/^[a-z]\s*=\s*/i, "").replace(/\s*(?:%|€|\$|£|º|°|ª|[a-zA-Zµ²³]+\.?)+$/, "").trim();
+  x = x.replace(/(\d)\s+(?=\d{3}(?!\d))/g, "$1").replace(/\s+/g, "");
+  const fr = x.match(/^([+-]?\d+)\/(\d+)$/);
+  if (fr) return +fr[2] ? [+fr[1] / +fr[2]] : [];
+  const m = x.match(/^([+-]?)(\d*(?:[.,]\d+)*)$/);
+  if (!m || !/\d/.test(m[2])) return [];
+  const sg = m[1] === "-" ? -1 : 1, b = m[2], seps = b.match(/[.,]/g) || [], out = [];
+  const num = t => { const v = sg * Number(t); if (Number.isFinite(v)) out.push(v); };
+  if (!seps.length) num(b);
+  else if (new Set(seps).size === 2) { const k = Math.max(b.lastIndexOf("."), b.lastIndexOf(",")); num(b.slice(0, k).replace(/[.,]/g, "") + "." + b.slice(k + 1)); }
+  else {
+    const g = b.split(/[.,]/);
+    if (g.length === 2) { if (g[0] || g[1]) num((g[0] || "0") + "." + g[1]); if (g[0] && g[1].length === 3) num(g[0] + g[1]); }
+    else if (g[0] && g.slice(1).every(x2 => x2.length === 3)) num(g.join(""));
+  }
+  return out;
+}
+const igualN = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+/* ¿vale lo que ha escrito? q = {w, r} */
+function coincide(q, txt) {
+  if (!q || !Array.isArray(q.r) || !String(txt ?? "").trim()) return false;
+  if (q.w === "numero") { const vs = valores(txt); return vs.length > 0 && q.r.some(r => valores(r).some(b => vs.some(a => igualN(a, b)))); }
+  const n = normaliza(txt); if (!n) return false;
+  return q.r.some(r => { const b = normaliza(r); return !!b && (b === n || b.replace(/ /g, "") === n.replace(/ /g, "")); });
+}
+/* el número que hay en una respuesta de opciones (para pasarla a «escribir un número»): «−12,5 €» → «-12,5» */
+function numeroDe(t) {
+  const m = String(t ?? "").replace(/[\u2212\u2012\u2013\u2014]/g, "-").match(/[+-]?\d+(?:[.,]\d+)*(?:\s*\/\s*\d+)?/);
+  return m ? m[0].replace(/\s+/g, "") : "";
+}
 
 /* texto → {titulo, preguntas: [{p, o: [...], c, s}], avisos: [...]} */
 function leer(texto) {
@@ -39,7 +88,12 @@ function leer(texto) {
   const cerrar = () => {
     if (!act) return;
     const n = preguntas.length + 1;
-    if (act.o.length < 2) avisos.push({n, k: "pocas", p: act.p});
+    if (act.w) {
+      const r = act.r.map(x => corta(x, LIM.respuesta)).filter(x => x && (act.w !== "numero" || valores(x).length));
+      if (!r.length) avisos.push({n, k: "sinsol", p: act.p});
+      else preguntas.push({p: corta(act.p, LIM.pregunta), w: act.w, r, s: act.s});
+    }
+    else if (act.o.length < 2) avisos.push({n, k: "pocas", p: act.p});
     else if (act.c < 0 || act.c >= act.o.length) avisos.push({n, k: "sincorrecta", p: act.p});
     else preguntas.push({p: corta(act.p, LIM.pregunta), o: act.o.map(o => corta(o, LIM.respuesta)), c: act.c, s: act.s});
     act = null;
@@ -48,6 +102,8 @@ function leer(texto) {
     if (!l || /^(-{3,}|={3,}|_{3,}|```.*)$/.test(l)) continue;
     let m;
     if (!act && !preguntas.length && (m = l.match(RE_TIT))) { titulo = corta(limpia(m[1]), LIM.titulo); continue; }
+    if ((m = l.match(RE_TIPO))) { if (act) act.w = tipoDe(m[1]); continue; }
+    if ((m = l.match(RE_SOL))) { if (act) act.r = [...new Set(m[1].split("|").map(limpia).filter(Boolean))].slice(0, 4); continue; }
     if ((m = l.match(RE_COR))) { if (act) act.c = LETRAS.indexOf(m[1].toUpperCase()); continue; }
     if ((m = l.match(RE_TIEMPO))) { if (act) act.s = Math.min(LIM.tMax, Math.max(LIM.tMin, +m[1])); continue; }
     if ((m = l.match(RE_OPC)) && act && !act.cerrada) {
@@ -62,7 +118,7 @@ function leer(texto) {
       if (i === act.o.length && i < 4) { act.o.push(limpia(m[2])); act.c = i; }
       continue;
     }
-    if ((m = l.match(RE_PREG))) { cerrar(); act = {p: limpia(m[1]), o: [], c: -1, s: LIM.tDef}; continue; }
+    if ((m = l.match(RE_PREG))) { cerrar(); act = {p: limpia(m[1]), o: [], c: -1, s: LIM.tDef, w: null, r: []}; continue; }
     /* una línea suelta: si aún no hay respuestas, es la continuación de la pregunta */
     if (act && !act.o.length) act.p = (act.p + " " + l).trim();
     else if (!act && !preguntas.length && !suelto && l.length <= LIM.titulo && !/[?¿:]$/.test(l) && !/[?¿]/.test(l)) suelto = l.replace(/^#+\s*/, "");
@@ -74,12 +130,15 @@ function leer(texto) {
 
 /* concurso → texto en el formato (para copiar, editar o pasar a otro aparato) */
 /* las palabras del formato en cada idioma (leer() entiende las tres) */
-const PAL = {es: {tit: "TÍTULO", preg: "PREGUNTA", cor: "CORRECTA", tiempo: "TIEMPO"}, en: {tit: "TITLE", preg: "QUESTION", cor: "CORRECT", tiempo: "TIME"}, ca: {tit: "TÍTOL", preg: "PREGUNTA", cor: "CORRECTA", tiempo: "TEMPS"}};
+const PAL = {es: {tit: "TÍTULO", preg: "PREGUNTA", cor: "CORRECTA", tiempo: "TIEMPO", tipo: "TIPO", sol: "SOLUCIÓN", palabra: "ESCRIBIR UNA PALABRA", numero: "ESCRIBIR UN NÚMERO"},
+  en: {tit: "TITLE", preg: "QUESTION", cor: "CORRECT", tiempo: "TIME", tipo: "TYPE", sol: "SOLUTION", palabra: "WRITE A WORD", numero: "WRITE A NUMBER"},
+  ca: {tit: "TÍTOL", preg: "PREGUNTA", cor: "CORRECTA", tiempo: "TEMPS", tipo: "TIPUS", sol: "SOLUCIÓ", palabra: "ESCRIURE UNA PARAULA", numero: "ESCRIURE UN NOMBRE"}};
 function escribir(c, ui) {
   const W = PAL[ui] || PAL.es;
   const out = [`${W.tit}: ${c.titulo || ""}`];
   for (const q of c.preguntas || []) {
     out.push("---", `${W.preg}: ${q.p}`);
+    if (q.w) { out.push(`${W.tipo}: ${W[q.w] || W.palabra}`, `${W.sol}: ${(q.r || []).join(" | ")}`, `${W.tiempo}: ${q.s || LIM.tDef}`); continue; }
     q.o.forEach((o, i) => out.push(`${LETRAS[i]}) ${o}`));
     out.push(`${W.cor}: ${LETRAS[q.c]}`, `${W.tiempo}: ${q.s || LIM.tDef}`);
   }
@@ -171,7 +230,9 @@ function validar(c) {
   if (!c || typeof c !== "object") return null;
   const titulo = corta(limpia(c.titulo), LIM.titulo);
   const preguntas = (Array.isArray(c.preguntas) ? c.preguntas : []).slice(0, LIM.preguntas).map(q => {
-    if (!q || typeof q !== "object" || !Array.isArray(q.o)) return null;
+    if (!q || typeof q !== "object") return null;
+    if (q.w != null) return escrita(q, limpia, corta);
+    if (!Array.isArray(q.o)) return null;
     const p = corta(limpia(q.p), LIM.pregunta), o = q.o.slice(0, 4).map(x => corta(limpia(x), LIM.respuesta));
     const c2 = Number.isInteger(q.c) ? q.c : -1, s = Math.min(LIM.tMax, Math.max(LIM.tMin, Math.round(+q.s || LIM.tDef)));
     if (!p || o.length < 2 || o.some(x => !x) || c2 < 0 || c2 >= o.length) return null;
@@ -181,10 +242,19 @@ function validar(c) {
   return {titulo, preguntas};
 }
 
+/* una pregunta de escribir (la usan validar() de aquí y la de api/concursos.js) → {p, w, r, s} o null */
+function escrita(q, limpiaF, cortaF) {
+  if (!TIPOS_W.includes(q.w) || !Array.isArray(q.r)) return null;
+  const p = cortaF(limpiaF(q.p), LIM.pregunta), s = Math.min(LIM.tMax, Math.max(LIM.tMin, Math.round(+q.s || LIM.tDef)));
+  const r = [...new Set(q.r.slice(0, 4).map(x => cortaF(limpiaF(x), LIM.respuesta)))];
+  if (!p || !r.length || r.some(x => !x || (q.w === "numero" && !valores(x).length))) return null;
+  return {p, w: q.w, r, s};
+}
+
 /* puntos de una respuesta correcta: 500 por acertar + hasta 500 por rapidez (de 10 en 10) */
 const puntos = (ms, s) => Math.round((500 + 500 * Math.max(0, 1 - ms / (s * 1000))) / 10) * 10;
 
-const API = {leer, escribir, prompt, validar, puntos, LIM, LETRAS, sinTildes};
+const API = {leer, escribir, prompt, validar, puntos, LIM, LETRAS, sinTildes, normaliza, valores, coincide, numeroDe, escrita, TIPOS_W};
 if (typeof module !== "undefined" && module.exports) module.exports = API;
 else raiz.LYAFormatoConcurso = API;
 })(typeof window !== "undefined" ? window : globalThis);
