@@ -152,6 +152,7 @@ function pintar() {
   ventana(`<h2>${titulo()}</h2>
     ${!esAdmin() && !nG ? `<p class="ctas">${t("👋 Empieza creando una clase en «Mis clases». Da su código a tus alumnos: lo ponen al crear su cuenta o en «Mi cuenta».")}</p>` : ""}
     ${D.claveAdminPorDefecto ? `<p class="ctam">${t("⚠ La contraseña de admin sigue siendo «admin». Cámbiala en Vercel → Settings → Environment Variables → ADMIN_CLAVE.")}</p>` : ""}
+    ${esAdmin() && window.LYAReportes ? `<p class="admbt"><button class="btn main" type="button" data-rp="admin">${LYAReportes.t("🐞 Fallos y sugerencias")}</button></p>` : ""}
     ${!esAdmin() && window.LYAAlumnos ? `<p class="admbt"><a class="btn main" href="#profe-clases" data-cierra>${t("🎒 Mis alumnos: fichas, dificultades y fotos")}</a></p>` : ""}
     <div class="ctatabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" class="btn${k === tabActual ? " main" : ""}" data-tab="${k}" role="tab" aria-selected="${k === tabActual}">${n}</button>`).join("")}</div>
     <p class="ctam" id="admm" role="status"></p>

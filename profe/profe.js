@@ -172,6 +172,7 @@ async function portada(app) {
       <a class="btn" href="#mates-grupo">${t("➗ Mates en grupo")}</a>
       <button class="btn" type="button" data-pf="panel" data-tab="mensajes">${t("✉️ Mensaje a la clase")}</button>
       <button class="btn" type="button" data-pf="alumno-vista">${t("👀 Ver la web como un alumno")}</button>
+      ${window.LYAReportes ? `<button class="btn" type="button" data-rp="${adm ? "admin" : "abrir"}">${adm ? LYAReportes.t("🐞 Fallos y sugerencias") : LYAReportes.t("🐞 Reportar un fallo o sugerir algo")}</button>` : ""}
     </div>
     <div id="pf-tarde"></div>
     <div class="pf-cards">

@@ -242,6 +242,13 @@ Sección propia (`#fpb`, botón 🛠️ en la barra), separada de Mates y del re
 - **Avatar** (#mi-avatar, en Mi zona): el alumno elige cara y color (`S.g.av = {e, c}`); su profe lo ve en la lista y en la ficha (`resumen.av` de `/api/admin`).
 - Prueba: `node qa/prueba-mis-alumnos.mjs http://localhost:8790 [capturas]`.
 
+## 🐞 Reportar un fallo / Sugerir algo (reportes/)
+
+- Solo para profes: un botón pequeño 🐞 abajo a la izquierda en todas las pantallas y otro en su portada. Eligen «Algo no funciona» o «Una idea nueva», escriben (máx. 1000 letras) y se añade sola la pantalla en la que estaban.
+- Le llega al admin: botón «🐞 Fallos y sugerencias» en su panel y en su portada (pendientes, fallos, ideas, todos; marcar visto, hecho o borrar). El profe ve en «Mis envíos» si ya está visto o hecho.
+- API: `/api/reportes` → `api/propuestas.js?reportes=1` → `api/_reportes.js` (clave `reportes`, máx. 500; 20 al día por profe). Es solo texto, se escapa al pintarlo y nunca se manda a una IA.
+- Prueba: `qa/prueba-reportes.mjs`.
+
 ## Temas de los profes («➕ Añadir un tema», temas-profe/)
 - **El profe pide un tema** (`#profe-tema-nuevo`, tarjeta en Profe): asistente de 7 pasos con sugerencias para tocar y autocompletar: curso, asignatura, número y nombre del tema, apartados, cómo es su alumnado (lectura fácil, NEE, TDAH, dislexia, TEA, poco castellano…, la lista `LYATemasProfe.DIFICULTADES`) y notas, y el material: hasta 6 fotos (se reducen en el móvil a menos de 750 KB) y/o texto. Tiene que marcar que en las fotos no salen alumnos ni datos personales. El borrador se guarda en el navegador (sin las fotos).
 - **Mis peticiones** (`#profe-temas`): en qué estado está cada una (esperando revisión, aprobado, no aprobado con el motivo, preparado, publicado con su enlace) y cancelarla.
