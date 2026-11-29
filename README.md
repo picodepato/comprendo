@@ -203,6 +203,14 @@ Web de lecturas para aprender idiomas, con cuentas de usuario.
 - Servidor: el de los retos (`api/_retos.js`, juegos `m-…`, con `lectura = mates-t2-<apartados>-<dificultad>`; acción nueva `cerrar` para acabar ya una ronda). No gasta otra función de Vercel.
 - Prueba: `qa/prueba-mates.cjs <url> [capturas]` con `servidor-prueba.mjs` (los 8 apartados en fácil y difícil, y los 7 juegos con pizarra y 2 móviles). `qa/prueba-deberes-mates.mjs <url>`: el profe manda un apartado, el alumno lo hace (mirando «Aprende» a mitad) y el profe ve aciertos y fallos. `qa/captura-dibujos-mates.cjs <url> <carpeta>`: una captura de cada dibujo.
 
+## Dragones contra esqueletos (dragones/)
+Juego de defensa por filas para practicar mates, con diseño propio (emojis y dibujo en canvas, sin copiar ningún juego). Ruta `#dragones`; tarjeta en la portada de ➗ Mates, en 🎮 Practicar (sala de juegos) y en «Todo COMPRENDO» de Inicio.
+- Tablero de 5 filas × 9 casillas. Los esqueletos (normal, con escudo, rápido, arquero que dispara de lejos y un jefe al final de cada oleada) vienen por la derecha; a la izquierda de cada fila hay un huevo 🥚. Si un esqueleto llega, se lleva un huevo; con 3 perdidos se acaba.
+- 6 dragones que cuestan fuego 🔥: fuego (bolas por su fila), cristal (muro), solar (da fuego), hielo (ralentiza), tormenta (rayo que salta entre varios) y volcán (explota una vez, caro). 4 niveles (prado, bosque, cuevas, volcán) que se abren en orden.
+- Antes de jugar: tema (enteros, fracciones, porcentajes, potencias y raíces, ecuaciones, geometría o de todo) y curso 1.º–4.º ESO. Las preguntas las genera `dragones/preguntas.js` (sin IA, respuesta exacta, 4 opciones con errores típicos) en es/en/ca. Ronda de 3 al empezar (+50 🔥 por acierto) y «🔥 Más fuego» durante la partida (pausa y una pregunta: +75 🔥; si fallas, 12 s de espera). Calculadora (sin `eval`) y pizarrita (dibujo + cuadro de texto) en cada pregunta.
+- Pausa, velocidad ×1/×2, sonido (apagado al empezar), teclado (1–6, flechas, Enter, P, F, V) y táctil. Simulación de paso fijo separada del dibujo (`requestAnimationFrame`); gancho de pruebas `window.LYADragones._`.
+- Progreso en `S.g.dr` (nivel abierto, récord por nivel, partidas, aciertos y `hx` con las 8 últimas). XP por acierto con `lya:xp` (src `dragones`). Prueba: `qa/prueba-dragones.mjs`.
+
 ## Matemáticas 4.º ESO PDC (mates/pdc.js, mates/monta.js)
 - **Cada curso es un apartado propio**: `#mates` solo enseña un botón por curso, y cada uno abre su página (`#mates-1eso`, `#mates-4pdc`) con sus temas, sus «Pronto» y sus juegos en grupo. Los temas vuelven a su curso. En «Mates en grupo» los juegos salen por curso, y el duelo y el concurso aparte (valen para todos).
 - **Añadir un curso**: un objeto más en `CURSOS` de `mates/temas.js` (`{id: "2eso", n: "2.º ESO", ic, color, intro, temas: [...], pronto: [...]}`; el id es número + letras) y sus temas con ids de letra + número. La portada, la página del curso y «Mates en grupo» salen solos.

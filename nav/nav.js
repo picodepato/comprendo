@@ -43,7 +43,7 @@ const TX = {
     t_garabatos: "Garabatos", t_garabatos_p: "Uno dibuja y los demás adivinan la palabra.",
     t_rprueba: "Encuentra la prueba", t_rprueba_p: "Toca en el texto la frase que lo demuestra.", t_rapuesta: "Atrapa los puntos", t_rapuesta_p: "¿Verdadero o falso? Apuesta y demuéstralo.", t_rcartas: "Cartas a la mesa", t_rcartas_p: "Lanza tus palabras a los huecos del texto.", t_rtabu: "Palabra secreta", t_rtabu_p: "Explícala sin decir las prohibidas.", t_rpiloto: "Lector y piloto", t_rpiloto_p: "Unos ven el texto y otros las preguntas.",
     t_vdirecto: "Vídeos en directo", t_vdirecto_p: "Un vídeo con preguntas para toda la clase.",
-    t_juegos: "Mini-juegos", t_gram: "Gramática y verbos",
+    t_juegos: "Mini-juegos", t_drag: "Dragones contra esqueletos", t_drag_p: "Defiende los huevos con mates.", t_gram: "Gramática y verbos",
     f_clases_p: "Tus alumnos y los códigos de clase.", f_creadas_p: "Pruébalas, lánzalas en directo o mándalas como deberes.", f_deberes_p: "Mandados, entregados y notas.", f_result_p: "El progreso de cada alumno y de la clase.", f_fallos: "Fallos", f_fallos_p: "Las preguntas que más fallan.", f_msgs: "Mensajes", f_msgs_p: "Escribe a tu clase.", f_admin: "Propuestas y votos", f_admin_p: "Temas propuestos y votación.",
     c_quiz: "Concurso con IA", c_quiz_p: "Con la foto del libro o un texto.", c_video: "Vídeo con preguntas", c_video_p: "Pega un enlace de YouTube.", c_dob: "Doblaje", c_dob_p: "Una escena o canción para doblar.", c_cancion: "Canción", c_cancion_p: "Una canción con huecos para tu clase.", t_tnuevo: "Añadir un tema", t_tnuevo_p: "Curso, tema y fotos del libro: lo preparamos para tu clase.", t_tmios: "Mis peticiones de temas", t_tperfil: "Perfil de la clase", t_tperfil_p: "Las dificultades de cada alumno, para adaptarle los temas.", t_tmios_p: "En qué estado están los temas que has pedido.", t_tprofes: "Temas de mis profes", t_tprofes_p: "Temas preparados para tu clase."
   },
@@ -78,7 +78,7 @@ const TX = {
     t_garabatos: "Scribbles", t_garabatos_p: "One draws and the others guess the word.",
     t_rprueba: "Find the proof", t_rprueba_p: "Tap the sentence in the text that proves it.", t_rapuesta: "Catch the points", t_rapuesta_p: "True or false? Bet and prove it.", t_rcartas: "Cards on the table", t_rcartas_p: "Play your words into the gaps in the text.", t_rtabu: "Secret word", t_rtabu_p: "Explain it without the forbidden words.", t_rpiloto: "Reader and pilot", t_rpiloto_p: "Some see the text, others the questions.",
     t_vdirecto: "Live videos", t_vdirecto_p: "A video with questions for the whole class.",
-    t_juegos: "Mini-games", t_gram: "Grammar and verbs",
+    t_juegos: "Mini-games", t_drag: "Dragons vs Skeletons", t_drag_p: "Defend the eggs with maths.", t_gram: "Grammar and verbs",
     f_clases_p: "Your students and class codes.", f_creadas_p: "Try them, play them live or set them as homework.", f_deberes_p: "Set, handed in and marks.", f_result_p: "Each student's and the class's progress.", f_fallos: "Mistakes", f_fallos_p: "The questions they get wrong most.", f_msgs: "Messages", f_msgs_p: "Write to your class.", f_admin: "Ideas and votes", f_admin_p: "Topic ideas and voting.",
     c_quiz: "Quiz with AI", c_quiz_p: "From a photo of the book or a text.", c_video: "Video with questions", c_video_p: "Paste a YouTube link.", c_dob: "Dubbing", c_dob_p: "A scene or song to dub.", c_cancion: "Song", c_cancion_p: "A song with gaps for your class.", t_tnuevo: "Add a unit", t_tnuevo_p: "Course, unit and photos of the book: we prepare it for your class.", t_tmios: "My unit requests", t_tperfil: "Class profile", t_tperfil_p: "Each student's needs, to adapt the units for them.", t_tmios_p: "The status of the units you asked for.", t_tprofes: "My teachers' units", t_tprofes_p: "Units prepared for your class."
   },
@@ -113,7 +113,7 @@ const TX = {
     t_garabatos: "Gargots", t_garabatos_p: "Un dibuixa i els altres endevinen la paraula.",
     t_rprueba: "Troba la prova", t_rprueba_p: "Toca al text la frase que ho demostra.", t_rapuesta: "Atrapa els punts", t_rapuesta_p: "Vertader o fals? Aposta i demostra-ho.", t_rcartas: "Cartes a la taula", t_rcartas_p: "Llança les teves paraules als buits del text.", t_rtabu: "Paraula secreta", t_rtabu_p: "Explica-la sense dir les prohibides.", t_rpiloto: "Lector i pilot", t_rpiloto_p: "Uns veuen el text i altres les preguntes.",
     t_vdirecto: "Vídeos en directe", t_vdirecto_p: "Un vídeo amb preguntes per a tota la classe.",
-    t_juegos: "Minijocs", t_gram: "Gramàtica i verbs",
+    t_juegos: "Minijocs", t_drag: "Dracs contra esquelets", t_drag_p: "Defensa els ous amb mates.", t_gram: "Gramàtica i verbs",
     f_clases_p: "Els teus alumnes i els codis de classe.", f_creadas_p: "Prova-les, llança-les en directe o envia-les com a deures.", f_deberes_p: "Enviats, entregats i notes.", f_result_p: "El progrés de cada alumne i de la classe.", f_fallos: "Errades", f_fallos_p: "Les preguntes que més fallen.", f_msgs: "Missatges", f_msgs_p: "Escriu a la teva classe.", f_admin: "Propostes i vots", f_admin_p: "Temes proposats i votació.",
     c_quiz: "Concurs amb IA", c_quiz_p: "Amb la foto del llibre o un text.", c_video: "Vídeo amb preguntes", c_video_p: "Enganxa un enllaç de YouTube.", c_dob: "Doblatge", c_dob_p: "Una escena o cançó per doblar.", c_cancion: "Cançó", c_cancion_p: "Una cançó amb buits per a la classe.", t_tnuevo: "Afegir un tema", t_tnuevo_p: "Curs, tema i fotos del llibre: el preparem per a la teva classe.", t_tmios: "Les meves peticions de temes", t_tperfil: "Perfil de la classe", t_tperfil_p: "Les dificultats de cada alumne, per adaptar-li els temes.", t_tmios_p: "En quin estat estan els temes que has demanat.", t_tprofes: "Temes dels meus profes", t_tprofes_p: "Temes preparats per a la teva classe."
   }
@@ -144,6 +144,7 @@ function secOf(view, h = hash()) {
   if (view === "cc") return /^concursos-(crear|editar)/.test(h) && esProfe() ? "profe" : "grupo";
   if (view === "games") return /^garabatos/.test(h) ? "grupo" : "practicar";
   if (view === "duelo" || view === "escape" || view === "retos") return "grupo";
+  if (view === "drag") return "mates";
   if (view === "mates") return /^mates-(sala|pizarra)-/.test(h) ? "grupo" : "mates";
   if (view === "tp") return /^profe-/.test(h) ? "profe" : "aprender";
   if (view === "fpb") return /^fpb-(sala|pizarra)-/.test(h) ? "grupo" : "fpb";
@@ -281,7 +282,7 @@ const ULT = "lyaNavUltimo";
 const LUGARES = [
   [/^juego-/, "🎮", "t_juegos"], [/^gram-/, "✏️", "t_gram"], [/^dictado/, "✍️", "t_dictados"], [/^camara$/, "📷", "t_camara"],
   [/^canciones/, "🎵", "t_canciones"], [/^(videos$|video-solo-)/, "📺", "t_videos"], [/^doblaje/, "🎬", "t_doblaje"], [/^fichas$/, "🃏", "t_fichas"],
-  [/^diccionario$/, "📖", "t_dicc"], [/^mascota$/, "🐾", "t_mascota"], [/^fpb-[a-z]\d+-\d+$/, "🛠️", "t_fpb"]
+  [/^diccionario$/, "📖", "t_dicc"], [/^mascota$/, "🐾", "t_mascota"], [/^fpb-[a-z]\d+-\d+$/, "🛠️", "t_fpb"], [/^dragones$/, "🐲", "t_drag"]
 ];
 function apuntar() {
   const h = hash(), m = LUGARES.find(([re]) => re.test(h));
@@ -292,9 +293,9 @@ addEventListener("hashchange", apuntar);
 function mapa() {
   const G = [
     ["aprender", "📖", "#aprender", [["#aprender", "📚", "t_lect"], ...APRENDER()]],
-    ["practicar", "🎮", "#practicar", [window.LYAGram && ["#practicar", "✏️", "t_gram"], ["#diccionario", "📝", "p_vocab"], window.LYAFichas && ["#fichas", "🃏", "t_fichas"], window.LYAJuegos && ["#practicar", "🎲", "t_juegos"]]],
+    ["practicar", "🎮", "#practicar", [window.LYAGram && ["#practicar", "✏️", "t_gram"], ["#diccionario", "📝", "p_vocab"], window.LYAFichas && ["#fichas", "🃏", "t_fichas"], window.LYAJuegos && ["#practicar", "🎲", "t_juegos"], window.LYADragones && ["#dragones", "🐲", "t_drag"]]],
     ["grupo", "🏫", "#grupo", [["#grupo", "🔑", "codigo_t"], window.LYADuelo && ["#duelo", "⚔️", "t_duelo"], window.LYAConcursos && ["#concursos", "🏆", "t_concursos"], window.LYAEscape && ["#escape", "🔐", "t_escape"], window.LYAGarabatos && ["#garabatos", "✏️", "t_garabatos"], window.LYAVideos && ["#videos", "📺", "t_vdirecto"], ...(window.LYARetos ? Object.entries(LYARetos.JUEGOS).map(([j, x]) => ["#reto-" + j, x.ic, "t_r" + j]) : [])]],
-    ["mates", "➗", "#mates", [window.LYAMates && ["#mates", "📚", "t_mates"], window.LYAMatesGrupo && ["#mates-grupo", "🏫", "t_mgrupo"]]],
+    ["mates", "➗", "#mates", [window.LYAMates && ["#mates", "📚", "t_mates"], window.LYAMatesGrupo && ["#mates-grupo", "🏫", "t_mgrupo"], window.LYADragones && ["#dragones", "🐲", "t_drag"]]],
     ["fpb", "🛠️", "#fpb", [window.LYAFpb && ["#fpb", "📚", "t_fpb"], window.LYAFpbGrupo && ["#fpb-grupo", "🏫", "t_fgrupo"]]],
     ["mizona", "📚", "#mizona", [["#diccionario", "📖", "t_dicc"], window.LYACanciones && ["#diccionario", "🎵", "t_canpal"], window.LYAFichas && ["#fichas", "🃏", "t_fichas"], window.LYAMascota && ["#mascota", "🐾", "t_mascota"], ["#progreso", "🏅", "t_logros"], window.LYAAvisos && ["#deberes", "🗂️", "t_debhist"]]]
   ];
