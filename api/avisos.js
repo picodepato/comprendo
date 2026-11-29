@@ -26,6 +26,6 @@ export default (req, res) => seguro(res, async () => {
   const sala = gid ? await leerJSON("csclase:" + gid, null) : null;
   const mensajes = (lista || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean).map(m => ({ ...m, leido: vistos.has(m.id) }));
   /* deberes: los de su clase, los del admin para todos y los de su profe «para todas mis clases» */
-  const mios = rol !== "alumno" ? [] : deberes.filter(d => d.grupo ? d.grupo === gid : !d.profe || (g && g.profe === d.profe));
+  const mios = rol !== "alumno" ? [] : deberes.filter(d => (d.grupo ? d.grupo === gid : !d.profe || (g && g.profe === d.profe)) && (!d.para || d.para.includes(u)));
   responder(res, 200, { rol, mensajes, deberes: mios, sala, clase: g ? { id: gid, nombre: g.nombre, profe: g.profe || null } : null });
 });

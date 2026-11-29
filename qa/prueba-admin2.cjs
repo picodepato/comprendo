@@ -25,11 +25,11 @@ const sufijo = Date.now() % 100000, A1 = "ana" + sufijo, B1 = "beto" + sufijo, C
   const D = await nueva(1280); await D.goto(URL); await listo(D); await entrar(D, "admin", CLAVE); await D.waitForNavigation(); await listo(D);
   await D.click("#cta"); await D.click("#ctaadm"); await D.waitForSelector("#admc");
   /* clases */
-  await tab(D, "clases"); await D.fill("#admgc [name=nombre]", CLASE); await D.click("#admgc button"); await D.waitForSelector(`text=${CLASE}`);
+  await tab(D, "clases"); if (await D.isVisible("#admgcb")) await D.click("#admgcb"); await D.fill("#admgc [name=nombre]", CLASE); await D.click("#admgc button"); await D.waitForSelector(`text=${CLASE}`);
   await D.selectOption(`[data-asig="${A1}"]`, { label: CLASE }); await D.waitForFunction(() => /✓/.test(((document.getElementById("admm") || {}).textContent || "")));
   await tab(D, "clases"); const nAl = await D.evaluate(c => { const tr = [...document.querySelectorAll("#admc tr")].find(t => t.children[0] && t.children[0].textContent === c); return tr && tr.children[3].textContent; }, CLASE); ok(nAl === "1", "clase creada (con código) con 1 alumno y resumen");
   /* deberes para la clase */
-  await tab(D, "deberes"); await D.selectOption("#admdc [name=lectura]", "bear-a1"); await D.selectOption("#admdc [name=grupo]", { label: CLASE });
+  await tab(D, "deberes"); for (const [k, v] of [["tipo", "lectura"], ["lengua", "es"], ["nivel", "A1"], ["lect", "bear-a1"]]) await D.selectOption(`#admdc [data-dq=${k}]`, v); await D.selectOption("#admdc [name=grupo]", { label: CLASE });
   await D.fill("#admdc [name=nota]", "Saca 3 estrellas"); await D.click("#admdc [type=submit]"); await D.waitForSelector("[data-borrad]");
   ok(/1<\/b> de 1|1 de 1/.test(await D.innerHTML("#admc")), "deber asignado y se ve quién lo ha hecho (1 de 1)");
   /* mensaje a la clase */

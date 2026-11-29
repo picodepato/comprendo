@@ -37,6 +37,10 @@ Web de lecturas para aprender idiomas, con cuentas de usuario.
 - Al crear la cuenta se elige el curso (qué idioma aprender), si eres **alumno** o **profe**, y (alumno) el código de clase opcional.
 - El profe crea sus clases con un código en «Mi cuenta → Panel del profe → Mis clases». Ve solo a sus alumnos: resumen, detalle por lectura, deberes con fecha, fallos, mensajes, Excel y cambio de contraseña.
 - El alumno se une o cambia de clase en «Mi cuenta» con el código.
+- **Mandar deberes por pasos** (pestaña «Deberes» del panel): 1. ¿Qué? con desplegables encadenados (tipo → idioma → nivel → lectura; mates: curso → tema → apartado → dificultad), 2. ¿A quién? (una clase o todas; dentro de la clase, toda o solo los alumnos marcados) y 3. ¿Para cuándo?. Si se marcan solo algunos, el deber guarda `para: [usuarios]` (`deber_crear`, solo alumnos de esa clase y del profe) y solo esos lo ven (`api/avisos`) y cuentan en el panel. Cada alumno que lo ha hecho sale con su nota sobre 10 (mates aciertos/total·10, lo demás estrellas/3·10, igual que el cuaderno) y la media de la clase.
+- **Fallos por actividad**: un desplegable (cerrado) por lectura con sus preguntas falladas, y uno por deber de mates con lo que falló cada alumno.
+- **Mis clases**: si ya hay clases, crear otra es un botón «➕ Crear una clase» que abre el formulario.
+- Prueba: `node qa/prueba-deberes-pasos.mjs http://localhost:8790 [capturas]`.
 - El admin lo ve todo, y además borra usuarios, aprueba propuestas (pasan a la votación) y gestiona los temas de la votación.
 - API: `GET|POST /api/admin` (admin y profes, según quién), `GET|POST /api/avisos` (alumno: su clase, mensajes, deberes, unirse a una clase).
 - Límites: 10 contraseñas mal seguidas por usuario y conexión (15 min); 100 cuentas nuevas por hora y conexión (una clase entera puede registrarse a la vez).

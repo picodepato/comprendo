@@ -80,6 +80,12 @@ async function accion(b, yo) {
       await guardarJSON("admin:grupos", G); return [200, {}];
     }
     case "deber_crear": {
+      /* para: solo algunos alumnos (todos de sus clases y, si hay clase, de esa clase); sin «para», toda la clase */
+      let para = null;
+      if (Array.isArray(b.para) && b.para.length) {
+        para = [...new Set(b.para.map(normUsuario).filter(Boolean))].slice(0, 200);
+        if (para.some(x => (!yo.admin && !A.alumnos.includes(x)) || (b.grupo && G.miembros[x] !== b.grupo))) return [403, "no_es_tu_alumno"];
+      }
       if (b.actividad) {
         /* una actividad creada (concurso o vídeo con preguntas, propio o de los preparados «p-…»): a solas en casa o en clase en directo */
         const aid = String(b.actividad), limite = String(b.limite || "");
@@ -88,7 +94,7 @@ async function accion(b, yo) {
         if (!aid.startsWith("p-")) { const c = leer(await redis("GET", "concurso:" + aid)); if (!c.titulo) return [404, "no_existe"]; tipo = c.tipo === "video" ? "video" : "quiz"; titulo = c.titulo; }
         if (!yo.admin && !A.grupos.length) return [400, "sin_clases"];
         const D = await leerJSON("admin:deberes", []);
-        D.push({ id: nuevoId(), lectura: "actividad", actividad: aid, tipo, titulo, directo: !!b.directo, grupo: b.grupo && G.grupos[b.grupo] ? b.grupo : null, profe: yo.admin ? null : yo.usuario, limite, nota: String(b.nota || "").slice(0, 200), creado: Date.now() });
+        D.push({ id: nuevoId(), lectura: "actividad", actividad: aid, tipo, titulo, directo: !!b.directo, grupo: b.grupo && G.grupos[b.grupo] ? b.grupo : null, ...(para ? { para } : {}), profe: yo.admin ? null : yo.usuario, limite, nota: String(b.nota || "").slice(0, 200), creado: Date.now() });
         await guardarJSON("admin:deberes", D); return [200, {}];
       }
       const lectura = String(b.lectura || ""), limite = String(b.limite || "");
@@ -96,7 +102,7 @@ async function accion(b, yo) {
       if (/^mates-/.test(lectura) && !/^mates-[tp]\d+-([1-8]|repaso)-[123]$/.test(lectura)) return [400, "datos_no_validos"];  /* mates: tema, apartado (o repaso) y dificultad */
       const D = await leerJSON("admin:deberes", []);
       if (!yo.admin && !A.grupos.length) return [400, "sin_clases"];
-      D.push({ id: nuevoId(), lectura, grupo: b.grupo && G.grupos[b.grupo] ? b.grupo : null, profe: yo.admin ? null : yo.usuario, limite, nota: String(b.nota || "").slice(0, 200), creado: Date.now() });
+      D.push({ id: nuevoId(), lectura, grupo: b.grupo && G.grupos[b.grupo] ? b.grupo : null, ...(para ? { para } : {}), profe: yo.admin ? null : yo.usuario, limite, nota: String(b.nota || "").slice(0, 200), creado: Date.now() });
       await guardarJSON("admin:deberes", D); return [200, {}];
     }
     case "deber_borrar": {
@@ -177,7 +183,7 @@ export default (req, res) => seguro(res, async () => {
   const porU = Object.fromEntries(usuarios.map(x => [x.usuario, x]));
   const misGrupos = Object.fromEntries(A.grupos.map(id => [id, { ...G.grupos[id], alumnos: Object.keys(G.miembros).filter(k => G.miembros[k] === id).length }]));
   const deberes = (await leerJSON("admin:deberes", [])).filter(d => yo.admin || d.profe === yo.usuario).map(d => {
-    const para = alumnos.filter(x => d.grupo ? x.grupo === d.grupo : !d.profe || (x.grupo && (G.grupos[x.grupo] || {}).profe === d.profe)).map(x => x.usuario);
+    const para = alumnos.filter(x => (d.grupo ? x.grupo === d.grupo : !d.profe || (x.grupo && (G.grupos[x.grupo] || {}).profe === d.profe)) && (!d.para || d.para.includes(x.usuario))).map(x => x.usuario);
     if (/^mates-/.test(d.lectura || "")) return { ...d, alumnos: para.map(u => { const v = (porU[u].mates || {})[d.lectura], hecho = !!v && v.last >= (d.creado || 0);  /* solo cuenta si lo ha hecho después de mandarlo */
       return { usuario: u, hecho, estrellas: hecho ? v.best : 0, ok: hecho ? v.ok : 0, tot: hecho ? v.tot : 0, veces: hecho ? v.n : 0, mal: hecho ? v.mal : [] }; }) };
     return { ...d, alumnos: para.map(u => { const m = d.actividad ? porU[u].actividades : d.cancion ? porU[u].canciones : porU[u].lecturas, k = d.actividad || d.cancion || d.lectura; return { usuario: u, hecho: m[k] !== undefined, estrellas: m[k] || 0 }; }) };
