@@ -70,7 +70,7 @@ ok(tam.every(n => n < 750000), `las fotos se reducen antes de subirlas (${tam.ma
 ok(await p.locator("[data-tp=sigue]").isDisabled(), "sin marcar «no salen alumnos» no deja seguir");
 await p.check("[data-tp=acepto]"); await p.click("[data-tp=sigue]");
 const res = await p.textContent(".tp-res");
-ok(/2\.º ESO/.test(res) && /Las fracciones/.test(res) && /TDAH/.test(res) && /2 fotos/.test(res) && /Gamificación/.test(res) && /Adaptado para todo/.test(res) && /Unir con flechas/.test(res) && /bingo/.test(res), "el resumen enseña todo lo elegido");
+ok(/2\.º ESO/.test(res) && /Las fracciones/.test(res) && /TDAH/.test(res) && /2 fotos/.test(res) && /Gamificación/.test(res) && /Adaptado al alumnado/.test(res) && /Unir con flechas/.test(res) && /bingo/.test(res), "el resumen enseña todo lo elegido");
 if (DIR) await p.screenshot({ path: DIR + "/tp-resumen.png", fullPage: true });
 await p.click("[data-tp=enviar]");
 await p.waitForFunction(() => location.hash === "#profe-temas" && document.querySelector(".tp-pet"), null, { timeout: 15000 });

@@ -21,9 +21,13 @@ function revisar(L, a) {
     });
 }
 /* SEGURIDAD: los temas son solo datos. Nada de código, HTML peligroso ni enlaces fuera de Wikimedia Commons. */
-const CAMPOS = ["id", "profe", "curso", "asignatura", "peticion", "tema", "banco", "adaptado"];
+const CAMPOS = ["id", "profe", "curso", "asignatura", "peticion", "tema", "banco", "adaptado", "niveles"];
 const CAMPOS_IND = ["id", "profe", "curso", "asignatura", "tema", "titulo", "peticion", "creado"];
 const ETQ_OK = /^<\/?(b|i|u|em|strong|br|sub|sup|small)\s*\/?>$/i;
+/* pictogramas de ARASAAC: "pic": [números de ARASAAC (1…9999999) o palabras cortas (solo letras y espacios, hasta 24)], máx. 8.
+   La web los pinta desde static.arasaac.org; nada de enlaces, HTML ni otros caracteres. */
+const PIC_PAL = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ ]{0,23}$/;
+const picOk = x => Array.isArray(x) && x.length >= 1 && x.length <= 8 && x.every(p => (Number.isInteger(p) && p > 0 && p < 1e7) || (typeof p === "string" && PIC_PAL.test(p) && !/  /.test(p)));
 function revisarDatos(v, donde, ruta = "") {
   if (typeof v === "string") {
     for (const m of v.matchAll(/<[^>]*>?/g)) if (!ETQ_OK.test(m[0])) mal(donde, `${ruta}: etiqueta HTML no permitida ${m[0].slice(0, 40)} (solo <b> <i> <u> <em> <strong> <br> <sub> <sup> <small>)`);
@@ -33,10 +37,12 @@ function revisarDatos(v, donde, ruta = "") {
   if (Array.isArray(v)) return v.forEach((x, i) => revisarDatos(x, donde, `${ruta}[${i}]`));
   if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) {
     if (k === "img" || /^on/i.test(k) || ["prep", "gen", "__proto__", "constructor", "prototype"].includes(k)) mal(donde, `${ruta}.${k}: campo no permitido (las imágenes van como «imagen»: "Archivo de Wikimedia Commons.jpg")`);
+    else if (k === "pic") { if (!picOk(x)) mal(donde, `${ruta}.pic: solo una lista (1 a 8) de números de ARASAAC o palabras cortas (letras y espacios), sin enlaces ni HTML`); }
     else if (k === "imagen") { const n = typeof x === "string" ? x : x && x.archivo; if (!/^[^\/\\:?#<>"]{1,150}\.(jpe?g|png|gif|webp|svg)$/i.test(String(n || ""))) mal(donde, `${ruta}.imagen: debe ser el nombre de un archivo de Wikimedia Commons`); }
     else revisarDatos(x, donde, `${ruta}.${k}`);
   }
 }
+const NIVELES = ["basico", "medio", "avanzado"];
 const DIFS = ["facil", "nee", "tdah", "dislexia", "tea", "idioma", "dibujos", "muchos", "normal", "disgrafia", "discalculia", "tel", "tnd", "mutismo"];
 const ind = JSON.parse(fs.readFileSync(path.join(DIR, "indice.json"), "utf8"));
 if (!Array.isArray(ind)) { console.error("indice.json debe ser una lista"); process.exit(1); }
@@ -68,12 +74,26 @@ for (const t of ind) {
     for (const d of [1, 2, 3]) if (!L.some(q => q.d === d)) ojo(a, `no hay actividades de nivel ${d}`);
     revisar(L, a);
   });
-  /* versiones adaptadas */
+  /* versiones adaptadas (adaptado.<dificultad>) y multinivel (niveles.basico / medio / avanzado): solo lo que cambia */
+  const version = (a, V) => {
+    if (!V || typeof V !== "object" || Array.isArray(V)) return mal(a, "debe ser un objeto {tema?, banco?}");
+    for (const k of Object.keys(V)) if (!["tema", "banco"].includes(k)) mal(a, `campo no permitido: «${k}»`);
+    for (const ap of (V.tema || {}).aps || []) if (!T.aps.some(x => x.n === ap.n)) mal(a, `cambia el apartado ${ap.n}, que no existe`);
+    for (const [n, L] of Object.entries((V.banco || {}).manual || {})) { if (!T.aps.some(x => String(x.n) === n)) mal(a, `actividades del apartado ${n}, que no existe`); else if (!Array.isArray(L)) mal(a, `apartado ${n}: las actividades van en una lista`); else { if (L.length < 3) mal(a, `apartado ${n}: al menos 3 actividades`); revisar(L, `${a} apartado ${n}`); } }
+  };
+  if (X.adaptado !== undefined && (typeof X.adaptado !== "object" || Array.isArray(X.adaptado) || !X.adaptado)) mal(id, "adaptado debe ser un objeto");
   for (const [k, V] of Object.entries(X.adaptado || {})) {
     const a = `${id} adaptado «${k}»`;
     if (!DIFS.includes(k)) { mal(a, "la clave debe ser una de " + DIFS.join(", ")); continue; }
-    for (const ap of (V.tema || {}).aps || []) if (!T.aps.some(x => x.n === ap.n)) mal(a, `cambia el apartado ${ap.n}, que no existe`);
-    for (const [n, L] of Object.entries((V.banco || {}).manual || {})) { if (!T.aps.some(x => String(x.n) === n)) mal(a, `actividades del apartado ${n}, que no existe`); else { if (L.length < 3) mal(a, `apartado ${n}: al menos 3 actividades`); revisar(L, `${a} apartado ${n}`); } }
+    version(a, V);
+  }
+  if (X.niveles !== undefined) {
+    const N = X.niveles;
+    if (!N || typeof N !== "object" || Array.isArray(N)) mal(id, "niveles debe ser un objeto {basico, medio?, avanzado}");
+    else {
+      for (const [k, V] of Object.entries(N)) { if (!NIVELES.includes(k)) { mal(`${id} niveles «${k}»`, "la clave debe ser basico, medio o avanzado"); continue; } version(`${id} nivel «${k}»`, V); }
+      for (const k of ["basico", "avanzado"]) if (!N[k]) mal(id, `multinivel: falta niveles.${k} (medio, si no viene, es la versión normal)`);
+    }
   }
   if (!Array.isArray(B.parejas) || B.parejas.length < 4) ojo(id, "banco.parejas: pon al menos 4 parejas para el juego de Parejas en equipo");
 }

@@ -50,7 +50,7 @@ async function render(app) {
   const cuenta = {}; us.forEach(u => ((D.perfiles[u] || {}).dif || []).forEach(d => { cuenta[d] = (cuenta[d] || 0) + 1; }));
   app.innerHTML = `<section class="wrap mt tp"><p class="mt-migas"><a href="#profe">← Profe</a></p>
     <h1 class="mt-h1">🧩 Perfil de la clase</h1>
-    <p class="mt-lead">Marca las dificultades de cada alumno. Al pedir un tema con «Adaptar para todo mi alumnado», cada uno verá su versión adaptada. Se guarda al tocar.</p>
+    <p class="mt-lead">Marca las dificultades de cada alumno. Al pedir un tema con «🧩 Adaptado al alumnado», cada uno verá su versión adaptada (y puedes cambiarla en «👀 Revisar y asignar»). Se guarda al tocar.</p>
     ${Object.keys(clases).length > 1 ? `<p><label class="tp-l" style="max-width:320px">Clase<select class="tp-in" data-pfl-clase><option value="">Todas mis clases</option>${Object.entries(clases).map(([id, n]) => `<option value="${esc(id)}"${id === clase ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label></p>` : ""}
     <p class="pfl-res">${Object.keys(cuenta).length ? Object.entries(cuenta).map(([d, n]) => `<span class="pfl-tag">${esc(nomDif(d))} · ${n}</span>`).join(" ") : `<span class="mt-small">Todavía no has marcado dificultades.</span>`}</p>
     ${us.length ? `<div class="pfl-lista">${us.map(u => { const p = D.perfiles[u] || {}; return `<article class="pfl-al"><h3>${esc(u)} <small class="mt-small">${esc(clases[enClase[u]] || "")}</small></h3>
