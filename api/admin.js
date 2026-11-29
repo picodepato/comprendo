@@ -22,6 +22,7 @@ function resumen(u, d, p, grupo) {
     /* S.g.mt["t2-3"].h[d-1] = {n, best, ok, tot, last, mal} (mates, por dificultad) → "mates-t2-3-<d>" */
     /* para la portada del profe: a qué juega, XP de los últimos 14 días, XP de esta semana y mates por tipo de ejercicio (últimos 10) */
     ult: Object.fromEntries(fin.filter(id => rd[id].pct !== undefined).map(id => [id, [rd[id].pct, (rd[id].fq || []).length + (rd[id].fg || []).length]])),  /* último intento de cada lectura: % y preguntas falladas */
+    av: g.av && typeof g.av === "object" ? { e: String(g.av.e || "").slice(0, 16), c: String(g.av.c || "").slice(0, 9), f: String(g.av.f || "").slice(0, 16) } : null,  /* avatar que crea el alumno */
     act: g.act || {}, dias: g.dias || {}, semana: (g.wk && g.wk.w) ? g.wk : null, mh: g.mh || {},
     mates: Object.fromEntries(Object.entries(g.mt || {}).flatMap(([k, v]) => ((v && v.h) || []).map((h, i) => h ? ["mates-" + k + "-" + (i + 1), { best: h.best || 0, ok: h.ok || 0, tot: h.tot || 0, n: h.n || 0, last: h.last || 0, pi: h.pi || 0, mal: (h.mal || []).slice(0, 12) }] : null).filter(Boolean))) };  /* S.g.ac[actividad] = {n, best, bp, last} (concursos y vídeos con preguntas) */
 }
@@ -118,7 +119,7 @@ async function accion(b, yo) {
     case "borrar_usuario": {
       if (!u || u === ADMIN) return [400, "no_valido"];
       await cerrarSesiones(u);
-      await redis("DEL", "usuario:" + u, "progreso:" + u, "mensajes:" + u, "leidos:" + u, "perfil:" + u);
+      await redis("DEL", "usuario:" + u, "progreso:" + u, "mensajes:" + u, "leidos:" + u, "perfil:" + u, "foto:" + u);
       await redis("SREM", "usuarios", u);
       { const ds = (await redis("SMEMBERS", "dibujos:" + u)) || []; if (ds.length) await redis("DEL", ...ds.map(id => `dibujo:${u}:${id}`)); await redis("DEL", "dibujos:" + u); }  /* dibujos de sus flashcards */
       if (G.miembros[u]) { delete G.miembros[u]; await guardarJSON("admin:grupos", G); }

@@ -24,7 +24,8 @@ const fecha = t => t ? new Date(t).toLocaleString("es-ES", {day: "numeric", mont
 const DIFICULTADES = [
   ["facil", "📖 Lectura fácil"], ["nee", "🧩 NEE / discapacidad intelectual"], ["tdah", "⚡ TDAH"], ["dislexia", "🔤 Dislexia"],
   ["tea", "🧠 TEA"], ["idioma", "🌍 Poco castellano (recién llegados)"], ["dibujos", "🖼️ Más dibujos, menos texto"],
-  ["muchos", "🔁 Muchos ejercicios de repaso"], ["normal", "🎓 Nivel normal del curso"]];
+  ["muchos", "🔁 Muchos ejercicios de repaso"], ["disgrafia", "✍️ Disgrafía / disortografía"], ["discalculia", "🔢 Discalculia"], ["tel", "💬 TEL (lenguaje)"],
+  ["tnd", "🌩️ TND (negativista desafiante)"], ["mutismo", "🤐 Mutismo selectivo"], ["normal", "🎓 Nivel normal del curso"]];
 const CURSOS = ["5.º Primaria", "6.º Primaria", "1.º ESO", "2.º ESO", "3.º ESO", "4.º ESO", "4.º ESO PDC", "3.º ESO PDC", "1.º FP Básica", "2.º FP Básica", "1.º Bachillerato", "2.º Bachillerato"];
 const ASIGS = ["Matemáticas", "Lengua Castellana y Literatura", "Inglés", "Valenciano", "Catalán", "Ciencias Sociales", "Geografía e Historia", "Biología y Geología", "Física y Química", "Ciencias Aplicadas", "Comunicación y Sociedad", "Tecnología", "Música", "Educación Física", "Francés", "Economía"];
 const ESTADO = {subiendo: ["⏫", "Subiendo…"], pendiente: ["⏳", "Esperando revisión"], aprobada: ["✅", "Aprobado: se prepara una mañana de estas"], rechazada: ["❌", "No aprobado"],

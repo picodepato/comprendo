@@ -37,7 +37,7 @@ function revisarDatos(v, donde, ruta = "") {
     else revisarDatos(x, donde, `${ruta}.${k}`);
   }
 }
-const DIFS = ["facil", "nee", "tdah", "dislexia", "tea", "idioma", "dibujos", "muchos", "normal"];
+const DIFS = ["facil", "nee", "tdah", "dislexia", "tea", "idioma", "dibujos", "muchos", "normal", "disgrafia", "discalculia", "tel", "tnd", "mutismo"];
 const ind = JSON.parse(fs.readFileSync(path.join(DIR, "indice.json"), "utf8"));
 if (!Array.isArray(ind)) { console.error("indice.json debe ser una lista"); process.exit(1); }
 const vistos = new Set();
