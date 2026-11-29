@@ -1,7 +1,9 @@
 /* COMPRENDO · Cuaderno de clase del profe (#profe-cuaderno, #profe-cuaderno-<pestaña>). De momento, en castellano.
    Pestañas: notas (medias ponderadas por categorías; los deberes de la web entran solos), lista (asistencia y puntos de
    comportamiento por habilidades), plano (plano de clase para pasar lista o dar puntos tocando el sitio),
-   herramientas (alumno al azar, grupos, temporizador, medidor de ruido) e informes (uno por alumno, para imprimir o PDF).
+   herramientas (alumno al azar, grupos, temporizador, medidor de ruido) e informes (uno por alumno y el de la clase con el
+   reparto de las notas por franjas, para imprimir o PDF). Las categorías pueden tener rúbrica (cuaderno/rubricas.js, se carga
+   al abrir): sus columnas se ponen tocando el nivel de cada criterio, en tabla o alumno por alumno.
    Datos: los alumnos y los deberes salen de /api/admin (LYAProfe.datos()). Lo demás es del profe y se guarda por clase en
    /api/admin?t=cuaderno (api/_cuaderno.js), unos segundos después de cada cambio. Ver README «Cuaderno de clase». */
 (() => {
@@ -31,6 +33,7 @@ const MAXPTS = 4000;
 
 let D = null, G = "", CU = null, V = 0, cargadoDe = "", appEl = null;
 let tGuardar = 0, guardando = false, pendiente = false, estado = "", fallo = false;
+let rubI = -1, rubEd = null, rubModo = store.get("lyaCqRubModo") === "uno" ? "uno" : "tabla", rubAl = 0, iaQue = "", infModo = "alumno";
 let diaL = hoyS(), modoPlano = "lista", elegido = "", popSitio = -1, formNotas = "", infU = "", infDe = inicioCurso(), infA = hoyS();
 
 /* ---------- datos ---------- */
@@ -49,11 +52,19 @@ function columnas(conQuitadas) {
     .map(d => ({id: "d:" + d.id, n: nd(d), cat: catDe((CU.auto[d.id] || {}).cat || "deberes"), fecha: d.limite, auto: true, d}));
   return [...auto, ...CU.cols.map(c => ({...c, cat: catDe(c.cat)}))].sort((a, b) => (a.fecha || "9999").localeCompare(b.fecha || "9999"));
 }
+/* Nota de un deber: la MEJOR que ha sacado el alumno. Si el deber es solo para algunos (d.para), /api/admin solo pone en
+   d.alumnos a esos: a los demás no se les pide nota (null → «—», no cuenta en las medias ni da 0).
+   Límite: /api/admin da por alumno las mejores estrellas (de todos los intentos desde que se mandó) y, en mates, los aciertos
+   del ÚLTIMO intento, sin la fecha de cada intento. Así que no se puede saber cuál fue la mejor nota ANTES de la fecha límite:
+   se usa la mejor que hay (en mates, lo más alto entre el último intento y lo mínimo que asegura su mejor número de estrellas:
+   3★ = 90 %, 2★ = 70 %, 1★ = 50 %), y un deber hecho tarde también cuenta como hecho. */
+const MIN_E = [0, 5, 7, 9];
 function notaDeber(d, u) {
-  const a = d.alumnos.find(x => x.usuario === u); if (!a) return null;
-  if (a.hecho) return a.tot ? 10 * a.ok / a.tot : 10 * (a.estrellas || 0) / 3;
+  const a = (d.alumnos || []).find(x => x.usuario === u); if (!a) return null;
+  if (a.hecho) return a.tot !== undefined ? Math.max(a.tot ? 10 * a.ok / a.tot : 0, MIN_E[Math.min(3, a.estrellas || 0)]) : 10 * (a.estrellas || 0) / 3;
   return CU.sinHacer0 && d.limite < hoyS() ? 0 : null;
 }
+const tieneDeber = (d, u) => (d.alumnos || []).some(x => x.usuario === u);
 const puesta = (col, u) => { const x = (CU.notas[col.id] || {})[u]; return typeof x === "number" ? x : null; };
 const valor = (col, u) => { const x = puesta(col, u); return x !== null ? x : col.auto ? notaDeber(col.d, u) : null; };
 const enPeriodo = (f, de, a) => !f || ((!de || f >= de) && (!a || f <= a));
@@ -80,6 +91,24 @@ function resumenAsis(u, de, a) {
   return r;
 }
 const color = x => x === null ? "" : x < 5 ? "cq-sus" : x < 7 ? "cq-apr" : x < 9 ? "cq-not" : "cq-sob";
+
+/* ---------- rúbricas ----------
+   CU.cats[i].rub = id de la rúbrica ("p:…" las hechas, que no se copian; "r…" las del profe, en CU.rub[id]).
+   CU.rn[columna] = {r: id de la rúbrica con la que se puso, s: {alumno: {criterio: nivel 0-3}}}. La nota de la columna
+   (media ponderada de los niveles, 1 decimal) se guarda también en CU.notas, así las medias funcionan igual. */
+const RB = () => window.LYARubricas;
+let pRub = null;
+const cargaRub = () => RB() ? Promise.resolve() : (pRub ||= new Promise(ok => { const s = document.createElement("script"); s.src = "cuaderno/rubricas.js"; s.onload = s.onerror = () => ok(); document.head.appendChild(s); }));
+const rubDe = id => !id ? null : (CU.rub || {})[id] ? {...CU.rub[id], id} : (RB()?.LISTAS || []).find(r => r.id === id) || null;
+const rubIdCat = catId => { const c = CU.cats.find(x => x.id === catId); return c && !c.puntos && rubDe(c.rub) ? c.rub : ""; };
+const rubCol = col => !col || col.auto ? null : rubDe(rubIdCat(col.cat));
+const selCol = (col, rid) => { const e = (CU.rn || {})[col.id]; return e && e.r === rid ? e.s : {}; };
+function recalcula(rid) {  /* después de cambiar una rúbrica: vuelve a sacar la nota de las columnas puestas con ella */
+  const rub = rubDe(rid); if (!rub || !RB()) return;
+  for (const [cid, e] of Object.entries(CU.rn || {})) if (e.r === rid) for (const [u, sel] of Object.entries(e.s)) {
+    const x = RB().nota(rub, sel), m = CU.notas[cid] ||= {}; if (x === null) delete m[u]; else m[u] = x; if (!Object.keys(m).length) delete CU.notas[cid];
+  }
+}
 
 /* ---------- guardar ---------- */
 function cambio() { pendiente = true; fallo = false; marca("Guardando…"); clearTimeout(tGuardar); tGuardar = setTimeout(guardar, 800); }
@@ -123,6 +152,7 @@ async function render(app) {
   const pref = store.get("lyaProfeClase");
   G = D.grupos[pref] ? pref : D.grupos[G] ? G : gs[0];
   if (!(await abrir(G))) { app.querySelector(".pf-sub").textContent = "No se ha podido abrir el cuaderno de esta clase."; return; }
+  await cargaRub();
   pintar();
 }
 function pintar() {
@@ -140,6 +170,7 @@ function pintar() {
   if (tab === "herramientas") pintaReloj();
 }
 const VISTA = {};
+const pintaForm = () => { const f = document.getElementById("cq-form"); if (f) f.innerHTML = formDeNotas(); };
 
 /* ---------- notas ---------- */
 VISTA.notas = () => {
@@ -151,19 +182,21 @@ VISTA.notas = () => {
       <button class="btn" type="button" data-cq="cats">⚖️ Categorías y pesos</button>
       <button class="btn" type="button" data-cq="excel">⬇️ Excel</button>
       <label class="cq-chk"><input type="checkbox" data-cqk="sinHacer0"${CU.sinHacer0 ? " checked" : ""}> Los deberes no hechos a tiempo cuentan un 0</label></div>
-    <div id="cq-form">${formNotas === "cats" ? formCats() : formNotas ? formCol(formNotas) : ""}</div>
+    <div id="cq-form">${formDeNotas()}</div>
     <p class="cq-ayuda">Los deberes que mandas desde la web salen solos (📚) con su nota sobre 10. Escribe encima para cambiarla. La media usa los pesos: ${cats.filter(c => +c.peso > 0).map(c => `${esc(c.n)} ${Math.round(100 * c.peso / (sumaP || 1))} %`).join(" · ")}.</p>
     <div class="pf-tb cq-tb"><table class="cq-notas"><thead><tr><th class="cq-fijo">Alumno</th>
       ${cols.map(c => `<th class="cq-col"><span class="cq-cn" title="${esc(c.n)}">${c.auto ? "📚 " : ""}${esc(c.n)}</span><small>${esc(nomCat(c.cat))}${c.fecha ? " · " + esc(fES(c.fecha).slice(0, 5)) : ""}</small>
-        <button type="button" class="cq-mini" data-cq="${c.auto ? "auto-edit" : "col-edit"}" data-id="${esc(c.id)}" title="Cambiar">✏️</button></th>`).join("")}
+        <button type="button" class="cq-mini" data-cq="${c.auto ? "auto-edit" : "col-edit"}" data-id="${esc(c.id)}" title="Cambiar">✏️</button>${rubCol(c) ? `<button type="button" class="cq-mini" data-cq="rub-llenar" data-id="${esc(c.id)}" title="Poner las notas con la rúbrica">📐</button>` : ""}</th>`).join("")}
       ${cats.map(c => `<th class="cq-med"><span>Media ${esc(c.n)}</span><small>${Math.round(100 * (+c.peso || 0) / (sumaP || 1))} %</small></th>`).join("")}<th class="cq-med cq-fin">Nota final</th></tr></thead>
       <tbody>${A.map(u => `<tr data-u="${esc(u.usuario)}"><th class="cq-fijo" scope="row">${esc(nom(u.usuario))}</th>
-        ${cols.map(c => { const x = puesta(c, u.usuario), au = c.auto ? notaDeber(c.d, u.usuario) : null;
-          return `<td><input class="cq-n ${color(x !== null ? x : au)}" inputmode="decimal" autocomplete="off" aria-label="${esc(c.n)} de ${esc(nom(u.usuario))}" data-c="${esc(c.id)}" value="${x !== null ? n1(x) : ""}" placeholder="${au !== null ? n1(au) : "—"}"></td>`; }).join("")}
+        ${cols.map(c => { const x = puesta(c, u.usuario), au = c.auto ? notaDeber(c.d, u.usuario) : null, no = c.auto && !tieneDeber(c.d, u.usuario);
+          return `<td><input class="cq-n ${color(x !== null ? x : au)}${no ? " cq-nolotiene" : ""}" inputmode="decimal" autocomplete="off" aria-label="${esc(c.n)} de ${esc(nom(u.usuario))}" data-c="${esc(c.id)}" value="${x !== null ? n1(x) : ""}" placeholder="${au !== null ? n1(au) : "—"}"${no ? ' title="No tenía este deber: no cuenta"' : ""}></td>`; }).join("")}
         ${filaMedias(u.usuario, cols)}</tr>`).join("")}</tbody></table></div>
     ${!cols.length ? `<p class="pf-vacio">Todavía no hay columnas. Manda deberes desde la web o pulsa «➕ Nueva columna» (un examen, un trabajo, el cuaderno…).</p>` : ""}
     ${quitadas.length ? `<details class="cq-quit"><summary>Deberes que has quitado del cuaderno (${quitadas.length})</summary><ul>${quitadas.map(c => `<li>${esc(c.n)} <button type="button" class="btn" data-cq="auto-volver" data-id="${esc(c.d.id)}">Volver a ponerlo</button></li>`).join("")}</ul></details>` : ""}`;
 };
+const formDeNotas = () => formNotas === "cats" ? formCats() : formNotas === "rub" ? formRub() : formNotas === "rubed" ? formRubEd() : formNotas === "rubia" ? formRubIA()
+  : formNotas.startsWith("llenar:") ? formLlenar(formNotas.slice(7)) : formNotas ? formCol(formNotas) : "";
 const filaMedias = (u, cols) => CU.cats.map(c => { const m = mediaCat(c, u, cols); return `<td class="cq-med ${color(m)}" data-m="${esc(c.id)}">${m === null ? "—" : n1(m)}</td>`; }).join("")
   + (m => `<td class="cq-med cq-fin ${color(m)}" data-m="fin">${m === null ? "—" : n1(m)}</td>`)(media(u, cols));
 function formCol(idc) {
@@ -172,6 +205,7 @@ function formCol(idc) {
     <label>Nombre <input name="n" required maxlength="40" value="${esc(c.n)}" placeholder="Examen tema 3"></label>
     <label>Categoría <select name="cat">${CU.cats.filter(x => !x.puntos).map(x => `<option value="${esc(x.id)}"${x.id === c.cat ? " selected" : ""}>${esc(x.n)}</option>`).join("")}</select></label>
     <label>Fecha <input type="date" name="fecha" value="${esc(c.fecha || "")}"></label>
+    ${CU.cats.some(x => !x.puntos && rubIdCat(x.id)) ? `<p class="cq-ayuda">📐 Si la categoría tiene rúbrica, al guardar se abre para poner las notas tocando el nivel de cada criterio.</p>` : ""}
     <div class="cq-fbt"><button class="btn main" type="submit">💾 Guardar</button> <button class="btn" type="button" data-cq="form-cerrar">Cancelar</button>${nueva ? "" : ` <button class="btn cq-borrar" type="button" data-cq="col-borrar" data-id="${esc(idc)}">🗑️ Borrar la columna y sus notas</button>`}</div></form>`;
 }
 function formAuto(id) {
@@ -185,13 +219,14 @@ let borrC = null, borrH = null;  /* borradores mientras se edita (no cuentan has
 function formCats(L = borrC || CU.cats) {
   return `<form class="cq-form" data-cqf="cats"><h3>⚖️ Categorías y pesos</h3><p class="cq-ayuda">El peso es lo que cuenta cada categoría en la nota final. Si un alumno no tiene notas en una categoría, se reparte entre las demás.</p>
     <div class="cq-cats">${L.map((c, i) => `<div class="cq-cat" data-i="${i}"><input name="n" maxlength="30" value="${esc(c.n)}" aria-label="Nombre de la categoría"><label class="cq-peso"><input name="peso" type="number" min="0" max="100" value="${+c.peso || 0}" aria-label="Peso"> %</label>
-      <label class="cq-chk"><input type="radio" name="puntos" value="${i}"${c.puntos ? " checked" : ""}> Con los puntos de comportamiento</label><button type="button" class="cq-mini" data-cq="cat-borrar" data-i="${i}" title="Borrar">🗑️</button></div>`).join("")}</div>
+      <label class="cq-chk"><input type="radio" name="puntos" value="${i}"${c.puntos ? " checked" : ""}> Con los puntos de comportamiento</label>
+      ${c.puntos || !RB() ? "" : `<button type="button" class="btn cq-rubb" data-cq="rub" data-i="${i}" title="Rúbrica de esta categoría">📐 Rúbrica${rubDe(c.rub) ? `: <b>${esc(rubDe(c.rub).n)}</b>` : ""}</button>`}<button type="button" class="cq-mini" data-cq="cat-borrar" data-i="${i}" title="Borrar">🗑️</button></div>`).join("")}</div>
     <label class="cq-chk"><input type="radio" name="puntos" value="-1"${L.some(c => c.puntos) ? "" : " checked"}> Los puntos de comportamiento no cuentan en la nota</label>
     <div class="cq-fbt"><button class="btn" type="button" data-cq="cat-nueva">➕ Otra categoría</button> <button class="btn main" type="submit">💾 Guardar</button> <button class="btn" type="button" data-cq="form-cerrar">Cancelar</button></div></form>`;
 }
 function leerCats(f, L = borrC || CU.cats) {
   const marcado = +((f.querySelector("[name=puntos]:checked") || {}).value ?? -1);
-  return [...f.querySelectorAll(".cq-cat")].map(el => { const i = +el.dataset.i, c = L[i] || {id: "c" + id6()}; return {id: c.id, n: el.querySelector("[name=n]").value.trim().slice(0, 30) || "Sin nombre", peso: Math.max(0, Math.min(100, +el.querySelector("[name=peso]").value || 0)), ...(marcado === i ? {puntos: true} : {})}; });
+  return [...f.querySelectorAll(".cq-cat")].map(el => { const i = +el.dataset.i, c = L[i] || {id: "c" + id6()}; return {id: c.id, n: el.querySelector("[name=n]").value.trim().slice(0, 30) || "Sin nombre", peso: Math.max(0, Math.min(100, +el.querySelector("[name=peso]").value || 0)), ...(marcado === i ? {puntos: true} : {}), ...(c.rub ? {rub: c.rub} : {})}; });
 }
 function excel() {
   const cols = columnas(), q = v => { const s = String(v ?? ""); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -202,6 +237,119 @@ function excel() {
   const csv = "﻿" + filas.map(r => r.map(q).join(";")).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
   a.download = `cuaderno-${D.grupos[G].nombre.replace(/[^\wñáéíóúàèòïüç-]+/gi, "-")}-${hoyS()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- rúbricas: elegir, crear, crear con IA y poner notas ---------- */
+const rubEnUso = id => [...CU.cats, ...(borrC || [])].some(c => c.rub === id);
+function formRub() {
+  const L = borrC || CU.cats, c = L[rubI], R = RB();
+  if (!c) { formNotas = "cats"; return formCats(); }
+  if (!R) return `<div class="cq-form"><p>No se han podido cargar las rúbricas. Recarga la página.</p><div class="cq-fbt"><button class="btn" type="button" data-cq="rub-volver">← Volver a las categorías</button></div></div>`;
+  const ahora = rubDe(c.rub), mias = Object.keys(CU.rub || {}).map(rubDe);
+  const op = (r, mia) => `<li class="cq-rub-op${c.rub === r.id ? " usada" : ""}"><b>${esc(r.n)}</b><small>${r.crit.map(k => `${esc(k.n)} (${+k.p || 0} %)`).join(" · ")}</small>
+    <span class="cq-fbt">${c.rub === r.id ? `<span class="cq-usa">✓ Es la que usa</span>` : `<button class="btn main" type="button" data-cq="rub-usar" data-r="${esc(r.id)}">Usar esta</button>`}
+    <button class="btn" type="button" data-cq="rub-editar" data-r="${esc(r.id)}">👀 Ver y cambiar</button>${mia && !rubEnUso(r.id) ? ` <button class="cq-mini" type="button" data-cq="rub-borrar" data-r="${esc(r.id)}" title="Borrar esta rúbrica">🗑️</button>` : ""}</span></li>`;
+  return `<div class="cq-form cq-rub"><h3>📐 Rúbrica de «${esc(c.n)}»</h3>
+    <p class="cq-ayuda">Ahora: <b>${ahora ? esc(ahora.n) : "sin rúbrica"}</b>. Con una rúbrica, las notas de las columnas de esta categoría se ponen tocando el nivel de cada criterio (en una tabla o alumno por alumno, cómodo con el móvil en clase).</p>
+    <div class="cq-fbt"><button class="btn" type="button" data-cq="rub-nueva">➕ Crear una nueva</button> <button class="btn" type="button" data-cq="rub-ia">🤖 Crear con IA</button>${ahora ? ` <button class="btn cq-borrar" type="button" data-cq="rub-quitar">Quitar la rúbrica</button>` : ""} <button class="btn" type="button" data-cq="rub-volver">← Volver a las categorías</button></div>
+    ${mias.length ? `<h4>Tus rúbricas</h4><ul class="cq-rub-ops">${mias.map(r => op(r, true)).join("")}</ul>` : ""}
+    <h4>Rúbricas hechas</h4><ul class="cq-rub-ops">${R.LISTAS.map(r => op(r)).join("")}</ul></div>`;
+}
+/* pone la rúbrica a la categoría que se está mirando (en el borrador y, si ya existe, en el cuaderno: se guarda ya) */
+function ponRub(id, migra) {
+  const L = borrC ||= CU.cats.map(c => ({...c})), c = L[rubI]; if (!c) return;
+  const antes = c.rub;
+  for (const x of [c, CU.cats.find(k => k.id === c.id)].filter(Boolean)) { if (id) x.rub = id; else delete x.rub; }
+  /* si se ha cambiado la rúbrica que ya usaba (y se ha guardado como copia), lo que estaba puesto pasa a la copia */
+  if (migra && antes && id && antes !== id) for (const col of CU.cols) if (catDe(col.cat) === c.id && CU.rn?.[col.id]?.r === antes) CU.rn[col.id].r = id;
+  if (id) recalcula(id);
+  cambio();
+}
+const copiaRub = r => ({n: r.n, niv: r.niv.map(v => ({...v})), crit: r.crit.map(k => ({id: k.id, n: k.n, p: k.p, d: [...k.d]}))});
+function formRubEd() {
+  const {r, id, avisos} = rubEd, suma = r.crit.reduce((s, k) => s + (+k.p || 0), 0);
+  return `<form class="cq-form cq-rub" data-cqf="rub"><h3>📐 ${id ? "Ver y cambiar la rúbrica" : "Rúbrica nueva"}</h3>
+    ${id && id.startsWith("p:") ? `<p class="cq-ayuda">Es una de las rúbricas hechas: si la cambias, se guarda una copia tuya (la original no cambia).</p>` : ""}
+    ${avisos && avisos.length ? `<ul class="cq-avisos">${avisos.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+    <label>Nombre <input name="rn" maxlength="80" required value="${esc(r.n)}" placeholder="Exposición del tema 3"></label>
+    <fieldset class="cq-niv"><legend>Niveles y la nota de cada uno</legend>${r.niv.map((v, i) => `<span><input name="nn${i}" maxlength="20" value="${esc(v.n)}" aria-label="Nombre del nivel ${i + 1}"><input name="nv${i}" type="number" min="0" max="10" step="0.1" value="${+v.v}" aria-label="Nota del nivel ${i + 1}"></span>`).join("")}</fieldset>
+    <div class="cq-crits">${r.crit.map((k, j) => `<fieldset class="cq-crit" data-j="${j}"><legend>Criterio ${j + 1}</legend>
+      <div class="cq-cat"><input name="kn" maxlength="60" value="${esc(k.n)}" placeholder="Nombre del criterio" aria-label="Nombre del criterio ${j + 1}"><label class="cq-peso">Peso <input name="kp" type="number" min="0" max="100" value="${+k.p || 0}" aria-label="Peso del criterio ${j + 1}"> %</label><button type="button" class="cq-mini" data-cq="crit-borrar" data-j="${j}" title="Borrar el criterio">🗑️</button></div>
+      <div class="cq-descs">${r.niv.map((v, i) => `<label><span>${esc(v.n)}</span><textarea name="kd${i}" rows="2" maxlength="300" placeholder="Qué hace el alumno en este nivel">${esc(k.d[i] || "")}</textarea></label>`).join("")}</div></fieldset>`).join("")}</div>
+    <p class="cq-ayuda">Los pesos suman ${suma} %${suma !== 100 ? " (no hace falta que sumen 100: se reparte en proporción)" : ""}. La nota de la columna es la media de los niveles elegidos según su peso, con un decimal.</p>
+    <div class="cq-fbt"><button class="btn" type="button" data-cq="crit-nuevo"${r.crit.length >= 10 ? " disabled" : ""}>➕ Otro criterio</button> <button class="btn main" type="submit">💾 Guardar y usarla</button> <button class="btn" type="button" data-cq="rub-volver-lista">Cancelar</button></div></form>`;
+}
+function leerRubEd(f) {
+  const r = rubEd.r, E = f.elements, num = (x, max) => { const v = +String(x).replace(",", "."); return isNaN(v) ? 0 : Math.max(0, Math.min(max, Math.round(v * 10) / 10)); };
+  return {n: E.rn.value.trim().slice(0, 80) || "Rúbrica",
+    niv: r.niv.map((v, i) => ({n: E["nn" + i].value.trim().slice(0, 20) || v.n, v: num(E["nv" + i].value, 10)})),
+    crit: [...f.querySelectorAll(".cq-crit")].map(el => { const k = r.crit[+el.dataset.j] || {id: "x" + id6()}; return {id: k.id, n: el.querySelector("[name=kn]").value.trim().slice(0, 60), p: Math.round(num(el.querySelector("[name=kp]").value, 100)), d: [0, 1, 2, 3].map(i => el.querySelector(`[name=kd${i}]`).value.trim().slice(0, 300))}; })};
+}
+function guardaRubEd(f) {
+  const r = leerRubEd(f); r.crit = r.crit.filter(k => k.n);
+  if (!r.crit.length) return alert("La rúbrica necesita al menos un criterio con nombre.");
+  if (!r.crit.some(k => k.p > 0)) return alert("Pon un peso mayor que 0 a algún criterio.");
+  const pred = rubEd.id && rubEd.id.startsWith("p:") ? RB().LISTAS.find(x => x.id === rubEd.id) : null;
+  let id = rubEd.id;
+  if (pred && JSON.stringify(copiaRub(pred)) === JSON.stringify(r)) id = pred.id;  /* sin cambios: se queda la hecha, por su id */
+  else { if (!id || pred) id = "r" + id6(); (CU.rub ||= {})[id] = r; }
+  ponRub(id, true); rubEd = null; formNotas = "cats"; pintar();
+}
+function formRubIA() {
+  return `<div class="cq-form cq-rub"><h3>🤖 Crear una rúbrica con IA</h3>
+    <p class="cq-ayuda">1. Escribe qué quieres evaluar. 2. Copia el texto y pégalo en la IA que uses (ChatGPT, Gemini, Claude…). 3. Pega aquí su respuesta. Antes de guardarla la podrás revisar y cambiar.</p>
+    <label>¿Qué quieres evaluar? <textarea id="cq-ia-que" rows="2" maxlength="600" placeholder="Una exposición oral en grupo sobre los volcanes, 2.º ESO, con un póster">${esc(iaQue)}</textarea></label>
+    <div class="cq-fbt"><button class="btn main" type="button" data-cq="ia-pedir">✍️ Preparar el texto para la IA</button></div>
+    <div id="cq-ia-pide" hidden><label>Texto para la IA <textarea id="cq-ia-prompt" rows="8" readonly></textarea></label><div class="cq-fbt"><button class="btn" type="button" data-cq="ia-copiar">📋 Copiar</button> <span id="cq-ia-ok" class="cq-ayuda" aria-live="polite"></span></div></div>
+    <label>Respuesta de la IA <textarea id="cq-ia-resp" rows="8" maxlength="20000" placeholder="RÚBRICA: …&#10;CRITERIO: …&#10;PESO: …&#10;EXCELENTE: …"></textarea></label>
+    <p id="cq-ia-mal" class="cq-ayuda mal" aria-live="polite"></p>
+    <div class="cq-fbt"><button class="btn main" type="button" data-cq="ia-leer">🪄 Convertir en rúbrica</button> <button class="btn" type="button" data-cq="rub-volver-lista">Cancelar</button></div></div>`;
+}
+/* poner las notas de una columna con su rúbrica: en tabla (alumnos × criterios) o alumno por alumno */
+function formLlenar(cid) {
+  const col = CU.cols.find(c => c.id === cid), rub = rubCol(col && {...col, cat: catDe(col.cat)});
+  if (!rub) return `<div class="cq-form"><p>Esta columna no tiene rúbrica: su categoría no tiene ninguna.</p><div class="cq-fbt"><button class="btn" type="button" data-cq="form-cerrar">Cerrar</button></div></div>`;
+  const A = alumnos(), S = selCol(col, rub.id);
+  rubAl = Math.max(0, Math.min(A.length - 1, rubAl));
+  const notaU = u => { const x = RB().nota(rub, S[u]); return x === null ? "—" : n1(x); };
+  const botones = (u, k, grande) => `<span class="${grande ? "cq-rgrande" : "cq-rniv"}" role="group" aria-label="${esc(k.n)}" data-rk="${esc(u + "|" + k.id)}">${rub.niv.map((v, i) => `<button type="button" class="cq-rl l${i}" data-cq="rub-nivel" data-col="${esc(cid)}" data-u="${esc(u)}" data-k="${esc(k.id)}" data-l="${i}" aria-pressed="${(S[u] || {})[k.id] === i}" title="${esc(v.n)} (${n1(v.v)}): ${esc(k.d[i])}">${grande ? `<b>${esc(v.n)} · ${n1(v.v)}</b><small>${esc(k.d[i])}</small>` : n1(v.v)}</button>`).join("")}</span>`;
+  const cab = `<h3>📐 ${esc(col.n)} <small>· ${esc(rub.n)}</small></h3>
+    <div class="cq-bar"><span class="seg cq-modo" role="group" aria-label="Cómo poner las notas">${[["tabla", "🧮 Tabla"], ["uno", "📱 Alumno por alumno"]].map(([k, n]) => `<button type="button" data-cq="rub-modo" data-m="${k}" aria-pressed="${rubModo === k}">${n}</button>`).join("")}</span>
+      <button class="btn" type="button" data-cq="form-cerrar">✓ Hecho</button></div>
+    <p class="cq-ayuda">Toca el nivel de cada criterio (tócalo otra vez para quitarlo). La nota es la media ponderada de los niveles elegidos y se guarda sola.</p>`;
+  if (rubModo === "uno" && A.length) {
+    const u = A[rubAl].usuario;
+    return `<div class="cq-form cq-llenar cq-uno">${cab}
+      <div class="cq-unonav"><button class="btn" type="button" data-cq="rub-al" data-d="-1"${rubAl ? "" : " disabled"}>← Anterior</button>
+        <select id="cq-rub-al" aria-label="Alumno">${A.map((a, i) => `<option value="${i}"${i === rubAl ? " selected" : ""}>${esc(nom(a.usuario))}</option>`).join("")}</select>
+        <button class="btn main" type="button" data-cq="rub-al" data-d="1"${rubAl < A.length - 1 ? "" : " disabled"}>Siguiente →</button></div>
+      <p class="cq-unonom"><b>${esc(nom(u))}</b> <span class="cq-unonota" data-rn="${esc(u)}">${notaU(u)}</span></p>
+      ${rub.crit.map(k => `<fieldset class="cq-unocrit"><legend>${esc(k.n)} <small>${+k.p || 0} %</small></legend>${botones(u, k, true)}</fieldset>`).join("")}</div>`;
+  }
+  return `<div class="cq-form cq-llenar">${cab}
+    <div class="pf-tb cq-tb"><table class="cq-rtb"><thead><tr><th class="cq-fijo">Alumno</th>${rub.crit.map(k => `<th title="${esc(k.n)}">${esc(k.n)}<small>${+k.p || 0} %</small></th>`).join("")}<th>Nota</th></tr></thead>
+      <tbody>${A.map(a => `<tr><th class="cq-fijo" scope="row">${esc(nom(a.usuario))}</th>${rub.crit.map(k => `<td>${botones(a.usuario, k)}</td>`).join("")}<td class="cq-med" data-rn="${esc(a.usuario)}">${notaU(a.usuario)}</td></tr>`).join("")}</tbody></table></div>
+    <details class="cq-rdesc"><summary>Ver los descriptores de cada nivel</summary><table class="cq-inf-tb"><thead><tr><th>Criterio</th>${rub.niv.map(v => `<th>${esc(v.n)} (${n1(v.v)})</th>`).join("")}</tr></thead>
+      <tbody>${rub.crit.map(k => `<tr><th>${esc(k.n)} <small>${+k.p || 0} %</small></th>${k.d.map(d => `<td>${esc(d)}</td>`).join("")}</tr>`).join("")}</tbody></table></details></div>`;
+}
+function ponNivel(cid, u, k, l) {
+  const col = CU.cols.find(c => c.id === cid), rub = col && rubCol({...col, cat: catDe(col.cat)}); if (!rub) return;
+  CU.rn ||= {}; let e = CU.rn[cid]; if (!e || e.r !== rub.id) e = CU.rn[cid] = {r: rub.id, s: {}};
+  const s = e.s[u] ||= {}; if (s[k] === l) delete s[k]; else s[k] = l;
+  if (!Object.keys(s).length) delete e.s[u]; if (!Object.keys(e.s).length) delete CU.rn[cid];
+  const x = RB().nota(rub, e.s[u]), m = CU.notas[cid] ||= {}; if (x === null) delete m[u]; else m[u] = x; if (!Object.keys(m).length) delete CU.notas[cid];
+  cambio();
+  document.querySelectorAll(`[data-rk="${CSS.escape(u + "|" + k)}"] button`).forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.l === s[k])));
+  document.querySelectorAll(`[data-rn="${CSS.escape(u)}"]`).forEach(el => { el.textContent = x === null ? "—" : n1(x); });
+  refrescaFila(u, cid);
+}
+/* vuelve a pintar la nota de una columna y las medias de un alumno en la tabla de notas */
+function refrescaFila(u, cid) {
+  const tr = document.querySelector(`.cq-notas tr[data-u="${CSS.escape(u)}"]`); if (!tr) return;
+  const cols = columnas(), col = cols.find(k => k.id === cid), el = cid && tr.querySelector(`.cq-n[data-c="${CSS.escape(cid)}"]`);
+  if (el && col) { const x = puesta(col, u), au = col.auto ? notaDeber(col.d, u) : null; el.value = x !== null ? n1(x) : ""; el.className = `cq-n ${color(x !== null ? x : au)}${col.auto && !tieneDeber(col.d, u) ? " cq-nolotiene" : ""}`; }
+  const tmp = document.createElement("tbody"); tmp.innerHTML = `<tr>${filaMedias(u, cols)}</tr>`;
+  tr.querySelectorAll("[data-m]").forEach(td => td.replaceWith(tmp.firstElementChild.children[0]));
 }
 
 /* ---------- pasar lista y puntos ---------- */
@@ -337,8 +485,10 @@ function paraRuido() { if (!ruido) return; cancelAnimationFrame(ruido.raf); ruid
 
 /* ---------- informes ---------- */
 VISTA.informes = () => {
+  const modo = `<div class="cq-bar"><span class="seg cq-modo" role="group" aria-label="Qué informe">${[["alumno", "👤 Informe de cada alumno"], ["clase", "📊 Informe de la clase"]].map(([k, n]) => `<button type="button" data-cq="inf-modo" data-m="${k}" aria-pressed="${infModo === k}">${n}</button>`).join("")}</span></div>`;
+  if (infModo === "clase") return modo + vistaClase();
   const A = alumnos(); if (!infU || !A.some(a => a.usuario === infU)) infU = A[0]?.usuario || "";
-  return `<div class="cq-bar"><label class="pf-sel">Alumno <select id="cq-inf-u">${A.map(a => `<option value="${esc(a.usuario)}"${a.usuario === infU ? " selected" : ""}>${esc(nom(a.usuario))}</option>`).join("")}</select></label>
+  return `${modo}<div class="cq-bar"><label class="pf-sel">Alumno <select id="cq-inf-u">${A.map(a => `<option value="${esc(a.usuario)}"${a.usuario === infU ? " selected" : ""}>${esc(nom(a.usuario))}</option>`).join("")}</select></label>
       <label class="cq-dia">Desde <input type="date" id="cq-inf-de" value="${esc(infDe)}"></label><label class="cq-dia">Hasta <input type="date" id="cq-inf-a" value="${esc(infA)}"></label></div>
     <div class="cq-bar"><button class="btn main" type="button" data-cq="imprimir">🖨️ Imprimir o guardar en PDF</button> <button class="btn" type="button" data-cq="imprimir-todos">🖨️ Los de toda la clase (uno por hoja)</button></div>
     <div class="pf-box cq-inf-edit"><label>Nombre en los informes <input id="cq-inf-nom" maxlength="60" value="${esc((CU.nom || {})[infU] || "")}" placeholder="${esc(infU)}"></label>
@@ -367,9 +517,78 @@ function informe(x) {
     <footer><span>Fecha: ${fES(hoyS())}</span><span>Firma del profe:</span><span>Firma de la familia:</span></footer>
   </article>`;
 }
-function imprimir(xs) {
+/* ---------- informe de la clase: reparto de las notas por franjas ----------
+   CU.franjas = {f: [{n, de, a, no (true = no sale)}], que: "fin" | id de categoría}. Cada alumno va a la primera franja en
+   la que cae su nota con un decimal (la que se ve en el cuaderno). Los % son sobre los alumnos con nota. */
+const FR5 = () => [{n: "Insuficiente", de: 0, a: 4.99}, {n: "Suficiente", de: 5, a: 5.99}, {n: "Bien", de: 6, a: 6.99}, {n: "Notable", de: 7, a: 8.99}, {n: "Sobresaliente", de: 9, a: 10}];
+const PRESETS = [["5 franjas", FR5], ["Aprobado / Suspenso", () => [{n: "Suspenso", de: 0, a: 4.99}, {n: "Aprobado", de: 5, a: 10}]],
+  ["<5 / 5-7 / 7-10", () => [{n: "Menos de 5", de: 0, a: 4.99}, {n: "De 5 a 7", de: 5, a: 6.99}, {n: "De 7 a 10", de: 7, a: 10}]]];
+const franjas = () => { const F = CU.franjas ||= {}; if (!Array.isArray(F.f) || !F.f.length) F.f = FR5(); if (F.que !== "fin" && !CU.cats.some(c => c.id === F.que)) F.que = "fin"; return F; };
+const n2 = x => (Math.round(x * 100) / 100).toLocaleString("es-ES", {maximumFractionDigits: 2});
+const pctTxt = (k, t) => t ? `${(Math.round(1000 * k / t) / 10).toLocaleString("es-ES")} %` : "—";
+function datosClase() {
+  const F = franjas(), cols = columnas(), cat = CU.cats.find(c => c.id === F.que);
+  const vals = alumnos().map(a => ({u: a.usuario, x: cat ? mediaCat(cat, a.usuario, cols, infDe, infA) : media(a.usuario, cols, infDe, infA)}));
+  const con = vals.filter(v => v.x !== null), sin = vals.filter(v => v.x === null), cuenta = F.f.map(() => 0);
+  for (const v of con) { const r = Math.round(v.x * 10) / 10, i = F.f.findIndex(f => r >= f.de && r <= f.a); if (i >= 0) cuenta[i]++; }
+  return {F, cat, con, sin, cuenta};
+}
+function grafico(vis, total) {
+  if (!vis.length) return "";
+  const W = 640, H = 250, arr = 30, abj = 52, lado = 10, alto = H - arr - abj, max = Math.max(1, ...vis.map(f => f.k)), bw = (W - 2 * lado) / vis.length, gap = Math.min(28, bw * .3);
+  const barra = (x, y, w, h) => { if (h <= 0) return ""; const r = Math.min(4, h, w / 2); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; };
+  const corta = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s, cabe = Math.max(4, Math.floor(bw / 8));
+  return `<svg class="cq-graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de barras: alumnos en cada franja de notas">
+    ${[.5, 1].map(t => `<line x1="${lado}" x2="${W - lado}" y1="${arr + alto * (1 - t)}" y2="${arr + alto * (1 - t)}" class="cq-g-rej"/>`).join("")}
+    ${vis.map((f, i) => { const x = lado + i * bw + gap / 2, w = bw - gap, h = alto * f.k / max, y = arr + alto - h, cx = x + w / 2;
+      return `<g><title>${esc(f.n)}: ${f.k} ${f.k === 1 ? "alumno" : "alumnos"} (${pctTxt(f.k, total)})</title><rect x="${x - gap / 2}" y="${arr}" width="${bw}" height="${alto + abj}" fill="transparent"/>
+        <path d="${barra(x, y, w, h)}" class="cq-g-bar"/><text x="${cx}" y="${y - 8}" class="cq-g-num">${f.k}</text>
+        <text x="${cx}" y="${H - abj + 20}" class="cq-g-et">${esc(corta(f.n, cabe))}</text><text x="${cx}" y="${H - abj + 38}" class="cq-g-pct">${pctTxt(f.k, total)}</text></g>`; }).join("")}
+    <line x1="${lado}" x2="${W - lado}" y1="${arr + alto}" y2="${arr + alto}" class="cq-g-base"/></svg>`;
+}
+function informeClase() {
+  const {F, cat, con, sin, cuenta} = datosClase(), vis = F.f.map((f, i) => ({...f, k: cuenta[i]})).filter(f => !f.no);
+  const med = con.length ? con.reduce((s, v) => s + v.x, 0) / con.length : null, enVis = vis.reduce((s, f) => s + f.k, 0);
+  const bajo = con.filter(v => Math.round(v.x * 10) / 10 < 5).sort((a, b) => a.x - b.x);
+  return `<article class="cq-inf cq-infc">
+    <header><p class="cq-inf-web">COMPRENDO · Informe de la clase</p><h2>${esc(D.grupos[G].nombre)}</h2><p>${cat ? `Media de «${esc(cat.n)}»` : "Nota final (media ponderada)"} · del ${fES(infDe)} al ${fES(infA)} · ${alumnos().length} alumnos</p></header>
+    <section><h3>📊 Reparto de las notas</h3>
+      ${con.length ? grafico(vis, con.length) : "<p>Ningún alumno tiene nota en estas fechas.</p>"}
+      <table class="cq-inf-tb cq-infc-tb"><thead><tr><th>Franja</th><th>Notas</th><th>Alumnos</th><th>%</th></tr></thead><tbody>
+        ${vis.map(f => `<tr><td>${esc(f.n)}</td><td>${n2(f.de)} – ${n2(f.a)}</td><td><b>${f.k}</b></td><td>${pctTxt(f.k, con.length)}</td></tr>`).join("") || `<tr><td colspan="4">No sale ninguna franja.</td></tr>`}
+      </tbody><tfoot><tr><th colspan="2">Alumnos con nota</th><th>${con.length}</th><th>${con.length ? "100 %" : "—"}</th></tr></tfoot></table>
+      ${con.length - enVis ? `<p class="cq-inf-peq">${con.length - enVis} ${con.length - enVis === 1 ? "alumno tiene una nota" : "alumnos tienen una nota"} en franjas que no salen o fuera de las franjas.</p>` : ""}
+      ${sin.length ? `<p class="cq-inf-peq">Sin nota en estas fechas (${sin.length}): ${sin.map(v => esc(nom(v.u))).join(", ")}.</p>` : ""}</section>
+    <div class="cq-inf-2">
+      <section><h3>📈 Media de la clase</h3><p class="cq-infc-media ${color(med)}">${med === null ? "—" : n1(med)}</p></section>
+      <section><h3>⚠️ Por debajo de 5 (${bajo.length})</h3>${bajo.length ? `<ul class="cq-infc-bajo">${bajo.map(v => `<li>${esc(nom(v.u))}: <b class="cq-sus">${n1(v.x)}</b></li>`).join("")}</ul>` : "<p>Ninguno.</p>"}</section>
+    </div>
+    <footer><span>Fecha: ${fES(hoyS())}</span><span>Firma del profe:</span></footer>
+  </article>`;
+}
+const formFranjas = () => { const F = franjas(); return `<p class="cq-fbt cq-fr-pre"><span class="cq-ayuda">Empezar con:</span> ${PRESETS.map(([n], i) => `<button class="btn" type="button" data-cq="fr-pre" data-p="${i}">${esc(n)}</button>`).join("")}</p>
+  <div class="cq-cats">${F.f.map((f, i) => `<div class="cq-cat cq-fr" data-i="${i}"><label class="cq-chk" title="Que salga en el informe"><input type="checkbox" name="ver"${f.no ? "" : " checked"}> Sale</label>
+    <input name="n" maxlength="30" value="${esc(f.n)}" aria-label="Nombre de la franja ${i + 1}"><label class="cq-peso">de <input name="de" type="number" min="0" max="10" step="0.01" value="${f.de}" aria-label="Desde"></label><label class="cq-peso">a <input name="a" type="number" min="0" max="10" step="0.01" value="${f.a}" aria-label="Hasta"></label>
+    <button type="button" class="cq-mini" data-cq="fr-borrar" data-i="${i}" title="Borrar la franja"${F.f.length > 1 ? "" : " disabled"}>🗑️</button></div>`).join("")}</div>
+  <p class="cq-fbt"><button class="btn" type="button" data-cq="fr-nueva"${F.f.length >= 12 ? " disabled" : ""}>➕ Otra franja</button></p>`; };
+function leerFranjas() {
+  const num = v => { const x = +String(v).replace(",", "."); return isNaN(x) ? 0 : Math.max(0, Math.min(10, Math.round(x * 100) / 100)); };
+  return [...document.querySelectorAll("#cq-fr .cq-fr")].map(el => { let de = num(el.querySelector("[name=de]").value), a = num(el.querySelector("[name=a]").value); if (de > a) [de, a] = [a, de];
+    return {n: el.querySelector("[name=n]").value.trim().slice(0, 30) || "Sin nombre", de, a, ...(el.querySelector("[name=ver]").checked ? {} : {no: true})}; });
+}
+const pintaClase = (conFr) => { if (conFr) document.getElementById("cq-fr").innerHTML = formFranjas(); document.getElementById("cq-hoja").innerHTML = informeClase(); };
+function vistaClase() {
+  const F = franjas();
+  return `<div class="cq-bar"><label class="pf-sel">Qué nota <select id="cq-ic-que"><option value="fin">Nota final (ponderada)</option>${CU.cats.map(c => `<option value="${esc(c.id)}"${F.que === c.id ? " selected" : ""}>Media de ${esc(c.n)}</option>`).join("")}</select></label>
+      <label class="cq-dia">Desde <input type="date" id="cq-inf-de" value="${esc(infDe)}"></label><label class="cq-dia">Hasta <input type="date" id="cq-inf-a" value="${esc(infA)}"></label></div>
+    <div class="cq-bar"><button class="btn main" type="button" data-cq="imprimir-clase">🖨️ Imprimir o guardar en PDF</button></div>
+    <div class="pf-box cq-franjas"><h3>🎚️ Franjas de notas</h3><p class="cq-ayuda">Cambia los nombres y las notas de cada franja, añade o quita, y elige cuáles salen. Se guarda para la próxima vez.</p><div id="cq-fr">${formFranjas()}</div></div>
+    <div class="cq-hoja" id="cq-hoja">${informeClase()}</div>`;
+}
+function imprimir(xs) { imprimirHTML(xs.map(informe).join("")); }
+function imprimirHTML(html) {
   let caja = document.getElementById("cq-print"); if (!caja) { caja = document.createElement("div"); caja.id = "cq-print"; document.body.appendChild(caja); }
-  caja.innerHTML = xs.map(informe).join("");
+  caja.innerHTML = html;
   document.documentElement.classList.add("cq-imprimiendo");
   const fin = () => { document.documentElement.classList.remove("cq-imprimiendo"); caja.innerHTML = ""; removeEventListener("afterprint", fin); };
   addEventListener("afterprint", fin);
@@ -389,7 +608,32 @@ document.addEventListener("click", e => {
     case "cats": borrC = null; formNotas = formNotas === "cats" ? "" : "cats"; return pintar();
     case "habs": borrH = null; formNotas = formNotas === "habs" ? "" : "habs"; return pintar();
     case "form-cerrar": formNotas = ""; borrC = borrH = null; return pintar();
-    case "col-borrar": if (!confirm("¿Borrar esta columna y todas sus notas?")) return; CU.cols = CU.cols.filter(c => c.id !== b.dataset.id); delete CU.notas[b.dataset.id]; formNotas = ""; cambio(); return pintar();
+    case "col-borrar": if (!confirm("¿Borrar esta columna y todas sus notas?")) return; CU.cols = CU.cols.filter(c => c.id !== b.dataset.id); delete CU.notas[b.dataset.id]; if (CU.rn) delete CU.rn[b.dataset.id]; formNotas = ""; cambio(); return pintar();
+    case "rub": borrC = leerCats(b.closest("form")); rubI = +b.dataset.i; formNotas = "rub"; return pintaForm();
+    case "rub-usar": ponRub(b.dataset.r); formNotas = "cats"; return pintaForm();
+    case "rub-quitar": ponRub(""); formNotas = "cats"; return pintaForm();
+    case "rub-volver": formNotas = "cats"; rubEd = null; return pintaForm();
+    case "rub-volver-lista": formNotas = "rub"; rubEd = null; return pintaForm();
+    case "rub-nueva": { const R = RB(); rubEd = {id: null, r: {n: "", niv: R.NIV(), crit: [0, 1, 2].map(() => ({id: "x" + id6(), n: "", p: 0, d: ["", "", "", ""]}))}}; formNotas = "rubed"; return pintaForm(); }
+    case "rub-editar": { const r = rubDe(b.dataset.r); if (!r) return; rubEd = {id: r.id, r: copiaRub(r)}; formNotas = "rubed"; return pintaForm(); }
+    case "rub-borrar": if (!confirm("¿Borrar esta rúbrica?")) return; delete CU.rub[b.dataset.r]; cambio(); return pintaForm();
+    case "rub-ia": formNotas = "rubia"; return pintaForm();
+    case "crit-nuevo": case "crit-borrar": { const r = leerRubEd(b.closest("form")); if (a === "crit-nuevo") r.crit.push({id: "x" + id6(), n: "", p: 0, d: ["", "", "", ""]}); else r.crit.splice(+b.dataset.j, 1);
+      rubEd = {...rubEd, r, avisos: null}; pintaForm(); if (a === "crit-nuevo") document.querySelector(".cq-crit:last-of-type [name=kn]")?.focus(); return; }
+    case "ia-pedir": { iaQue = document.getElementById("cq-ia-que").value; const caja = document.getElementById("cq-ia-pide"); document.getElementById("cq-ia-prompt").value = RB().pedirIA(iaQue); caja.hidden = false; return; }
+    case "ia-copiar": { const t = document.getElementById("cq-ia-prompt"), okc = () => { document.getElementById("cq-ia-ok").textContent = "✓ Copiado. Pégalo en la IA."; };
+      return navigator.clipboard?.writeText(t.value).then(okc).catch(() => { t.select(); try { document.execCommand("copy"); okc(); } catch (er) {} }); }
+    case "ia-leer": { const {rub, avisos} = RB().leer(document.getElementById("cq-ia-resp").value);
+      if (!rub) { document.getElementById("cq-ia-mal").textContent = avisos.join(" "); return; }
+      rubEd = {id: null, r: rub, avisos}; formNotas = "rubed"; return pintaForm(); }
+    case "rub-llenar": formNotas = "llenar:" + b.dataset.id; rubAl = 0; pintar(); document.getElementById("cq-form")?.scrollIntoView({block: "start"}); return;
+    case "rub-modo": rubModo = b.dataset.m === "uno" ? "uno" : "tabla"; store.set("lyaCqRubModo", rubModo); return pintaForm();
+    case "rub-al": rubAl += +b.dataset.d; return pintaForm();
+    case "rub-nivel": return ponNivel(b.dataset.col, b.dataset.u, b.dataset.k, +b.dataset.l);
+    case "inf-modo": infModo = b.dataset.m === "clase" ? "clase" : "alumno"; return pintar();
+    case "fr-pre": franjas().f = PRESETS[+b.dataset.p][1](); cambio(); return pintaClase(true);
+    case "fr-nueva": case "fr-borrar": { const L = leerFranjas(); if (a === "fr-nueva") L.push({n: "Nueva", de: 0, a: 10}); else if (L.length > 1) L.splice(+b.dataset.i, 1); franjas().f = L; cambio(); return pintaClase(true); }
+    case "imprimir-clase": return imprimirHTML(informeClase());
     case "auto-quitar": (CU.auto[b.dataset.id] ||= {}).fuera = true; formNotas = ""; cambio(); return pintar();
     case "auto-volver": if (CU.auto[b.dataset.id]) delete CU.auto[b.dataset.id].fuera; cambio(); return pintar();
     case "cat-nueva": case "cat-borrar": { const cs = leerCats(b.closest("form")); if (a === "cat-nueva") cs.push({id: "c" + id6(), n: "", peso: 0}); else cs.splice(+b.dataset.i, 1);
@@ -425,10 +669,12 @@ document.addEventListener("submit", e => {
   const f = e.target.closest?.("[data-cqf]"); if (!f || !dentro(e)) return;
   e.preventDefault();
   const k = f.dataset.cqf;
+  if (k === "rub") return guardaRubEd(f);
   if (k === "col") {
     const n = f.n.value.trim().slice(0, 40); if (!n) return;
     const c = {n, cat: f.cat.value, fecha: /^\d{4}-\d{2}-\d{2}$/.test(f.fecha.value) ? f.fecha.value : ""};
-    if (f.dataset.id === "nueva") CU.cols.push({id: "c" + id6(), ...c}); else Object.assign(CU.cols.find(x => x.id === f.dataset.id) || {}, c);
+    if (f.dataset.id === "nueva") { const id = "c" + id6(); CU.cols.push({id, ...c}); if (rubIdCat(c.cat)) { formNotas = "llenar:" + id; rubAl = 0; cambio(); return pintar(); } }
+    else Object.assign(CU.cols.find(x => x.id === f.dataset.id) || {}, c);
   } else if (k === "auto") (CU.auto[f.dataset.id] ||= {}).cat = f.cat.value;
   else if (k === "cats") { const cs = leerCats(f); if (!cs.length) return alert("Tiene que haber al menos una categoría."); CU.cats = cs; }
   else if (k === "habs") { const hs = leerHabs(f); if (!hs.length) return alert("Tiene que haber al menos una habilidad."); CU.hab = hs; }
@@ -442,16 +688,16 @@ document.addEventListener("change", e => {
   if (el.id === "cqf" || el.id === "cqc") { const v = Math.max(1, Math.min(10, +el.value || 1)); CU.plano[el.id === "cqf" ? "f" : "c"] = v; const max = CU.plano.f * CU.plano.c; for (const k in CU.plano.s) if (CU.plano.s[k] >= max) delete CU.plano.s[k]; cambio(); return pintar(); }
   if (el.id === "cq-g-modo") { document.getElementById("cq-g-txt").textContent = el.value === "num" ? "grupos" : "alumnos"; return; }
   if (el.id === "cq-inf-u") { infU = el.value; return pintar(); }
-  if (el.id === "cq-inf-de" || el.id === "cq-inf-a") { if (el.id === "cq-inf-de") infDe = el.value; else infA = el.value; document.getElementById("cq-hoja").innerHTML = informe(infU); return; }
+  if (el.id === "cq-inf-de" || el.id === "cq-inf-a") { if (el.id === "cq-inf-de") infDe = el.value; else infA = el.value; document.getElementById("cq-hoja").innerHTML = infModo === "clase" ? informeClase() : informe(infU); return; }
+  if (el.id === "cq-ic-que") { franjas().que = el.value; cambio(); return pintaClase(); }
+  if (el.closest(".cq-fr")) { franjas().f = leerFranjas(); cambio(); return pintaClase(); }
+  if (el.id === "cq-rub-al") { rubAl = +el.value || 0; return pintaForm(); }
   if (el.classList.contains("cq-n")) {
     const x = leerN(el.value), tr = el.closest("tr"), u = tr.dataset.u, c = el.dataset.c;
     if (Number.isNaN(x)) { el.value = ""; el.classList.add("cq-malo"); setTimeout(() => el.classList.remove("cq-malo"), 1200); return; }
     const m = CU.notas[c] ||= {}; if (x === null) delete m[u]; else m[u] = x; if (!Object.keys(m).length) delete CU.notas[c];
-    if (x !== null) el.value = n1(x);
-    const col = columnas().find(k => k.id === c), au = col && col.auto ? notaDeber(col.d, u) : null;
-    el.className = `cq-n ${color(x !== null ? x : au)}`;
-    const tmp = document.createElement("tbody"); tmp.innerHTML = `<tr>${filaMedias(u, columnas())}</tr>`;
-    tr.querySelectorAll("[data-m]").forEach((td, i) => td.replaceWith(tmp.firstElementChild.children[0]));
+    const e = (CU.rn || {})[c]; if (e && e.s[u]) { delete e.s[u]; if (!Object.keys(e.s).length) delete CU.rn[c]; }  /* escrita a mano: ya no sale de la rúbrica */
+    refrescaFila(u, c);
     cambio();
   }
 });
@@ -469,5 +715,5 @@ document.addEventListener("keydown", e => {
 addEventListener("hashchange", () => { if (!/^#profe-cuaderno/.test(location.hash)) { paraRuido(); if (pendiente) guardar(); formNotas = ""; } });
 
 const isCuaderno = h => /^profe-cuaderno(-[a-z]+)?$/.test(h);
-window.LYACuaderno = {render, isCuaderno, _calc: {media, mediaCat, notaDeber, leerN}};
+window.LYACuaderno = {render, isCuaderno, _calc: {media, mediaCat, notaDeber, leerN, datosClase}};
 })();
