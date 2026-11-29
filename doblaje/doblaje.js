@@ -719,6 +719,7 @@ function premiar() {
     S.g.cn = S.g.cn || {};
     const o = S.g.cn[D.escena] || {n: 0, best: 0, bp: 0};
     o.n++; o.best = 3; o.last = 3; o.bp = 100; o.t = D.titulo; o.d = Date.now();
+    o.hx = [...(o.hx || []), [Math.floor(Date.now() / 1000), 10]].slice(-8);  /* historial para los deberes (nota en plazo / fuera de plazo): los 8 últimos intentos [segundos, nota sobre 10] */
     S.g.cn[D.escena] = o; try { L().save(); } catch (e) {}
   }
 }

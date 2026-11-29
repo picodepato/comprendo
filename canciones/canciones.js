@@ -374,6 +374,7 @@ function terminar(forzar) {
     S.g.cn = S.g.cn || {};
     const o = S.g.cn[M.clave] || {n: 0, best: 0, bp: 0};
     o.n++; o.last = p.est; o.best = Math.max(o.best, p.est); o.bp = Math.max(o.bp, Math.round(p.pct * 100)); o.t = M.titulo; o.d = Date.now(); if (M.v) o.v = M.v;
+    o.hx = [...(o.hx || []), [Math.floor(Date.now() / 1000), Math.round(p.est * 100 / 3) / 10]].slice(-8);  /* historial para los deberes (nota en plazo / fuera de plazo): los 8 últimos intentos [segundos, nota sobre 10] */
     S.g.cn[M.clave] = o; L().save();
   }
   pintarFin();

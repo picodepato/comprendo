@@ -174,3 +174,9 @@ input.cq-sus,input.cq-apr,input.cq-not,input.cq-sob{border-color:currentColor}
   #cq-print .cq-inf{max-width:none;border-radius:0;padding:0;break-after:page}
   #cq-print .cq-inf:last-child{break-after:auto}
 }
+/* notas nuevas hechas fuera de plazo (aviso y marca en la celda) */
+.cq-tarde ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.cq-tarde li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.cq-tarde li .btn{margin:0;min-height:40px}
+.cq-notas td.cq-tiene-tarde{position:relative}
+.cq-tardeb{position:absolute;top:0;right:0;font-size:13px;line-height:1;pointer-events:auto;cursor:help}

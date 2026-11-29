@@ -27,7 +27,7 @@ const NUEVO = () => ({
   cols: [], notas: {}, auto: {}, sinHacer0: true,
   hab: [{id: "part", ic: "🙋", n: "Participa", v: 1}, {id: "ayu", ic: "🤝", n: "Ayuda a otros", v: 1}, {id: "esf", ic: "💪", n: "Se esfuerza", v: 1}, {id: "equ", ic: "🧩", n: "Trabaja en equipo", v: 1},
     {id: "int", ic: "🔇", n: "Interrumpe", v: -1}, {id: "mat", ic: "🎒", n: "Sin material", v: -1}, {id: "tar", ic: "📝", n: "Sin la tarea", v: -1}],
-  pts: [], asis: {}, plano: {f: 5, c: 6, s: {}}, obs: {}, nom: {}
+  pts: [], asis: {}, plano: {f: 5, c: 6, s: {}}, obs: {}, nom: {}, tarde: {}
 });
 const MAXPTS = 4000;
 
@@ -52,17 +52,39 @@ function columnas(conQuitadas) {
     .map(d => ({id: "d:" + d.id, n: nd(d), cat: catDe((CU.auto[d.id] || {}).cat || "deberes"), fecha: d.limite, auto: true, d}));
   return [...auto, ...CU.cols.map(c => ({...c, cat: catDe(c.cat)}))].sort((a, b) => (a.fecha || "9999").localeCompare(b.fecha || "9999"));
 }
-/* Nota de un deber: la MEJOR que ha sacado el alumno. Si el deber es solo para algunos (d.para), /api/admin solo pone en
-   d.alumnos a esos: a los demás no se les pide nota (null → «—», no cuenta en las medias ni da 0).
-   Límite: /api/admin da por alumno las mejores estrellas (de todos los intentos desde que se mandó) y, en mates, los aciertos
-   del ÚLTIMO intento, sin la fecha de cada intento. Así que no se puede saber cuál fue la mejor nota ANTES de la fecha límite:
-   se usa la mejor que hay (en mates, lo más alto entre el último intento y lo mínimo que asegura su mejor número de estrellas:
+/* Nota de un deber: la MEJOR que ha sacado el alumno EN PLAZO (hasta que acaba el día límite).
+   /api/admin da por alumno enPlazo (mejor nota sobre 10 en plazo; null si no lo hizo en plazo) y tarde (la mejor después del
+   plazo, solo si es más alta). La nota de fuera de plazo no cuenta sola: sale un aviso y el profe la acepta o no.
+   CU.tarde[deber][alumno] = {r: "si"|"no", n: la nota que aceptó o no}. Si luego saca otra aún más alta, vuelve a avisar.
+   Si el deber es solo para algunos (d.para), /api/admin solo pone en d.alumnos a esos: a los demás no se les pide nota
+   (null → «—», no cuenta en las medias ni da 0).
+   Sin enPlazo (datos de antes de guardar la hora de cada intento, o más de 8 intentos después del plazo) se hace como antes:
+   la mejor que hay (en mates, lo más alto entre el último intento y lo mínimo que asegura su mejor número de estrellas:
    3★ = 90 %, 2★ = 70 %, 1★ = 50 %), y un deber hecho tarde también cuenta como hecho. */
 const MIN_E = [0, 5, 7, 9];
+const decTarde = (d, u) => ((CU.tarde || {})[d.id] || {})[u] || null;
+const tardePend = (d, a) => !!a && a.hecho && typeof a.tarde === "number" && (x => !x || a.tarde > (+x.n || 0) + 0.01)(decTarde(d, a.usuario));
 function notaDeber(d, u) {
   const a = (d.alumnos || []).find(x => x.usuario === u); if (!a) return null;
+  if (a.hecho && a.enPlazo !== undefined) {
+    const x = decTarde(d, u), acep = x && x.r === "si" && typeof x.n === "number" ? x.n : null;
+    const base = typeof a.enPlazo === "number" ? a.enPlazo : CU.sinHacer0 && d.limite < hoyS() ? 0 : null;
+    return acep !== null ? Math.max(base ?? 0, acep) : base;
+  }
   if (a.hecho) return a.tot !== undefined ? Math.max(a.tot ? 10 * a.ok / a.tot : 0, MIN_E[Math.min(3, a.estrellas || 0)]) : 10 * (a.estrellas || 0) / 3;
   return CU.sinHacer0 && d.limite < hoyS() ? 0 : null;
+}
+/* notas nuevas de fuera de plazo que el profe aún no ha decidido (de los deberes que están en el cuaderno) */
+const pendTarde = () => { const mios = new Set(alumnos().map(a => a.usuario)), r = [];
+  for (const c of columnas()) if (c.auto) for (const a of c.d.alumnos || []) if (mios.has(a.usuario) && tardePend(c.d, a)) r.push({c, d: c.d, a});
+  return r; };
+const nTarde = n => n === 1 ? "⏰ 1 nota nueva hecha fuera de plazo" : `⏰ ${n} notas nuevas hechas fuera de plazo`;
+function avisoTardeHTML() {
+  const ps = pendTarde(); if (!ps.length) return "";
+  return `<div class="pf-aviso cq-tarde" role="status"><b>${esc(nTarde(ps.length))}</b><small> · Cuenta la nota que sacó antes de acabar el plazo. Si aceptas la nueva, cuenta la nueva.</small>
+    <ul>${ps.map(({c, d, a}) => { const en = typeof a.enPlazo === "number" ? a.enPlazo : null, x = decTarde(d, a.usuario);
+      return `<li data-u="${esc(a.usuario)}"><span><b>${esc(nom(a.usuario))}</b> · ${esc(c.n)} · en plazo <b>${en === null ? "—" : esc(n1(en))}</b> → nueva <b>${esc(n1(a.tarde))}</b>${x ? ` <small>(antes ${x.r === "si" ? "aceptaste" : "no aceptaste"} un ${esc(n1(x.n))})</small>` : ""}</span>
+        <span><button type="button" class="btn main" data-cq="tarde-si" data-d="${esc(d.id)}">✅ Aceptar nueva nota</button> <button type="button" class="btn" data-cq="tarde-no" data-d="${esc(d.id)}">❌ No aceptar</button></span></li>`; }).join("")}</ul></div>`;
 }
 const tieneDeber = (d, u) => (d.alumnos || []).some(x => x.usuario === u);
 const puesta = (col, u) => { const x = (CU.notas[col.id] || {})[u]; return typeof x === "number" ? x : null; };
@@ -183,6 +205,7 @@ VISTA.notas = () => {
       <button class="btn" type="button" data-cq="excel">⬇️ Excel</button>
       <label class="cq-chk"><input type="checkbox" data-cqk="sinHacer0"${CU.sinHacer0 ? " checked" : ""}> Los deberes no hechos a tiempo cuentan un 0</label></div>
     <div id="cq-form">${formDeNotas()}</div>
+    <div id="cq-tarde">${avisoTardeHTML()}</div>
     <p class="cq-ayuda">Los deberes que mandas desde la web salen solos (📚) con su nota sobre 10. Escribe encima para cambiarla. La media usa los pesos: ${cats.filter(c => +c.peso > 0).map(c => `${esc(c.n)} ${Math.round(100 * c.peso / (sumaP || 1))} %`).join(" · ")}.</p>
     <div class="pf-tb cq-tb"><table class="cq-notas"><thead><tr><th class="cq-fijo">Alumno</th>
       ${cols.map(c => `<th class="cq-col"><span class="cq-cn" title="${esc(c.n)}">${c.auto ? "📚 " : ""}${esc(c.n)}</span><small>${esc(nomCat(c.cat))}${c.fecha ? " · " + esc(fES(c.fecha).slice(0, 5)) : ""}</small>
@@ -190,7 +213,8 @@ VISTA.notas = () => {
       ${cats.map(c => `<th class="cq-med"><span>Media ${esc(c.n)}</span><small>${Math.round(100 * (+c.peso || 0) / (sumaP || 1))} %</small></th>`).join("")}<th class="cq-med cq-fin">Nota final</th></tr></thead>
       <tbody>${A.map(u => `<tr data-u="${esc(u.usuario)}"><th class="cq-fijo" scope="row">${esc(nom(u.usuario))}</th>
         ${cols.map(c => { const x = puesta(c, u.usuario), au = c.auto ? notaDeber(c.d, u.usuario) : null, no = c.auto && !tieneDeber(c.d, u.usuario);
-          return `<td><input class="cq-n ${color(x !== null ? x : au)}${no ? " cq-nolotiene" : ""}" inputmode="decimal" autocomplete="off" aria-label="${esc(c.n)} de ${esc(nom(u.usuario))}" data-c="${esc(c.id)}" value="${x !== null ? n1(x) : ""}" placeholder="${au !== null ? n1(au) : "—"}"${no ? ' title="No tenía este deber: no cuenta"' : ""}></td>`; }).join("")}
+          const al = c.auto ? (c.d.alumnos || []).find(y => y.usuario === u.usuario) : null, tp = c.auto && tardePend(c.d, al);
+          return `<td${tp ? ' class="cq-tiene-tarde"' : ""}>${tp ? `<span class="cq-tardeb" title="${esc(`Nota nueva fuera de plazo: ${n1(al.tarde)}`)}">⏰</span>` : ""}<input class="cq-n ${color(x !== null ? x : au)}${no ? " cq-nolotiene" : ""}" inputmode="decimal" autocomplete="off" aria-label="${esc(c.n)} de ${esc(nom(u.usuario))}" data-c="${esc(c.id)}" value="${x !== null ? n1(x) : ""}" placeholder="${au !== null ? n1(au) : "—"}"${no ? ' title="No tenía este deber: no cuenta"' : ""}></td>`; }).join("")}
         ${filaMedias(u.usuario, cols)}</tr>`).join("")}</tbody></table></div>
     ${!cols.length ? `<p class="pf-vacio">Todavía no hay columnas. Manda deberes desde la web o pulsa «➕ Nueva columna» (un examen, un trabajo, el cuaderno…).</p>` : ""}
     ${quitadas.length ? `<details class="cq-quit"><summary>Deberes que has quitado del cuaderno (${quitadas.length})</summary><ul>${quitadas.map(c => `<li>${esc(c.n)} <button type="button" class="btn" data-cq="auto-volver" data-id="${esc(c.d.id)}">Volver a ponerlo</button></li>`).join("")}</ul></details>` : ""}`;
@@ -602,6 +626,10 @@ document.addEventListener("click", e => {
   const a = b.dataset.cq, li = b.closest("[data-u]"), u = li && li.dataset.u;
   switch (a) {
     case "crear-clase": return C().panel?.("clases");
+    case "tarde-si": case "tarde-no": {
+      const d = deberes().find(x => x.id === b.dataset.d), al = d && (d.alumnos || []).find(x => x.usuario === u); if (!al || typeof al.tarde !== "number") return;
+      ((CU.tarde ||= {})[d.id] ||= {})[u] = {r: a === "tarde-si" ? "si" : "no", n: al.tarde}; cambio(); return pintar();
+    }
     case "col-nueva": formNotas = "nueva"; return pintar();
     case "col-edit": formNotas = b.dataset.id; return pintar();
     case "auto-edit": { formNotas = ""; pintar(); document.getElementById("cq-form").innerHTML = formAuto(b.dataset.id.slice(2)); document.querySelector("#cq-form select")?.focus(); return; }
@@ -715,5 +743,28 @@ document.addEventListener("keydown", e => {
 addEventListener("hashchange", () => { if (!/^#profe-cuaderno/.test(location.hash)) { paraRuido(); if (pendiente) guardar(); formNotas = ""; } });
 
 const isCuaderno = h => /^profe-cuaderno(-[a-z]+)?$/.test(h);
-window.LYACuaderno = {render, isCuaderno, _calc: {media, mediaCat, notaDeber, leerN, datosClase}};
+/* Portada del profe (profe/profe.js): un aviso con cuántas notas nuevas de fuera de plazo faltan por decidir, con enlace al cuaderno.
+   Solo pide el cuaderno de las clases que tienen alguna (casi nunca). En el idioma de la portada (es, en, ca). */
+const TXT_TARDE = {es: ["⏰ 1 nota nueva hecha fuera de plazo", "⏰ {0} notas nuevas hechas fuera de plazo", "Ver en el cuaderno"],
+  en: ["⏰ 1 new grade done after the deadline", "⏰ {0} new grades done after the deadline", "See in the gradebook"],
+  ca: ["⏰ 1 nota nova feta fora de termini", "⏰ {0} notes noves fetes fora de termini", "Veure-ho al quadern"]};
+async function avisoTarde(el, Dp, g) {
+  if (!el || !Dp) return;
+  const gs = (g ? [g] : Object.keys(Dp.grupos || {})).filter(x => (Dp.deberes || []).some(d => (d.alumnos || []).some(a => typeof a.tarde === "number" && Dp.usuarios.some(u => u.usuario === a.usuario && u.grupo === x))));
+  let n = 0, primera = "";
+  for (const x of gs.slice(0, 10)) {
+    const r = x === cargadoDe && CU ? {ok: true, j: {cuaderno: CU}} : await C().api("admin?t=cuaderno&g=" + encodeURIComponent(x)).catch(() => ({ok: false}));
+    if (!r.ok) continue;
+    const cu = {...NUEVO(), ...(r.j.cuaderno || {})}, mios = new Set(Dp.usuarios.filter(u => u.rol !== "profe" && u.grupo === x).map(u => u.usuario));
+    for (const d of Dp.deberes) { if ((cu.auto[d.id] || {}).fuera || !(d.grupo === x || (!d.grupo && d.alumnos.some(a => mios.has(a.usuario))))) continue;
+      for (const a of d.alumnos) { const y = ((cu.tarde || {})[d.id] || {})[a.usuario];
+        if (mios.has(a.usuario) && a.hecho && typeof a.tarde === "number" && (!y || a.tarde > (+y.n || 0) + 0.01)) { n++; primera ||= x; } } }
+  }
+  if (!n || !el.isConnected) return;
+  let l = "es"; try { const v = window.LYA && window.LYA.S && window.LYA.S.learn; if (v === "en" || v === "ca") l = v; } catch (e) {}
+  const T = TXT_TARDE[l];
+  el.innerHTML = `<div class="pf-aviso cq-tarde-portada"><b>${esc(n === 1 ? T[0] : T[1].replace("{0}", n))}</b> <a class="btn main" href="#profe-cuaderno" data-cq-clase="${esc(primera)}">${esc(T[2])}</a></div>`;
+}
+document.addEventListener("click", e => { const a = e.target.closest?.("[data-cq-clase]"); if (a && a.dataset.cqClase) store.set("lyaProfeClase", a.dataset.cqClase); });
+window.LYACuaderno = {render, isCuaderno, avisoTarde, _calc: {media, mediaCat, notaDeber, leerN, datosClase}};
 })();
