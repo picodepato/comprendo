@@ -594,6 +594,292 @@
      ]
     }
    }
+  },
+  "tea": {
+   "tema": {
+    "intro": "Hoy: 1) qué es una fracción. 2) fracciones que valen lo mismo. Siempre en este orden.",
+    "aps": [
+     {
+      "n": 1,
+      "pic": [
+       "pizza",
+       "partir",
+       "comer"
+      ],
+      "idea": "Una fracción: partes que hay (abajo) y partes que coges (arriba).",
+      "reglas": [
+       "Paso 1: cuenta las partes que hay. Ese número va <b>abajo</b>.",
+       "Paso 2: cuenta las partes que coges. Ese número va <b>arriba</b>.",
+       "Las partes tienen que ser <b>iguales</b>."
+      ]
+     },
+     {
+      "n": 2,
+      "pic": [
+       "igual"
+      ],
+      "idea": "Dos fracciones son equivalentes si valen lo mismo.",
+      "reglas": [
+       "Paso 1: mira las dos fracciones.",
+       "Paso 2: multiplica arriba y abajo por el <b>mismo número</b>.",
+       "Si sale la otra fracción, son <b>equivalentes</b>."
+      ]
+     }
+    ]
+   },
+   "banco": {
+    "manual": {
+     "1": [
+      {
+       "d": 1,
+       "g": "Partes",
+       "e": "La pizza tiene 4 partes. ¿Qué número va abajo?",
+       "o": [
+        "4",
+        "1"
+       ],
+       "p": [
+        "",
+        "Abajo van las partes que hay: 4."
+       ],
+       "pi": [
+        "Cuenta las partes.",
+        "Hay 4 partes."
+       ],
+       "r": [
+        "Abajo va el 4."
+       ],
+       "pic": [
+        "pizza"
+       ]
+      },
+      {
+       "d": 1,
+       "g": "Partes",
+       "e": "Cojo 1 parte. ¿Qué número va arriba?",
+       "o": [
+        "1",
+        "4"
+       ],
+       "p": [
+        "",
+        "Arriba van las partes que coges."
+       ],
+       "pi": [
+        "¿Cuántas coges?",
+        "Coges 1."
+       ],
+       "r": [
+        "Arriba va el 1."
+       ],
+       "pic": [
+        "comer"
+       ]
+      },
+      {
+       "d": 2,
+       "g": "Leer",
+       "e": "1/2 se lee:",
+       "o": [
+        "Un medio",
+        "Uno dos",
+        "Dos unos"
+       ],
+       "p": [
+        "",
+        "Así no se lee.",
+        "Así no se lee."
+       ],
+       "pi": [
+        "Es la mitad.",
+        "Se dice «medio»."
+       ],
+       "r": [
+        "1/2 = un medio."
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "niveles": {
+  "basico": {
+   "tema": {
+    "intro": "Nivel básico: qué es una fracción y cómo se lee, con ejemplos de pizza.",
+    "aps": [
+     {
+      "n": 1,
+      "idea": "Abajo: partes que hay. Arriba: partes que coges."
+     },
+     {
+      "n": 2,
+      "idea": "Equivalentes: valen lo mismo, como 1/2 y 2/4."
+     }
+    ]
+   },
+   "banco": {
+    "manual": {
+     "1": [
+      {
+       "d": 1,
+       "g": "Partes",
+       "e": "En 2/5, ¿cuál es el número de abajo?",
+       "o": [
+        "5",
+        "2"
+       ],
+       "p": [
+        "",
+        "El 2 está arriba."
+       ],
+       "pi": [
+        "Mira abajo.",
+        "Abajo está el 5."
+       ],
+       "r": [
+        "Abajo: 5."
+       ]
+      },
+      {
+       "d": 1,
+       "g": "Partes",
+       "e": "Una tarta en 6 trozos. Comes 1. ¿Qué fracción?",
+       "o": [
+        "1/6",
+        "6/1"
+       ],
+       "p": [
+        "",
+        "Abajo va el total."
+       ],
+       "pi": [
+        "Total: 6 → abajo.",
+        "Comes 1 → arriba."
+       ],
+       "r": [
+        "1/6."
+       ]
+      },
+      {
+       "d": 1,
+       "g": "Leer",
+       "e": "1/4 se lee…",
+       "o": [
+        "Un cuarto",
+        "Uno cuatro"
+       ],
+       "p": [
+        "",
+        "Así no se lee."
+       ],
+       "pi": [
+        "Cuatro partes: cuartos.",
+        "«Un cuarto»."
+       ],
+       "r": [
+        "Un cuarto."
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "avanzado": {
+   "tema": {
+    "intro": "Nivel avanzado: fracciones en problemas, comparar y simplificar.",
+    "aps": [
+     {
+      "n": 1,
+      "idea": "Una fracción también es una división: 3/4 = 3 : 4 = 0,75."
+     },
+     {
+      "n": 2,
+      "idea": "Para ver si dos fracciones son equivalentes, multiplica en cruz: a·d = b·c."
+     }
+    ]
+   },
+   "banco": {
+    "manual": {
+     "2": [
+      {
+       "d": 3,
+       "g": "Cruz",
+       "e": "¿Son equivalentes 6/8 y 9/12?",
+       "o": [
+        "Sí, 6·12 = 8·9 = 72",
+        "No, porque 6 ≠ 9",
+        "No, porque 8 ≠ 12",
+        "Solo si se simplifican a 1/2"
+       ],
+       "p": [
+        "",
+        "Los números pueden ser distintos.",
+        "Los números pueden ser distintos.",
+        "Las dos se simplifican a 3/4."
+       ],
+       "pi": [
+        "Multiplica en cruz.",
+        "6·12 y 8·9.",
+        "Las dos dan 72."
+       ],
+       "r": [
+        "6·12 = 72 y 8·9 = 72: son equivalentes."
+       ]
+      },
+      {
+       "d": 3,
+       "g": "Simplificar",
+       "e": "Simplifica 12/18 al máximo.",
+       "o": [
+        "2/3",
+        "6/9",
+        "4/6",
+        "3/2"
+       ],
+       "p": [
+        "",
+        "Se puede simplificar más (entre 3).",
+        "Se puede simplificar más (entre 2).",
+        "Está al revés."
+       ],
+       "pi": [
+        "Busca el mayor divisor común.",
+        "El m.c.d. de 12 y 18 es 6.",
+        "12:6 y 18:6."
+       ],
+       "r": [
+        "12:6 = 2 y 18:6 = 3 → 2/3."
+       ]
+      },
+      {
+       "d": 3,
+       "g": "Problema",
+       "e": "Ana lee 2/6 del libro y Leo 1/3. ¿Quién ha leído más?",
+       "o": [
+        "Los dos lo mismo",
+        "Ana",
+        "Leo",
+        "No se puede saber"
+       ],
+       "p": [
+        "",
+        "2/6 = 1/3.",
+        "1/3 = 2/6.",
+        "Sí se puede: son equivalentes."
+       ],
+       "pi": [
+        "Simplifica 2/6.",
+        "2/6 = 1/3.",
+        "Son la misma fracción."
+       ],
+       "r": [
+        "2/6 = 1/3: los dos han leído lo mismo."
+       ]
+      }
+     ]
+    }
+   }
   }
  }
 }

@@ -7,7 +7,8 @@
      GET  ?fotos=1[&grupo=<id>]  → además {fotos: {alumno: "data:image/jpeg;base64,…"}} (foto:<alumno>, la pone el profe; solo la ven sus profes)
      POST {accion: "perfil", usuario, dif, adaptar, notas, ajustes} → guarda (dif vacío, sin notas y sin ajustes = borra)
      POST {accion: "foto", usuario, foto} → guarda la miniatura (JPEG en base64, máx. ~24 KB); foto vacía = la borra
-   Alumno: GET → {perfil: {dif, adaptar}} el suyo (nunca las notas del profe). */
+   Alumno: GET → {perfil: {dif, adaptar}} el suyo (nunca las notas del profe).
+           GET ?temas=x1,x2 → además {temas: {x1: "tdah"}}: la versión de cada tema de profe que le ha asignado su profe (tasig:<tema>, api/_temas.js). */
 import { redis, usuarioDeSesion, leerJSON, leerGrupos, normUsuario, ADMIN, responder, cuerpo } from "./_db.js";
 
 export const DIFS = ["facil", "nee", "tdah", "dislexia", "tea", "idioma", "dibujos", "muchos", "normal", "disgrafia", "discalculia", "tel", "tnd", "mutismo"];
@@ -40,7 +41,9 @@ export default async function perfiles(req, res) {
   const q = new URL(req.url || "/", "http://x").searchParams;
   if (rol === "alumno") {
     if (req.method !== "GET") return responder(res, 403, { error: "solo_profes" });
-    return responder(res, 200, { perfil: publico(await leerPerfil(u)) });
+    const ids = String(q.get("temas") || "").split(",").filter(x => /^[u-z]\d{1,2}$/.test(x)).slice(0, 60), temas = {};
+    if (ids.length) (await redis("MGET", ...ids.map(x => "tasig:" + x))).forEach((v, i) => { const a = leer(v) || {}; if (typeof a[u] === "string") temas[ids[i]] = a[u]; });
+    return responder(res, 200, { perfil: publico(await leerPerfil(u)), ...(ids.length ? { temas } : {}) });
   }
   const yo = { usuario: u, admin: rol === "admin" };
   if (req.method === "GET") {
