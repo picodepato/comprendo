@@ -1,0 +1,30 @@
+/* Mis alumnos (alumnos/alumnos.js) y avatar del alumno */
+.al-clases{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:14px 0}
+.al-clase{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.al-clase:hover,.al-clase:focus-visible{border-color:var(--acc,#ff4141)}
+.al-clase b{font-size:18px}.al-clase small{color:var(--mute)}
+.al-nueva{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:12px;border-radius:12px;background:var(--panel2);max-width:640px}
+.al-nueva[hidden]{display:none}.al-nueva label{flex:1 1 200px;display:flex;flex-direction:column;gap:4px}.al-nueva p{margin:0}
+.al-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:14px 0}
+.al-al{display:flex;gap:12px;align-items:center;text-align:left;padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.al-al:hover,.al-al:focus-visible{border-color:var(--acc,#ff4141)}
+.al-nom{display:flex;flex-direction:column;gap:4px;min-width:0}.al-nom b{overflow-wrap:anywhere}
+.al-av{display:inline-grid;place-items:center;flex:0 0 auto;border-radius:50%;object-fit:cover;line-height:1;vertical-align:middle;color:#fff}
+.al-tags{display:flex;flex-wrap:wrap;gap:4px}
+.al-tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--ink);white-space:nowrap}
+.al-f h2{margin:0}.al-fcab{display:flex;gap:14px;align-items:center;margin-bottom:8px}
+.al-fbt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.al-dd{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--panel2)}.al-dd summary{cursor:pointer}
+.al-chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 14px;margin-top:8px}
+.al-chk label{display:flex;gap:8px;align-items:flex-start}
+.al-notas{display:flex;flex-direction:column;gap:4px;margin:10px 0}.al-notas textarea,.al-notas input{width:100%;box-sizing:border-box}
+.al-rec{margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+.al-rec h3{margin:0 0 6px}.al-rec h4{margin:12px 0 4px}.al-rec ul{margin:0;padding-left:20px}.al-rec li{margin:3px 0}
+.al-avgr{margin:14px 0}
+.al-caras{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.al-cara,.al-color{width:52px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-size:28px;cursor:pointer}
+.al-color{border-radius:50%}
+.al-cara[aria-pressed=true],.al-color[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--acc,#ff4141)}
+/* ajustes del alumno (los pone su profe en «Mis alumnos → Adaptar»): se aplican a toda la web */
+body.aj-letraGrande main,body.aj-letraGrande #app{font-size:1.15em;line-height:1.75;letter-spacing:.02em;word-spacing:.08em}
+body.aj-letraGrande .btn{font-size:1.05em}

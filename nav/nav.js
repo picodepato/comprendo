@@ -34,7 +34,7 @@ const TX = {
     t_dicc: "Mi diccionario", t_dicc_p: "Tus palabras guardadas y el Remix.",
     t_fichas: "Flashcards", t_fichas_p: "Tarjetas con dibujos para repasar.",
     t_canpal: "Palabras de canciones", t_canpal_p: "Las que guardas de las canciones.",
-    t_mascota: "Mascota", t_mascota_p: "Cuídala y cámbiale el aspecto.",
+    t_mascota: "Mascota", t_mascota_p: "Cuídala y cámbiale el aspecto.", t_avatar: "Mi avatar", t_avatar_p: "Elige tu cara y tu color.",
     t_logros: "Logros y progreso", t_logros_p: "Nivel, racha, medallas y cromos.",
     t_debhist: "Historial de deberes", t_debhist_p: "Los pendientes y los que ya has hecho.",
     t_duelo: "Duelos", t_duelo_p: "La misma lectura, a la vez, contra tu clase.",
@@ -69,7 +69,7 @@ const TX = {
     t_dicc: "My dictionary", t_dicc_p: "Your saved words and the Remix.",
     t_fichas: "Flashcards", t_fichas_p: "Picture cards to review.",
     t_canpal: "Words from songs", t_canpal_p: "The ones you save from songs.",
-    t_mascota: "Pet", t_mascota_p: "Look after it and change its look.",
+    t_mascota: "Pet", t_mascota_p: "Look after it and change its look.", t_avatar: "My avatar", t_avatar_p: "Choose your face and colour.",
     t_logros: "Achievements and progress", t_logros_p: "Level, streak, medals and stickers.",
     t_debhist: "Homework history", t_debhist_p: "To do and already done.",
     t_duelo: "Duels", t_duelo_p: "The same reading, at the same time, against your class.",
@@ -104,7 +104,7 @@ const TX = {
     t_dicc: "El meu diccionari", t_dicc_p: "Les paraules desades i el Remix.",
     t_fichas: "Flashcards", t_fichas_p: "Targetes amb dibuixos per repassar.",
     t_canpal: "Paraules de cançons", t_canpal_p: "Les que deses de les cançons.",
-    t_mascota: "Mascota", t_mascota_p: "Cuida-la i canvia-li l'aspecte.",
+    t_mascota: "Mascota", t_mascota_p: "Cuida-la i canvia-li l'aspecte.", t_avatar: "El meu avatar", t_avatar_p: "Tria la teua cara i el teu color.",
     t_logros: "Assoliments i progrés", t_logros_p: "Nivell, ratxa, medalles i cromos.",
     t_debhist: "Historial de deures", t_debhist_p: "Els pendents i els que ja has fet.",
     t_duelo: "Duels", t_duelo_p: "La mateixa lectura, alhora, contra la classe.",
@@ -133,10 +133,10 @@ const esProfe = () => rol() === "profe" || rol() === "admin";
 /* ---------- apartados ---------- */
 const SECS = [["inicio", "🏠"], ["aprender", "📖"], ["practicar", "🎮"], ["mates", "➗"], ["fpb", "🛠️"], ["grupo", "🏫"], ["mizona", "📚"], ["profe", "👩‍🏫"]];
 const HUBS = ["grupo", "mizona", "profe"];
-const isHub = h => HUBS.includes(h) || /^profe-alumno-./.test(h) || /^profe-cuaderno(-[a-z]+)?$/.test(h);  /* profe-alumno-<usuario>: ficha de un alumno (profe/profe.js); profe-cuaderno: cuaderno de clase (cuaderno/) */
+const isHub = h => HUBS.includes(h) || /^profe-alumno-./.test(h) || /^profe-cuaderno(-[a-z]+)?$/.test(h) || /^profe-clases?(-.+)?$/.test(h) || h === "mi-avatar";  /* profe-clases / profe-clase-<id>: Mis alumnos (alumnos/alumnos.js); mi-avatar: el avatar del alumno */  /* profe-alumno-<usuario>: ficha de un alumno (profe/profe.js); profe-cuaderno: cuaderno de clase (cuaderno/) */
 const hash = () => location.hash.replace(/^#/, "");
 function secOf(view, h = hash()) {
-  if (view === "hub") return isHub(h) ? h.replace(/^profe-(alumno|cuaderno).*/, "profe") : "inicio";
+  if (view === "hub") return h === "mi-avatar" ? "mizona" : isHub(h) ? h.replace(/^profe-(alumno|cuaderno|clase).*/, "profe") : "inicio";
   if (view === "home") return "inicio";
   if (view === "deb") return "mizona";
   if (["learn", "read", "dictado", "camara", "songs", "dub", "pronto"].includes(view)) return "aprender";
@@ -230,6 +230,7 @@ function renderZona(el) {
     <div class="nvtiles">${tile("#diccionario", "📖", "t_dicc", n ? ` data-n="${n}"` : "")}
       ${window.LYACanciones ? tile("#diccionario", "🎵", "t_canpal", nc ? ` data-n="${nc}"` : "") : ""}
       ${window.LYAFichas ? tile("#fichas", "🃏", "t_fichas") : ""}
+      ${window.LYAAlumnos ? tile("#mi-avatar", "🙂", "t_avatar") : ""}
       ${window.LYAMascota ? tile("#mascota", "🐾", "t_mascota") : ""}
       ${tile("#progreso", "🏅", "t_logros")}
       ${window.LYAAvisos ? tile("#deberes", "🗂️", "t_debhist") : ""}</div></section>`;
@@ -260,7 +261,8 @@ function renderProfe(el) {
 function render(el) {
   const h = hash();
   if (h === "grupo") renderGrupo(el);
-  else if (h === "profe" || /^profe-(alumno|cuaderno)/.test(h)) renderProfe(el);
+  else if (h === "profe" || /^profe-(alumno|cuaderno|clase)/.test(h)) renderProfe(el);
+  else if (h === "mi-avatar" && window.LYAAlumnos) LYAAlumnos.miAvatar(el);
   else renderZona(el);
   try { L().setAcc?.("#ff4141"); } catch (e) {}
 }

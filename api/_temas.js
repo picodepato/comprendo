@@ -8,6 +8,7 @@
      GET  ?foto=<id>&i=<n>                 → {data: "data:image/jpeg;base64,…"} (el admin o el profe que la pidió)
      POST {accion: "pedir", curso, asignatura, tema, titulo, apartados, alumnado, notas, metodologia, actividades, juegos, juegoOtro,
            adaptarClase, clase, texto, fotos: n} → {id} (estado «subiendo»). Con adaptarClase se guarda difsClase = {dif: {tdah: 2…}, n} (sin nombres).
+     POST {accion: "pedir", tipo: "adaptacion", …} → igual, pero para adaptar una actividad a un alumno («Mis alumnos → 🪄 Adaptar»): solo sus dificultades, nunca su nombre.
      POST {accion: "foto", id, i, data}    → guarda la foto i (JPEG en base64; caduca sola a los 30 días)
      POST {accion: "enviar", id}           → pasa a «pendiente» (la ve el admin)
      POST {accion: "cancelar", id}         → la borra con sus fotos (solo si aún no está preparada)
@@ -104,7 +105,7 @@ export default async function temas(req, res) {
       if (!yo.admin && abiertas.filter(x => x.profe === yo.usuario).length >= LIM.porProfe) return responder(res, 429, { error: "demasiadas_mias" });
       if (abiertas.length >= LIM.abiertas) return responder(res, 429, { error: "cola_llena" });
       if ((await contar("temaspedir:" + yo.usuario, 3600)) > 10) return responder(res, 429, { error: "espera" });
-      const nueva = { id: nuevoId(), profe: yo.usuario, estado: "subiendo", creado: Date.now(), curso, asignatura, tema: corta(b.tema, 10), titulo,
+      const nueva = { id: nuevoId(), profe: yo.usuario, estado: "subiendo", creado: Date.now(), tipo: b.tipo === "adaptacion" ? "adaptacion" : "tema", curso, asignatura, tema: corta(b.tema, 10), titulo,
         apartados: larga(b.apartados, 1500), alumnado: (Array.isArray(b.alumnado) ? b.alumnado : []).map(x => corta(x, 60)).filter(Boolean).slice(0, 10),
         notas: larga(b.notas, 1500), texto, fotos, fotosSubidas: 0,
         metodologia: lista(b.metodologia, 8, 60), actividades: lista(b.actividades, 10, 60), juegos: lista(b.juegos, 6, 80), juegoOtro: corta(b.juegoOtro, 200),

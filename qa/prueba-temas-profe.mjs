@@ -165,9 +165,9 @@ ok(await p.locator(`[data-pfl-rapido="ana${id}"][data-d=tdah][aria-pressed=true]
 await p.click(`[data-pfl-rapido="ana${id}"][data-d=dislexia]`); await p.waitForFunction(() => /Guardado/.test(document.querySelector("#pflm").textContent));
 ok((await api("perfiles", alu.j.token)).j.perfil.dif.includes("dislexia"), "tocar una dificultad la guarda al momento");
 if (DIR) await p.screenshot({ path: DIR + "/tp-perfil-clase.png", fullPage: true });
-await p.goto(B + `/index.html#profe-alumno-ana${id}`); await p.waitForSelector("[data-perfil]");
-await p.click("[data-perfil]"); await p.waitForSelector("[data-pfl-form]");
-ok(/Se distrae/.test(await p.inputValue("[data-pfl-form] textarea")), "en la ficha del alumno, «🧩 Dificultades» abre sus dificultades y notas");
+await p.goto(B + `/index.html#profe-alumno-ana${id}`); await p.waitForSelector(".pf-top [data-al-ficha]");
+await p.click(".pf-top [data-al-ficha]"); await p.waitForSelector("[data-al-u] [name=notas]");
+ok(/Se distrae/.test(await p.inputValue("[data-al-u] [name=notas]")) && await p.isChecked("[data-al-u] [name=dif][value=tdah]"), "en la ficha del alumno, «🧩 Ficha y dificultades» abre sus dificultades y notas");
 
 /* otro alumno (sin esa clase) y el otro profe: no lo ven */
 const pj = await ctxDe(ajeno.j.token, "leo" + id, "alumno");

@@ -20,7 +20,7 @@ const TR = {
     "Clase": "Class", "Todos": "Everyone", "Todas mis clases": "All my classes",
     "Empieza creando una clase. Da su código a tus alumnos: lo ponen al crear su cuenta o en «Mi cuenta».": "Start by creating a class. Give its code to your students: they type it when they create their account or in “My account”.",
     "Crear una clase": "Create a class", "Código de la clase:": "Class code:", "(tus alumnos lo ponen en «Mi cuenta»)": "(your students type it in “My account”)",
-    "📒 Cuaderno de clase": "📒 Class notebook", "📚 Mandar deberes": "📚 Set homework", "🏆 Crear un concurso": "🏆 Create a quiz", "🏫 Jugar en clase": "🏫 Play in class", "➗ Mates en grupo": "➗ Maths together", "✉️ Mensaje a la clase": "✉️ Message the class", "👀 Ver la web como un alumno": "👀 See the website as a student",
+    "📒 Cuaderno de clase": "📒 Class notebook", "🎒 Mis alumnos": "🎒 My students", "Ficha y dificultades": "Card and difficulties", "📚 Mandar deberes": "📚 Set homework", "🏆 Crear un concurso": "🏆 Create a quiz", "🏫 Jugar en clase": "🏫 Play in class", "➗ Mates en grupo": "➗ Maths together", "✉️ Mensaje a la clase": "✉️ Message the class", "👀 Ver la web como un alumno": "👀 See the website as a student",
     "{0} han entrado esta semana": "{0} have logged in this week", "XP esta semana": "XP this week", "{0} por alumno": "{0} per student", "deberes hechos": "homework done", "ninguno en plazo": "none open", "{0} deber en plazo": "{0} task open", "{0} deberes en plazo": "{0} tasks open",
     "lecturas terminadas": "readings finished", "{0} ⭐ en total": "{0} ⭐ in total", "Actividad de la clase": "Class activity", "XP de la clase en los últimos 14 días": "Class XP in the last 14 days", "¿A qué juegan?": "What do they play?", "Deberes": "Homework",
     "{0} de {1}": "{0} of {1}", "(acabado)": "(closed)", "faltan: {0}": "missing: {0}", "faltan {0}": "{0} missing", "No has mandado deberes.": "You haven't set any homework.", "Ver y mandar deberes": "See and set homework",
@@ -49,7 +49,7 @@ const TR = {
     "Clase": "Classe", "Todos": "Tots", "Todas mis clases": "Totes les meves classes",
     "Empieza creando una clase. Da su código a tus alumnos: lo ponen al crear su cuenta o en «Mi cuenta».": "Comença creant una classe. Dona'n el codi als teus alumnes: el posen en crear el compte o a «El meu compte».",
     "Crear una clase": "Crear una classe", "Código de la clase:": "Codi de la classe:", "(tus alumnos lo ponen en «Mi cuenta»)": "(els teus alumnes el posen a «El meu compte»)",
-    "📒 Cuaderno de clase": "📒 Quadern de classe", "📚 Mandar deberes": "📚 Enviar deures", "🏆 Crear un concurso": "🏆 Crear un concurs", "🏫 Jugar en clase": "🏫 Jugar a classe", "➗ Mates en grupo": "➗ Mates en grup", "✉️ Mensaje a la clase": "✉️ Missatge a la classe", "👀 Ver la web como un alumno": "👀 Veure la web com un alumne",
+    "📒 Cuaderno de clase": "📒 Quadern de classe", "🎒 Mis alumnos": "🎒 Els meus alumnes", "Ficha y dificultades": "Fitxa i dificultats", "📚 Mandar deberes": "📚 Enviar deures", "🏆 Crear un concurso": "🏆 Crear un concurs", "🏫 Jugar en clase": "🏫 Jugar a classe", "➗ Mates en grupo": "➗ Mates en grup", "✉️ Mensaje a la clase": "✉️ Missatge a la classe", "👀 Ver la web como un alumno": "👀 Veure la web com un alumne",
     "{0} han entrado esta semana": "{0} han entrat aquesta setmana", "XP esta semana": "XP aquesta setmana", "{0} por alumno": "{0} per alumne", "deberes hechos": "deures fets", "ninguno en plazo": "cap en termini", "{0} deber en plazo": "{0} deure en termini", "{0} deberes en plazo": "{0} deures en termini",
     "lecturas terminadas": "lectures acabades", "{0} ⭐ en total": "{0} ⭐ en total", "Actividad de la clase": "Activitat de la classe", "XP de la clase en los últimos 14 días": "XP de la classe en els últims 14 dies", "¿A qué juegan?": "A què juguen?", "Deberes": "Deures",
     "{0} de {1}": "{0} de {1}", "(acabado)": "(acabat)", "faltan: {0}": "falten: {0}", "faltan {0}": "en falten {0}", "No has mandado deberes.": "No has enviat deures.", "Ver y mandar deberes": "Veure i enviar deures",
@@ -161,9 +161,10 @@ async function portada(app) {
   app.innerHTML = `<section class="wrap pf">
     <div class="pf-top"><div><h1 class="pf-h1">${adm ? "🛠 " + t("Toda la web") : "🧑‍🏫 " + t("Mi clase")}</h1><p class="pf-sub">${clase() ? t("Hola, {0}. Esto es lo que está pasando en {1}.", esc(D.soy.usuario), esc(D.grupos[clase()].nombre)) : t(adm ? "Hola, {0}. Esto es lo que está pasando en la web." : "Hola, {0}. Esto es lo que está pasando en tus clases.", esc(D.soy.usuario))}</p></div>
       ${gs.length ? `<label class="pf-sel">${t("Clase")} <select id="pfcl"><option value="">${t(adm ? "Todos" : "Todas mis clases")}</option>${gs.map(([id, g]) => `<option value="${esc(id)}"${id === clase() ? " selected" : ""}>${esc(g.nombre)}</option>`).join("")}</select></label>` : ""}</div>
-    ${!gs.length ? `<div class="pf-aviso">👋 ${t("Empieza creando una clase. Da su código a tus alumnos: lo ponen al crear su cuenta o en «Mi cuenta».")} <button class="btn main" type="button" data-pf="panel" data-tab="clases">🏫 ${t("Crear una clase")}</button></div>` : ""}
+    ${!gs.length ? `<div class="pf-aviso">👋 ${t("Empieza creando una clase. Da su código a tus alumnos: lo ponen al crear su cuenta o en «Mi cuenta».")} <a class="btn main" href="#profe-clases">🏫 ${t("Crear una clase")}</a></div>` : ""}
     ${cod ? `<p class="pf-cod">${t("Código de la clase:")} <b>${esc(cod)}</b> <small>${t("(tus alumnos lo ponen en «Mi cuenta»)")}</small></p>` : ""}
     <div class="pf-acc">
+      <a class="btn main" href="#profe-clases">${t("🎒 Mis alumnos")}</a>
       <a class="btn main" href="#profe-cuaderno">${t("📒 Cuaderno de clase")}</a>
       <button class="btn main" type="button" data-pf="panel" data-tab="deberes">${t("📚 Mandar deberes")}</button>
       <a class="btn" href="#concursos-crear">${t("🏆 Crear un concurso")}</a>
@@ -220,8 +221,8 @@ async function ficha(app, u) {
   const pal = palabras.filter(p => p.fallo);
   app.innerHTML = `<section class="wrap pf">
     <p class="pf-migas"><a href="#profe">← ${t("Mi clase")}</a></p>
-    <div class="pf-top"><div><h1 class="pf-h1">👤 ${esc(u)}</h1><p class="pf-sub">${R.grupo && D.grupos[R.grupo] ? esc(D.grupos[R.grupo].nombre) + " · " : ""}${t("Última vez:")} ${hace(R.ultimo)}${R.idioma ? ` · ${t("aprende {0}", esc(R.idioma.toUpperCase()))}` : ""}</p></div>
-      <button class="btn" type="button" data-pf="usuario" data-u="${esc(u)}">⚙️ ${t("Contraseña y mensajes")}</button>${window.LYAPerfiles ? ` <button class="btn" type="button" data-perfil="${esc(u)}">🧩 ${t("Dificultades")}</button>` : ""}</div>
+    <div class="pf-top"><div><h1 class="pf-h1">${window.LYAAlumnos ? LYAAlumnos.avatarHTML(R.av, null, u, 44) + " " : "👤 "}${esc(u)}</h1><p class="pf-sub">${R.grupo && D.grupos[R.grupo] ? esc(D.grupos[R.grupo].nombre) + " · " : ""}${t("Última vez:")} ${hace(R.ultimo)}${R.idioma ? ` · ${t("aprende {0}", esc(R.idioma.toUpperCase()))}` : ""}</p></div>
+      <button class="btn" type="button" data-pf="usuario" data-u="${esc(u)}">⚙️ ${t("Contraseña y mensajes")}</button>${window.LYAAlumnos ? ` <button class="btn main" type="button" data-al-ficha="${esc(u)}">🧩 ${t("Ficha y dificultades")}</button>` : window.LYAPerfiles ? ` <button class="btn" type="button" data-perfil="${esc(u)}">🧩 ${t("Dificultades")}</button>` : ""}</div>
     <div class="pf-cards">
       ${tarjeta("⚡", R.xp, t("XP en total"), t("{0} esta semana", xs))}
       ${tarjeta("🔥", R.racha, t("días seguidos"), t("mejor racha: {0}", R.mejorRacha))}
@@ -274,6 +275,7 @@ document.addEventListener("click", e => { if (e.target.closest("[data-pfb=volver
 function render(app, herramientas) {
   appEl = app; if (herramientas !== undefined) herr = herramientas;
   if (window.LYACuaderno?.isCuaderno(location.hash.slice(1))) return LYACuaderno.render(app);  /* cuaderno de clase: cuaderno/cuaderno.js */
+  if (window.LYAAlumnos?.isAl(location.hash.slice(1))) return LYAAlumnos.render(app);  /* Mis alumnos: alumnos/alumnos.js */
   const m = location.hash.slice(1).match(/^profe-alumno-(.+)$/);
   if (m) return ficha(app, decodeURIComponent(m[1]));
   return portada(app);
