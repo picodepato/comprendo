@@ -270,7 +270,7 @@ const IA = {abierto: false, v: "", subs: null, estado: "", fuente: "", idioma: "
 const VIA = () => window.LYAVideosIA;
 const IDIOMAS_IA = ["", "es", "en", "ca", "fr", "de", "it", "pt"], NOM_IA = {es: "Español", en: "English", ca: "Català", fr: "Français", de: "Deutsch", it: "Italiano", pt: "Português"};
 function avisoIA(txt, mal) { const el = $("#vd-iamsg"); if (!el) return; el.textContent = txt; el.className = "cc-msg" + (mal ? " mal" : " bien"); el.hidden = !txt; }
-const promptIA = () => IA.subs && IA.subs.length ? VIA().prompt({...IA.op, titulo: E.titulo, texto: VIA().textoPrompt(IA.subs)}) : "";
+const promptIA = () => IA.subs && IA.subs.length ? VIA().prompt({...IA.op, ui: lang(), titulo: E.titulo, texto: VIA().textoPrompt(IA.subs)}) : "";
 async function subsIA() {
   const v = E.v; IA.v = v; IA.subs = null; IA.estado = "cargando"; IA.fuente = ""; IA.tr = "";
   const r = await api(`canciones?v=${encodeURIComponent(v)}&lang=${IA.op.idioma || lang()}&yt=1`).catch(() => null);

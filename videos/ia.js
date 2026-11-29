@@ -50,47 +50,85 @@ function textoPrompt(subs) {
   return out.map(a => `[${mmss(a.t)}] ${a.x}`).join("\n");
 }
 
+/* el prompt, en el idioma de la web del profe (op.ui: es, en, ca); leer() entiende las palabras del formato en los tres */
 const IDIOMAS = {es: "español", en: "inglés (English)", ca: "catalán (català)", fr: "francés", de: "alemán", it: "italiano", pt: "portugués"};
-function prompt(op = {}) {
-  const n = Math.min(20, Math.max(3, +op.n || 8));
-  const idioma = op.idioma && IDIOMAS[op.idioma] ? `en ${IDIOMAS[op.idioma]}` : "en el mismo idioma que el vídeo";
-  const nivel = op.nivel ? `\n- Nivel de los alumnos: ${op.nivel}. Adapta el vocabulario y la dificultad.` : "";
-  const extra = op.extra ? `\n- Instrucciones extra: ${op.extra}` : "";
-  return `Eres un profesor que prepara un vídeo con preguntas para su clase: el vídeo se para en cada pregunta y los alumnos contestan antes de seguir viéndolo.
+const IDIOMAS_EN = {es: "Spanish (español)", en: "English", ca: "Catalan (català)", fr: "French", de: "German", it: "Italian", pt: "Portuguese"};
+const IDIOMAS_CA = {es: "castellà (español)", en: "anglès (English)", ca: "català", fr: "francès", de: "alemany", it: "italià", pt: "portuguès"};
+const PROMPT = {
+  es: {W: ["TÍTULO", "MOMENTO", "PREGUNTA", "CORRECTA"], idioma: l => `en ${IDIOMAS[l]}`, mismo: "en el mismo idioma que el vídeo", nivel: x => `\n- Nivel de los alumnos: ${x}. Adapta el vocabulario y la dificultad.`, extra: x => `\n- Instrucciones extra: ${x}`,
+    plantilla: ["(un título corto)", "(texto de la pregunta)", "(respuesta)", "(letra de la correcta)"], fin: "Transcripción:",
+    cuerpo: (n, tit, idioma, extra) => `Eres un profesor que prepara un vídeo con preguntas para su clase: el vídeo se para en cada pregunta y los alumnos contestan antes de seguir viéndolo.
 
-Te paso la transcripción del vídeo${op.titulo ? ` «${op.titulo}»` : ""}, con el minuto de cada frase entre corchetes. Crea ${n} preguntas tipo test sobre lo que se dice en el vídeo, repartidas a lo largo de todo el vídeo y en orden.
+Te paso la transcripción del vídeo${tit ? ` «${tit}»` : ""}, con el minuto de cada frase entre corchetes. Crea ${n} preguntas tipo test sobre lo que se dice en el vídeo, repartidas a lo largo de todo el vídeo y en orden.
 
 Reglas:
 - MOMENTO es el minuto en que el vídeo YA ha dicho la respuesta: copia el tiempo de la línea de la transcripción donde se dice (formato m:ss). Nunca pongas una pregunta antes de que el vídeo dé la respuesta.
 - Deja al menos 20 segundos entre una pregunta y la siguiente.
 - Escribe las preguntas y las respuestas ${idioma}.
 - Cada pregunta tiene 3 o 4 respuestas y solo UNA es correcta. Las incorrectas deben ser creíbles. Cambia de sitio la correcta.
-- Preguntas cortas (máximo 200 caracteres) y respuestas cortas (máximo 90 caracteres), porque se leen en un móvil.${nivel}${extra}
+- Preguntas cortas (máximo 200 caracteres) y respuestas cortas (máximo 90 caracteres), porque se leen en un móvil.${extra}
 - Usa SOLO lo que se dice en la transcripción. No inventes.
 
-Responde ÚNICAMENTE con las preguntas dentro de un bloque de código, sin explicaciones ni negritas, con este formato EXACTO:
+Responde ÚNICAMENTE con las preguntas dentro de un bloque de código, sin explicaciones ni negritas, con este formato EXACTO:`},
+  en: {W: ["TITLE", "TIMESTAMP", "QUESTION", "CORRECT"], idioma: l => `in ${IDIOMAS_EN[l]}`, mismo: "in the same language as the video", nivel: x => `\n- Students' level: ${x}. Adapt the vocabulary and the difficulty.`, extra: x => `\n- Extra instructions: ${x}`,
+    plantilla: ["(a short title)", "(text of the question)", "(answer)", "(letter of the correct one)"], fin: "Transcript:",
+    cuerpo: (n, tit, idioma, extra) => `You are a teacher preparing a video with questions for your class: the video stops at each question and the students answer before they keep watching.
+
+Here is the transcript of the video${tit ? ` “${tit}”` : ""}, with the minute of each sentence in square brackets. Write ${n} multiple-choice questions about what is said in the video, spread across the whole video and in order.
+
+Rules:
+- TIMESTAMP is the minute when the video HAS ALREADY said the answer: copy the time of the transcript line where it is said (m:ss format). Never put a question before the video gives the answer.
+- Leave at least 20 seconds between one question and the next.
+- Write the questions and the answers ${idioma}.
+- Each question has 3 or 4 answers and only ONE is correct. The wrong ones must be believable. Move the correct one around.
+- Short questions (200 characters max) and short answers (90 characters max), because they are read on a phone.${extra}
+- Use ONLY what is said in the transcript. Don't make things up.
+
+Reply ONLY with the questions inside a code block, with no explanations or bold text, in this EXACT format:`},
+  ca: {W: ["TÍTOL", "MOMENT", "PREGUNTA", "CORRECTA"], idioma: l => `en ${IDIOMAS_CA[l]}`, mismo: "en la mateixa llengua que el vídeo", nivel: x => `\n- Nivell dels alumnes: ${x}. Adapta el vocabulari i la dificultat.`, extra: x => `\n- Instruccions extra: ${x}`,
+    plantilla: ["(un títol curt)", "(text de la pregunta)", "(resposta)", "(lletra de la correcta)"], fin: "Transcripció:",
+    cuerpo: (n, tit, idioma, extra) => `Ets un professor que prepara un vídeo amb preguntes per a la seva classe: el vídeo s'atura a cada pregunta i els alumnes contesten abans de continuar mirant-lo.
+
+Et passo la transcripció del vídeo${tit ? ` «${tit}»` : ""}, amb el minut de cada frase entre claudàtors. Crea ${n} preguntes tipus test sobre el que es diu al vídeo, repartides al llarg de tot el vídeo i en ordre.
+
+Regles:
+- MOMENT és el minut en què el vídeo JA ha dit la resposta: copia el temps de la línia de la transcripció on es diu (format m:ss). No posis mai una pregunta abans que el vídeo doni la resposta.
+- Deixa almenys 20 segons entre una pregunta i la següent.
+- Escriu les preguntes i les respostes ${idioma}.
+- Cada pregunta té 3 o 4 respostes i només UNA és correcta. Les incorrectes han de ser creïbles. Canvia de lloc la correcta.
+- Preguntes curtes (màxim 200 caràcters) i respostes curtes (màxim 90 caràcters), perquè es llegeixen en un mòbil.${extra}
+- Fes servir NOMÉS el que es diu a la transcripció. No t'inventis res.
+
+Respon ÚNICAMENT amb les preguntes dins d'un bloc de codi, sense explicacions ni negretes, amb aquest format EXACTE:`}
+};
+function prompt(op = {}) {
+  const P = PROMPT[op.ui] || PROMPT.es, [wt, wm, wp, wc] = P.W, [pt, pp, pr, pc] = P.plantilla;
+  const n = Math.min(20, Math.max(3, +op.n || 8));
+  const idioma = op.idioma && IDIOMAS[op.idioma] ? P.idioma(op.idioma) : P.mismo;
+  const extra = (op.nivel ? P.nivel(op.nivel) : "") + (op.extra ? P.extra(op.extra) : "");
+  return `${P.cuerpo(n, op.titulo, idioma, extra)}
 
 \`\`\`
-TÍTULO: (un título corto)
+${wt}: ${pt}
 ---
-MOMENTO: 1:23
-PREGUNTA: (texto de la pregunta)
-A) (respuesta)
-B) (respuesta)
-C) (respuesta)
-D) (respuesta)
-CORRECTA: (letra de la correcta)
+${wm}: 1:23
+${wp}: ${pp}
+A) ${pr}
+B) ${pr}
+C) ${pr}
+D) ${pr}
+${wc}: ${pc}
 ---
-MOMENTO: 2:05
-PREGUNTA: …
+${wm}: 2:05
+${wp}: …
 A) …
 B) …
 C) …
-CORRECTA: …
+${wc}: …
 ---
 \`\`\`
 
-Transcripción:
+${P.fin}
 ${op.texto || ""}`;
 }
 
