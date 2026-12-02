@@ -66,7 +66,7 @@ if (DIR) await p.screenshot({ path: DIR + "/cuaderno-notas.png", fullPage: true 
 
 /* rúbricas: la categoría «Trabajos y cuaderno» usa «Exposición oral» (hecha) y la columna se pone tocando niveles */
 await p.click('[data-cq="cats"]'); await p.click('[data-cqf="cats"] [data-cq="rub"][data-i="2"]'); await p.waitForSelector(".cq-rub-op");
-ok(await p.locator(".cq-rub-op").count() === 10, "hay 10 rúbricas hechas para elegir");
+ok(await p.locator(".cq-rub-op").count() === await p.evaluate(() => LYARubricas.LISTAS.length) && await p.locator(".cq-rub-op").count() >= 40, "están todas las rúbricas hechas para elegir (5 por tipo de actividad)");
 await p.click('[data-cq="rub-usar"][data-r="p:expo"]');
 ok(/Exposición oral/.test(await p.textContent('[data-cqf="cats"] [data-cq="rub"][data-i="2"]')), "la categoría ya tiene la rúbrica «Exposición oral»");
 await p.click('[data-cqf="cats"] button[type=submit]'); await espera(200);

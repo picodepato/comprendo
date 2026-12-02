@@ -33,7 +33,7 @@ const MAXPTS = 4000;
 
 let D = null, G = "", CU = null, V = 0, cargadoDe = "", appEl = null;
 let tGuardar = 0, guardando = false, pendiente = false, estado = "", fallo = false;
-let rubI = -1, rubEd = null, rubModo = store.get("lyaCqRubModo") === "uno" ? "uno" : "tabla", rubAl = 0, iaQue = "", infModo = "alumno";
+let rubModoAntes = null, rubI = -1, rubVuelta = "cat", borrCol = null, rubEd = null, rubModo = store.get("lyaCqRubModo") === "uno" ? "uno" : "tabla", rubAl = 0, iaQue = "", infModo = "alumno";
 let diaL = hoyS(), modoPlano = "lista", elegido = "", popSitio = "", formNotas = "", infU = "", infDe = inicioCurso(), infA = hoyS();
 
 /* ---------- datos ---------- */
@@ -123,7 +123,8 @@ let pRub = null;
 const cargaRub = () => RB() ? Promise.resolve() : (pRub ||= new Promise(ok => { const s = document.createElement("script"); s.src = "cuaderno/rubricas.js"; s.onload = s.onerror = () => ok(); document.head.appendChild(s); }));
 const rubDe = id => !id ? null : (CU.rub || {})[id] ? {...CU.rub[id], id} : (RB()?.LISTAS || []).find(r => r.id === id) || null;
 const rubIdCat = catId => { const c = CU.cats.find(x => x.id === catId); return c && !c.puntos && rubDe(c.rub) ? c.rub : ""; };
-const rubCol = col => !col || col.auto ? null : rubDe(rubIdCat(col.cat));
+/* col.rub: la rúbrica elegida al crear la columna ("" = con número). Las columnas antiguas usan la de su categoría. */
+const rubCol = col => !col || col.auto ? null : col.rub !== undefined ? rubDe(col.rub) : rubDe(rubIdCat(catDe(col.cat)));
 const selCol = (col, rid) => { const e = (CU.rn || {})[col.id]; return e && e.r === rid ? e.s : {}; };
 function recalcula(rid) {  /* después de cambiar una rúbrica: vuelve a sacar la nota de las columnas puestas con ella */
   const rub = rubDe(rid); if (!rub || !RB()) return;
@@ -202,6 +203,7 @@ VISTA.notas = () => {
   const nomCat = id => (cats.find(c => c.id === id) || {}).n || "";
   return `<div class="cq-bar">
       <button class="btn main" type="button" data-cq="col-nueva">➕ Nueva columna</button>
+      <button class="btn" type="button" data-cq="rubs">📐 Rúbricas</button>
       <button class="btn" type="button" data-cq="cats">⚖️ Categorías y pesos</button>
       <button class="btn" type="button" data-cq="excel">⬇️ Excel</button>
       <label class="cq-chk"><input type="checkbox" data-cqk="sinHacer0"${CU.sinHacer0 ? " checked" : ""}> Los deberes no hechos a tiempo cuentan un 0</label></div>
@@ -214,24 +216,57 @@ VISTA.notas = () => {
       ${cats.map(c => `<th class="cq-med"><span>Media ${esc(c.n)}</span><small>${Math.round(100 * (+c.peso || 0) / (sumaP || 1))} %</small></th>`).join("")}<th class="cq-med cq-fin">Nota final</th></tr></thead>
       <tbody>${A.map(u => `<tr data-u="${esc(u.usuario)}"><th class="cq-fijo" scope="row">${esc(nom(u.usuario))}</th>
         ${cols.map(c => { const x = puesta(c, u.usuario), au = c.auto ? notaDeber(c.d, u.usuario) : null, no = c.auto && !tieneDeber(c.d, u.usuario);
-          const al = c.auto ? (c.d.alumnos || []).find(y => y.usuario === u.usuario) : null, tp = c.auto && tardePend(c.d, al);
-          return `<td${tp ? ' class="cq-tiene-tarde"' : ""}>${tp ? `<span class="cq-tardeb" title="${esc(`Nota nueva fuera de plazo: ${n1(al.tarde)}`)}">⏰</span>` : ""}<input class="cq-n ${color(x !== null ? x : au)}${no ? " cq-nolotiene" : ""}" inputmode="decimal" autocomplete="off" aria-label="${esc(c.n)} de ${esc(nom(u.usuario))}" data-c="${esc(c.id)}" value="${x !== null ? n1(x) : ""}" placeholder="${au !== null ? n1(au) : "—"}"${no ? ' title="No tenía este deber: no cuenta"' : ""}></td>`; }).join("")}
+          const al = c.auto ? (c.d.alumnos || []).find(y => y.usuario === u.usuario) : null, tp = c.auto && tardePend(c.d, al), rc = rubCol(c);
+          return `<td${tp ? ' class="cq-tiene-tarde"' : ""}>${tp ? `<span class="cq-tardeb" title="${esc(`Nota nueva fuera de plazo: ${n1(al.tarde)}`)}">⏰</span>` : ""}<input class="cq-n ${color(x !== null ? x : au)}${no ? " cq-nolotiene" : ""}${rc ? " cq-conrub" : ""}" inputmode="decimal" autocomplete="off" aria-label="${esc(c.n)} de ${esc(nom(u.usuario))}" data-c="${esc(c.id)}" value="${x !== null ? n1(x) : ""}" placeholder="${au !== null ? n1(au) : rc ? "📐" : "—"}"${no ? ' title="No tenía este deber: no cuenta"' : ""}${rc ? ` readonly data-cq="rub-uno" data-id="${esc(c.id)}" title="${esc(`Toca para completar la rúbrica «${rc.n}»`)}"` : ""}></td>`; }).join("")}
         ${filaMedias(u.usuario, cols)}</tr>`).join("")}</tbody></table></div>
     ${!cols.length ? `<p class="pf-vacio">Todavía no hay columnas. Manda deberes desde la web o pulsa «➕ Nueva columna» (un examen, un trabajo, el cuaderno…).</p>` : ""}
     ${quitadas.length ? `<details class="cq-quit"><summary>Deberes que has quitado del cuaderno (${quitadas.length})</summary><ul>${quitadas.map(c => `<li>${esc(c.n)} <button type="button" class="btn" data-cq="auto-volver" data-id="${esc(c.d.id)}">Volver a ponerlo</button></li>`).join("")}</ul></details>` : ""}`;
 };
-const formDeNotas = () => formNotas === "cats" ? formCats() : formNotas === "rub" ? formRub() : formNotas === "rubed" ? formRubEd() : formNotas === "rubia" ? formRubIA()
+const formDeNotas = () => formNotas === "cats" ? formCats() : formNotas === "rubs" ? formRubs() : formNotas === "rub" ? formRub() : formNotas === "rubed" ? formRubEd() : formNotas === "rubia" ? formRubIA()
   : formNotas.startsWith("llenar:") ? formLlenar(formNotas.slice(7)) : formNotas ? formCol(formNotas) : "";
 const filaMedias = (u, cols) => CU.cats.map(c => { const m = mediaCat(c, u, cols); return `<td class="cq-med ${color(m)}" data-m="${esc(c.id)}">${m === null ? "—" : n1(m)}</td>`; }).join("")
   + (m => `<td class="cq-med cq-fin ${color(m)}" data-m="fin">${m === null ? "—" : n1(m)}</td>`)(media(u, cols));
 function formCol(idc) {
-  const nueva = idc === "nueva", c = nueva ? {n: "", cat: (CU.cats.find(x => x.id === "examenes") || CU.cats.find(x => !x.puntos) || {}).id, fecha: hoyS()} : CU.cols.find(x => x.id === idc) || {};
+  const nueva = idc === "nueva", base = nueva ? {n: "", cat: (CU.cats.find(x => x.id === "examenes") || CU.cats.find(x => !x.puntos) || {}).id, fecha: hoyS()} : CU.cols.find(x => x.id === idc) || {};
+  const c = borrCol && borrCol.idc === idc ? borrCol : {...base, rub: base.rub !== undefined ? base.rub : rubIdCat(catDe(base.cat))};
+  const conRub = c.tipo ? c.tipo === "rub" : !!c.rub;
   return `<form class="cq-form" data-cqf="col" data-id="${esc(idc)}"><h3>${nueva ? "➕ Nueva columna" : "✏️ Cambiar la columna"}</h3>
     <label>Nombre <input name="n" required maxlength="40" value="${esc(c.n)}" placeholder="Examen tema 3"></label>
     <label>Categoría <select name="cat">${CU.cats.filter(x => !x.puntos).map(x => `<option value="${esc(x.id)}"${x.id === c.cat ? " selected" : ""}>${esc(x.n)}</option>`).join("")}</select></label>
     <label>Fecha <input type="date" name="fecha" value="${esc(c.fecha || "")}"></label>
-    ${CU.cats.some(x => !x.puntos && rubIdCat(x.id)) ? `<p class="cq-ayuda">📐 Si la categoría tiene rúbrica, al guardar se abre para poner las notas tocando el nivel de cada criterio.</p>` : ""}
+    <fieldset class="cq-tipo"><legend>¿Cómo se pone la nota?</legend>
+      <label><input type="radio" name="tipo" value="num"${conRub ? "" : " checked"}> 🔢 Con un número (de 0 a 10)</label>
+      <label><input type="radio" name="tipo" value="rub"${conRub ? " checked" : ""}> 📐 Completando una rúbrica</label></fieldset>
+    <div class="cq-rubsel"${conRub ? "" : " hidden"}>
+      ${RB() ? `<label>Rúbrica <select name="rub">${opcionesRub(c.rub)}</select></label>
+      <div class="cq-fbt"><button class="btn" type="button" data-cq="col-rub-ver">👀 Ver y cambiar la rúbrica</button> <button class="btn" type="button" data-cq="col-rub-nueva">➕ Crear una rúbrica nueva</button> <button class="btn" type="button" data-cq="col-rub-ia">🤖 Crear con IA</button></div>
+      <p class="cq-ayuda">📐 La nota de cada alumno en esta columna se pone completando la rúbrica: tocas el nivel de cada criterio (en una tabla o alumno por alumno) y la nota sale sola.</p>` : `<p class="cq-ayuda">Cargando las rúbricas…</p>`}</div>
     <div class="cq-fbt"><button class="btn main" type="submit">💾 Guardar</button> <button class="btn" type="button" data-cq="form-cerrar">Cancelar</button>${nueva ? "" : ` <button class="btn cq-borrar" type="button" data-cq="col-borrar" data-id="${esc(idc)}">🗑️ Borrar la columna y sus notas</button>`}</div></form>`;
+}
+/* la lista de rúbricas para elegir: las del profe y las hechas, por tipo de actividad */
+function opcionesRub(sel) {
+  const R = RB(); if (!R) return "";
+  const T = R.TIPOS || [], mias = Object.keys(CU.rub || {}).map(rubDe).filter(Boolean), sinT = R.LISTAS.filter(r => !T.some(t => t.id === r.t));
+  const op = r => `<option value="${esc(r.id)}"${r.id === sel ? " selected" : ""}>${esc(r.n)}</option>`;
+  return `<option value="">— Elige una rúbrica —</option>${mias.length ? `<optgroup label="Tus rúbricas">${mias.map(op).join("")}</optgroup>` : ""}
+    ${T.map(t => { const L = R.LISTAS.filter(r => r.t === t.id); return L.length ? `<optgroup label="${esc(`${t.e || ""} ${t.n}`.trim())}">${L.map(op).join("")}</optgroup>` : ""; }).join("")}
+    ${sinT.length ? `<optgroup label="Otras">${sinT.map(op).join("")}</optgroup>` : ""}`;
+}
+/* lo escrito en el formulario de la columna, para volver a él después de crear o cambiar una rúbrica */
+const leeColForm = f => ({idc: f.dataset.id, n: f.n.value, cat: f.cat.value, fecha: f.fecha.value, tipo: (f.querySelector("[name=tipo]:checked") || {}).value || "num", rub: f.rub ? f.rub.value : ""});
+/* 📐 Rúbricas: todas, por tipo de actividad; se ven, se cambian, se crean y se crean con IA */
+function formRubs() {
+  const R = RB();
+  if (!R) return `<div class="cq-form"><p>Cargando las rúbricas…</p></div>`;
+  const T = R.TIPOS || [], mias = Object.keys(CU.rub || {}).map(rubDe).filter(Boolean), usos = id => CU.cols.filter(c => c.rub === id).length;
+  const li = (r, mia) => `<li class="cq-rub-op"><b>${esc(r.n)}</b><small>${r.crit.map(k => `${esc(k.n)} (${+k.p || 0} %)`).join(" · ")}</small>
+    <span class="cq-fbt"><button class="btn" type="button" data-cq="rub-editar" data-r="${esc(r.id)}">👀 Ver y cambiar</button>${usos(r.id) ? ` <span class="cq-usa">✓ En ${usos(r.id)} columna${usos(r.id) > 1 ? "s" : ""}</span>` : ""}${mia && !rubEnUso(r.id) ? ` <button class="cq-mini" type="button" data-cq="rub-borrar" data-r="${esc(r.id)}" title="Borrar esta rúbrica">🗑️</button>` : ""}</span></li>`;
+  return `<div class="cq-form cq-rub cq-rubs"><h3>📐 Rúbricas</h3>
+    <p class="cq-ayuda">Al crear una columna eliges «📐 Completando una rúbrica» y cuál: la nota de cada alumno se pone completando la rúbrica. Aquí puedes ver las rúbricas hechas, cambiarlas (se guarda una copia tuya) o crear las tuyas.</p>
+    <div class="cq-fbt"><button class="btn main" type="button" data-cq="rub-nueva">➕ Crear una rúbrica</button> <button class="btn" type="button" data-cq="rub-ia">🤖 Crear con IA</button> <button class="btn" type="button" data-cq="form-cerrar">Cerrar</button></div>
+    ${mias.length ? `<h4>Tus rúbricas</h4><ul class="cq-rub-ops">${mias.map(r => li(r, true)).join("")}</ul>` : ""}
+    ${T.map(t => { const L = R.LISTAS.filter(r => r.t === t.id); return L.length ? `<details class="cq-rubt"><summary>${esc(t.e || "")} ${esc(t.n)} <small>(${L.length})</small></summary><ul class="cq-rub-ops">${L.map(r => li(r)).join("")}</ul></details>` : ""; }).join("")}
+    ${(l => l.length ? `<details class="cq-rubt"><summary>Otras (${l.length})</summary><ul class="cq-rub-ops">${l.map(r => li(r)).join("")}</ul></details>` : "")(R.LISTAS.filter(r => !T.some(t => t.id === r.t)))}</div>`;
 }
 function formAuto(id) {
   const d = deberes().find(x => x.id === id); if (!d) return "";
@@ -265,7 +300,7 @@ function excel() {
 }
 
 /* ---------- rúbricas: elegir, crear, crear con IA y poner notas ---------- */
-const rubEnUso = id => [...CU.cats, ...(borrC || [])].some(c => c.rub === id);
+const rubEnUso = id => [...CU.cats, ...(borrC || []), ...CU.cols, ...(borrCol ? [borrCol] : [])].some(c => c.rub === id);
 function formRub() {
   const L = borrC || CU.cats, c = L[rubI], R = RB();
   if (!c) { formNotas = "cats"; return formCats(); }
@@ -286,7 +321,7 @@ function ponRub(id, migra) {
   const antes = c.rub;
   for (const x of [c, CU.cats.find(k => k.id === c.id)].filter(Boolean)) { if (id) x.rub = id; else delete x.rub; }
   /* si se ha cambiado la rúbrica que ya usaba (y se ha guardado como copia), lo que estaba puesto pasa a la copia */
-  if (migra && antes && id && antes !== id) for (const col of CU.cols) if (catDe(col.cat) === c.id && CU.rn?.[col.id]?.r === antes) CU.rn[col.id].r = id;
+  if (migra && antes && id && antes !== id) for (const col of CU.cols) if (catDe(col.cat) === c.id) { if (CU.rn?.[col.id]?.r === antes) CU.rn[col.id].r = id; if (col.rub === antes) col.rub = id; }
   if (id) recalcula(id);
   cambio();
 }
@@ -302,7 +337,7 @@ function formRubEd() {
       <div class="cq-cat"><input name="kn" maxlength="60" value="${esc(k.n)}" placeholder="Nombre del criterio" aria-label="Nombre del criterio ${j + 1}"><label class="cq-peso">Peso <input name="kp" type="number" min="0" max="100" value="${+k.p || 0}" aria-label="Peso del criterio ${j + 1}"> %</label><button type="button" class="cq-mini" data-cq="crit-borrar" data-j="${j}" title="Borrar el criterio">🗑️</button></div>
       <div class="cq-descs">${r.niv.map((v, i) => `<label><span>${esc(v.n)}</span><textarea name="kd${i}" rows="2" maxlength="300" placeholder="Qué hace el alumno en este nivel">${esc(k.d[i] || "")}</textarea></label>`).join("")}</div></fieldset>`).join("")}</div>
     <p class="cq-ayuda">Los pesos suman ${suma} %${suma !== 100 ? " (no hace falta que sumen 100: se reparte en proporción)" : ""}. La nota de la columna es la media de los niveles elegidos según su peso, con un decimal.</p>
-    <div class="cq-fbt"><button class="btn" type="button" data-cq="crit-nuevo"${r.crit.length >= 10 ? " disabled" : ""}>➕ Otro criterio</button> <button class="btn main" type="submit">💾 Guardar y usarla</button> <button class="btn" type="button" data-cq="rub-volver-lista">Cancelar</button></div></form>`;
+    <div class="cq-fbt"><button class="btn" type="button" data-cq="crit-nuevo"${r.crit.length >= 10 ? " disabled" : ""}>➕ Otro criterio</button> <button class="btn main" type="submit">💾 ${rubVuelta === "lib" ? "Guardar" : "Guardar y usarla"}</button> <button class="btn" type="button" data-cq="rub-volver-lista">Cancelar</button></div></form>`;
 }
 function leerRubEd(f) {
   const r = rubEd.r, E = f.elements, num = (x, max) => { const v = +String(x).replace(",", "."); return isNaN(v) ? 0 : Math.max(0, Math.min(max, Math.round(v * 10) / 10)); };
@@ -318,7 +353,10 @@ function guardaRubEd(f) {
   let id = rubEd.id;
   if (pred && JSON.stringify(copiaRub(pred)) === JSON.stringify(r)) id = pred.id;  /* sin cambios: se queda la hecha, por su id */
   else { if (!id || pred) id = "r" + id6(); (CU.rub ||= {})[id] = r; }
-  ponRub(id, true); rubEd = null; formNotas = "cats"; pintar();
+  rubEd = null;
+  if (rubVuelta === "col" && borrCol) { borrCol.tipo = "rub"; if (borrCol.rub && borrCol.rub !== id) for (const col of CU.cols) if (col.id === borrCol.idc && CU.rn?.[col.id]?.r === borrCol.rub) CU.rn[col.id].r = id; borrCol.rub = id; recalcula(id); cambio(); formNotas = borrCol.idc; return pintar(); }
+  if (rubVuelta === "lib") { recalcula(id); cambio(); formNotas = "rubs"; return pintar(); }
+  ponRub(id, true); formNotas = "cats"; pintar();
 }
 function formRubIA() {
   return `<div class="cq-form cq-rub"><h3>🤖 Crear una rúbrica con IA</h3>
@@ -930,13 +968,21 @@ document.addEventListener("click", e => {
     case "auto-edit": { formNotas = ""; pintar(); document.getElementById("cq-form").innerHTML = formAuto(b.dataset.id.slice(2)); document.querySelector("#cq-form select")?.focus(); return; }
     case "cats": borrC = null; formNotas = formNotas === "cats" ? "" : "cats"; return pintar();
     case "habs": borrH = null; formNotas = formNotas === "habs" ? "" : "habs"; return pintar();
-    case "form-cerrar": formNotas = ""; borrC = borrH = null; return pintar();
+    case "form-cerrar": formNotas = ""; borrC = borrH = borrCol = null; rubEd = null; if (rubModoAntes) { rubModo = rubModoAntes; rubModoAntes = null; } return pintar();
+    case "rubs": borrCol = null; rubVuelta = "lib"; formNotas = formNotas === "rubs" ? "" : "rubs"; cargaRub().then(pintaForm); return pintar();
+    case "col-rub-nueva": case "col-rub-ver": case "col-rub-ia": {
+      borrCol = leeColForm(b.closest("form")); borrCol.tipo = "rub"; rubVuelta = "col"; const R = RB(); if (!R) return;
+      if (a === "col-rub-ia") { formNotas = "rubia"; return pintaForm(); }
+      if (a === "col-rub-ver") { const r = rubDe(borrCol.rub); if (!r) return alert("Elige primero una rúbrica."); rubEd = {id: r.id, r: copiaRub(r)}; }
+      else rubEd = {id: null, r: {n: "", niv: R.NIV(), crit: [0, 1, 2].map(() => ({id: "x" + id6(), n: "", p: 0, d: ["", "", "", ""]}))}};
+      formNotas = "rubed"; return pintaForm(); }
+    case "rub-uno": { const A = alumnos(), i = A.findIndex(x => x.usuario === u); formNotas = "llenar:" + b.dataset.id; rubModoAntes ||= rubModo; rubModo = "uno"; rubAl = Math.max(0, i); pintar(); document.getElementById("cq-form")?.scrollIntoView({block: "start"}); return; }
     case "col-borrar": if (!confirm("¿Borrar esta columna y todas sus notas?")) return; CU.cols = CU.cols.filter(c => c.id !== b.dataset.id); delete CU.notas[b.dataset.id]; if (CU.rn) delete CU.rn[b.dataset.id]; formNotas = ""; cambio(); return pintar();
-    case "rub": borrC = leerCats(b.closest("form")); rubI = +b.dataset.i; formNotas = "rub"; return pintaForm();
+    case "rub": borrC = leerCats(b.closest("form")); rubI = +b.dataset.i; rubVuelta = "cat"; formNotas = "rub"; return pintaForm();
     case "rub-usar": ponRub(b.dataset.r); formNotas = "cats"; return pintaForm();
     case "rub-quitar": ponRub(""); formNotas = "cats"; return pintaForm();
     case "rub-volver": formNotas = "cats"; rubEd = null; return pintaForm();
-    case "rub-volver-lista": formNotas = "rub"; rubEd = null; return pintaForm();
+    case "rub-volver-lista": formNotas = rubVuelta === "col" && borrCol ? borrCol.idc : rubVuelta === "lib" ? "rubs" : "rub"; rubEd = null; return pintaForm();
     case "rub-nueva": { const R = RB(); rubEd = {id: null, r: {n: "", niv: R.NIV(), crit: [0, 1, 2].map(() => ({id: "x" + id6(), n: "", p: 0, d: ["", "", "", ""]}))}}; formNotas = "rubed"; return pintaForm(); }
     case "rub-editar": { const r = rubDe(b.dataset.r); if (!r) return; rubEd = {id: r.id, r: copiaRub(r)}; formNotas = "rubed"; return pintaForm(); }
     case "rub-borrar": if (!confirm("¿Borrar esta rúbrica?")) return; delete CU.rub[b.dataset.r]; cambio(); return pintaForm();
@@ -950,7 +996,7 @@ document.addEventListener("click", e => {
       if (!rub) { document.getElementById("cq-ia-mal").textContent = avisos.join(" "); return; }
       rubEd = {id: null, r: rub, avisos}; formNotas = "rubed"; return pintaForm(); }
     case "rub-llenar": formNotas = "llenar:" + b.dataset.id; rubAl = 0; pintar(); document.getElementById("cq-form")?.scrollIntoView({block: "start"}); return;
-    case "rub-modo": rubModo = b.dataset.m === "uno" ? "uno" : "tabla"; store.set("lyaCqRubModo", rubModo); return pintaForm();
+    case "rub-modo": rubModoAntes = null; rubModo = b.dataset.m === "uno" ? "uno" : "tabla"; store.set("lyaCqRubModo", rubModo); return pintaForm();
     case "rub-al": rubAl += +b.dataset.d; return pintaForm();
     case "rub-nivel": return ponNivel(b.dataset.col, b.dataset.u, b.dataset.k, +b.dataset.l);
     case "inf-modo": infModo = b.dataset.m === "clase" ? "clase" : "alumno"; return pintar();
@@ -1039,9 +1085,14 @@ document.addEventListener("submit", e => {
   }
   if (k === "col") {
     const n = f.n.value.trim().slice(0, 40); if (!n) return;
-    const c = {n, cat: f.cat.value, fecha: /^\d{4}-\d{2}-\d{2}$/.test(f.fecha.value) ? f.fecha.value : ""};
-    if (f.dataset.id === "nueva") { const id = "c" + id6(); CU.cols.push({id, ...c}); if (rubIdCat(c.cat)) { formNotas = "llenar:" + id; rubAl = 0; cambio(); return pintar(); } }
-    else Object.assign(CU.cols.find(x => x.id === f.dataset.id) || {}, c);
+    const conRub = (f.querySelector("[name=tipo]:checked") || {}).value === "rub", rub = conRub && f.rub ? f.rub.value : "";
+    if (conRub && !rubDe(rub)) return alert("Elige la rúbrica con la que se pone la nota (o crea una).");
+    const c = {n, cat: f.cat.value, fecha: /^\d{4}-\d{2}-\d{2}$/.test(f.fecha.value) ? f.fecha.value : "", rub};
+    let id = f.dataset.id, abreRub = false;
+    if (id === "nueva") { id = "c" + id6(); CU.cols.push({id, ...c}); abreRub = !!rub; }
+    else { const col = CU.cols.find(x => x.id === id) || {}; abreRub = !!rub && rubCol(col)?.id !== rub; Object.assign(col, c); if (rub) recalcula(rub); }
+    borrCol = null;
+    if (abreRub) { formNotas = "llenar:" + id; rubAl = 0; cambio(); return pintar(); }
   } else if (k === "auto") (CU.auto[f.dataset.id] ||= {}).cat = f.cat.value;
   else if (k === "cats") { const cs = leerCats(f); if (!cs.length) return alert("Tiene que haber al menos una categoría."); CU.cats = cs; }
   else if (k === "habs") { const hs = leerHabs(f); if (!hs.length) return alert("Tiene que haber al menos una habilidad."); CU.hab = hs; }
@@ -1060,6 +1111,10 @@ document.addEventListener("change", e => {
   if (el.id === "cq-inf-de" || el.id === "cq-inf-a") { if (el.id === "cq-inf-de") infDe = el.value; else infA = el.value; document.getElementById("cq-hoja").innerHTML = infModo === "clase" ? informeClase() : informe(infU); return; }
   if (el.id === "cq-ic-que") { franjas().que = el.value; cambio(); return pintaClase(); }
   if (el.closest(".cq-fr")) { franjas().f = leerFranjas(); cambio(); return pintaClase(); }
+  if (el.name === "cat" && el.closest('[data-cqf="col"]')) {  /* si la categoría tiene rúbrica, se propone esa */
+    const f = el.closest("form"), rid = rubIdCat(catDe(el.value)); if (!rid || !f.rub) return;
+    f.querySelector('[name=tipo][value=rub]').checked = true; f.rub.value = rid; f.querySelector(".cq-rubsel").hidden = false; return; }
+  if (el.name === "tipo" && el.closest('[data-cqf="col"]')) { el.closest("form").querySelector(".cq-rubsel").hidden = el.value !== "rub"; return; }
   if (el.id === "cq-rub-al") { rubAl = +el.value || 0; return pintaForm(); }
   if (el.classList.contains("cq-n")) {
     const x = leerN(el.value), tr = el.closest("tr"), u = tr.dataset.u, c = el.dataset.c;

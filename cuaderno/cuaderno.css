@@ -229,3 +229,9 @@ input.cq-sus,input.cq-apr,input.cq-not,input.cq-sob{border-color:currentColor}
 .cq-tarde li .btn{margin:0;min-height:40px}
 .cq-notas td.cq-tiene-tarde{position:relative}
 .cq-tardeb{position:absolute;top:0;right:0;font-size:13px;line-height:1;pointer-events:auto;cursor:help}
+/* columnas con rúbrica: la nota se pone completando la rúbrica */
+.cq-tipo{border:0;padding:0;margin:4px 0;display:flex;flex-wrap:wrap;gap:8px 14px}.cq-tipo legend{font-weight:700;margin-bottom:4px}
+.cq-tipo label{display:flex;gap:6px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--panel2);cursor:pointer}
+.cq-rubsel{display:flex;flex-direction:column;gap:6px}.cq-rubsel[hidden]{display:none}.cq-rubsel select{max-width:100%}
+.cq-n.cq-conrub{cursor:pointer;caret-color:transparent}.cq-n.cq-conrub:placeholder-shown{opacity:.8}
+.cq-rubt{margin:8px 0;padding:6px 10px;border-radius:10px;background:var(--panel2)}.cq-rubt summary{cursor:pointer;font-weight:700}

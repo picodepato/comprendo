@@ -40,7 +40,7 @@ ok(await P.inputValue("#admdc [name=lectura]") === "bear-a1", "la lectura elegid
 await P.selectOption("#admdc [data-dq=tipo]", "dictado");
 ok(await P.inputValue("#admdc [name=lectura]") === "dictado-bear-a1", "dictado: conserva la lectura");
 await P.selectOption("#admdc [data-dq=tipo]", "mates");
-ok(JSON.stringify(await sels()) === JSON.stringify(["tipo", "curso", "tema", "ap", "dif"]), "mates: curso → tema → apartado → dificultad");
+ok(JSON.stringify(await sels()) === JSON.stringify(["tipo", "curso", "tema", "ap"]) && await P.locator("#admdc [data-dqd]").count() === 3, "mates: curso → tema → apartado → niveles (uno, varios o los tres)");
 await P.selectOption("#admdc [data-dq=tipo]", "lectura");
 ok(await P.inputValue("#admdc [name=lectura]") === "bear-a1", "al volver a lecturas sigue la misma");
 

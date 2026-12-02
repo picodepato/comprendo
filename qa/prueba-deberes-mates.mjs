@@ -25,15 +25,25 @@ const P = await pagina(prof.j.token, "profe" + id, 1280);
 await P.goto(B + "/index.html#inicio", { waitUntil: "networkidle" }); await P.waitForFunction(() => window.LYA && document.getElementById("cta"));
 await P.click("#cta"); await P.click("#ctaadm"); await P.waitForSelector("#admc");
 await P.click(".ctatabs [data-tab=deberes]"); await P.waitForSelector("#admdc");
-ok(!(await P.locator("#admdc [data-dq=dif]").count()), "la dificultad no sale para una lectura");
+ok(!(await P.locator("#admdc [data-dqd]").count()), "los niveles no salen para una lectura");
 await P.selectOption("#admdc [data-dq=tipo]", "mates");
 const curso2 = await P.evaluate(() => [...document.querySelectorAll("#admdc [data-dq=curso] option")].map(o => o.value).find(v => /1/.test(v)));
 await P.selectOption("#admdc [data-dq=curso]", curso2); await P.selectOption("#admdc [data-dq=tema]", "t2"); await P.selectOption("#admdc [data-dq=ap]", "3");
-ok(await P.isVisible("#admdc [data-dq=dif]"), "al elegir mates sale la dificultad");
-await P.selectOption("#admdc [data-dq=dif]", "2"); await P.selectOption("#admdc [name=grupo]", g.j.id);
+ok(await P.locator("#admdc [data-dqd]").count() === 3 && await P.isChecked('#admdc [data-dqd][value="1"]'), "al elegir mates salen los 3 niveles (Fácil marcado)");
+await P.uncheck('#admdc [data-dqd][value="1"]'); await P.check('#admdc [data-dqd][value="2"]'); await P.selectOption("#admdc [name=grupo]", g.j.id);
 await P.click("#admdc [type=submit]"); await P.waitForSelector("[data-borrad]");
 const lista = await P.textContent("#admc .ctali");
 ok(/Mates · Tema 2 · 3\. Suma y resta de dos enteros · Medio/.test(lista), "el deber sale con su nombre en el panel: " + lista.slice(0, 120));
+
+/* 1b. varios niveles a la vez: un deber por nivel */
+await P.click("#admdc [data-dqd3]"); ok(await P.locator("#admdc [data-dqd]:checked").count() === 3, "«Los tres» marca los 3 niveles");
+await P.uncheck('#admdc [data-dqd][value="2"]'); await P.selectOption("#admdc [name=grupo]", g.j.id);
+await P.click("#admdc [type=submit]"); await P.waitForFunction(() => /2 niveles/.test(document.querySelector("#admm")?.textContent || ""));
+const lista2 = await P.textContent("#admc .ctali");
+ok(/Tema 2 · 3\. Suma y resta de dos enteros · Fácil/.test(lista2) && /Tema 2 · 3\. Suma y resta de dos enteros · Difícil/.test(lista2), "Fácil y Difícil a la vez: sale un deber de cada nivel");
+await P.click("#admdc [data-dqd]:checked"); await P.click("#admdc [data-dqd]:checked");
+await P.click("#admdc [type=submit]"); await espera(300);
+ok(/al menos un nivel/.test(await P.textContent("#admm")), "sin ningún nivel no deja mandar");
 
 /* 2. el alumno lo ve en Deberes y entra: empieza la práctica en Medio */
 const A = await pagina(al.j.token, "alu" + id, 420);
