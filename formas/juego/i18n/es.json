@@ -221,5 +221,22 @@
  "solvedCount": "Retos resueltos: {n}",
  "missCount": "Fallos: {n}",
  "gemsCount": "Gemas: {n}",
- "n.rightPlain": "¡Bien! Era {ans}."
+ "n.rightPlain": "¡Bien! Era {ans}.",
+ "rv.right": "¡Correcto!",
+ "rv.wrong": "No es correcto",
+ "rv.time": "Se apagó la antorcha",
+ "rv.yours": "Tu respuesta",
+ "rv.correct": "La respuesta correcta",
+ "rv.answer": "Respuesta",
+ "rv.continue": "Continuar",
+ "rv.heart": "Pierdes un corazón.",
+ "rv.shield": "El escudo te protege: no pierdes ningún corazón.",
+ "rv.practice": "En la práctica no pierdes corazones.",
+ "rv.lost": "Era tu último corazón.",
+ "rv.gems": "+{gems} gemas.",
+ "rv.left": "Te faltan {left} en esta sala.",
+ "rv.rect": "un rectángulo de {x} × {y}: área {a}, perímetro {p}",
+ "rv.box": "{x} × {y} × {z} = {v} cubitos",
+ "rv.gem": "+1 gema.",
+ "qAreaRombo": "Área del rombo: D y d son sus diagonales. ¿Cuánto mide? (en {unit})"
 }

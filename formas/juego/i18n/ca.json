@@ -221,5 +221,22 @@
  "solvedCount": "Reptes resolts: {n}",
  "missCount": "Errades: {n}",
  "gemsCount": "Gemmes: {n}",
- "n.rightPlain": "Molt bé! Era {ans}."
+ "n.rightPlain": "Molt bé! Era {ans}.",
+ "rv.right": "Correcte!",
+ "rv.wrong": "No és correcte",
+ "rv.time": "S'ha apagat la torxa",
+ "rv.yours": "La teva resposta",
+ "rv.correct": "La resposta correcta",
+ "rv.answer": "Resposta",
+ "rv.continue": "Continua",
+ "rv.heart": "Perds un cor.",
+ "rv.shield": "L'escut et protegeix: no perds cap cor.",
+ "rv.practice": "A la pràctica no perds cors.",
+ "rv.lost": "Era el teu últim cor.",
+ "rv.gems": "+{gems} gemmes.",
+ "rv.left": "Te'n falten {left} en aquesta sala.",
+ "rv.rect": "un rectangle de {x} × {y}: àrea {a}, perímetre {p}",
+ "rv.box": "{x} × {y} × {z} = {v} cubets",
+ "rv.gem": "+1 gemma.",
+ "qAreaRombo": "Àrea del rombe: D i d són les seves diagonals. Quant mesura? (en {unit})"
 }

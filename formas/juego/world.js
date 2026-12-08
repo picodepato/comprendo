@@ -149,7 +149,7 @@ export async function createWorld(canvas, labelLayer) {
   function setCamera(n) {
     if (n === 1) { camera = ortho; camera.position.set(0, 20, 0.001); view = { span: 11, at: new THREE.Vector3(0, 0, 0) }; }
     else if (n === 2) { camera = ortho; camera.position.set(0, 12, 8.5); view = { span: 11.5, at: new THREE.Vector3(0, -.4, .6) }; }
-    else { camera = persp; camera.position.set(0, 5.6, 9.8); view = { span: 0, at: new THREE.Vector3(0, 2.0, -.4) }; }
+    else { camera = persp; camera.position.set(0, 7.4, 9.2); view = { span: 0, at: new THREE.Vector3(0, 2.2, -.4) }; }
     camera.lookAt(view.at);
     resize();
   }
@@ -191,7 +191,9 @@ export async function createWorld(canvas, labelLayer) {
       const a = new THREE.Vector3(from[0], y + .01, -from[1]), b = new THREE.Vector3(to[0], y + .01, -to[1]);
       const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineDashedMaterial({ color: P.danger, dashSize: .18, gapSize: .12 }));
       l.computeLineDistances(); figure.add(l);
-      if (text) label(text, a.clone().add(b).multiplyScalar(.5).add(new THREE.Vector3(.45, 0, 0)), 'side h');
+      // la medida va a tres cuartos de la línea y a un lado: así dos diagonales que se cruzan no tapan sus números
+      const dir = b.clone().sub(a), side = new THREE.Vector3(-dir.z, 0, dir.x).normalize().multiplyScalar(.45);
+      if (text) label(text, a.clone().add(dir.multiplyScalar(.72)).add(side), 'side h');
     });
   }
   function arc(pts, i, y, text) {
@@ -225,7 +227,8 @@ export async function createWorld(canvas, labelLayer) {
   function drawSolid(spec) {
     clear(turntable); figure.add(turntable);
     const [a, b, c] = spec.dims; // ancho (x), fondo (z), alto (y), en unidades del reto
-    const k = spec.scale || Math.min(.62, 2.6 / Math.max(a, b, c));
+    // que quepa siempre en pantalla: ni muy ancho ni muy alto sobre el altar
+    const k = spec.scale || Math.min(.62, 2.6 / Math.max(a, b), 1.9 / c);
     turntable.position.set(0, ALTAR_TOP + c * k / 2, 0);
     const body = piece(spec.solid === 'ortoedro' ? 'cubo' : spec.solid, spec.cubes ? null : P.shape);
     body.scale.set(a * k, c * k, b * k);
@@ -238,13 +241,19 @@ export async function createWorld(canvas, labelLayer) {
         q.position.set((i - (a - 1) / 2) * k, (h - (c - 1) / 2) * k, (j - (b - 1) / 2) * k); g.add(q);
       }
       turntable.add(g);
+      if (spec.cubes === 'base') {
+        // el cuerpo entero se sigue viendo, translúcido, con la primera capa de cubitos dentro
+        const ghost = piece(spec.solid === 'ortoedro' ? 'cubo' : spec.solid);
+        ghost.traverse((m) => { if (m.isMesh) m.material = new THREE.MeshStandardMaterial({ color: P.shape, transparent: true, opacity: .38, depthWrite: false, flatShading: true }); });
+        ghost.scale.set(a * k, c * k, b * k); turntable.add(ghost);
+      }
       const wire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(a * k, c * k, b * k)), lineMat(P.ink));
       turntable.add(wire);
     } else {
       turntable.add(body);
       body.traverse((m) => { if (m.isMesh) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), lineMat(P.ink)); e.scale.copy(body.scale); turntable.add(e); } });
     }
-    turntable.rotation.y = spec.turn ?? -.6;
+    turntable.rotation.y = spec.turn ?? (spec.solid === 'prisma_tri' ? -0.9 : -.6);
     (spec.labels || []).forEach(([text, local]) => labelOn(text, turntable, new THREE.Vector3(local[0] * a * k / 2, local[1] * c * k / 2, local[2] * b * k / 2), 'side'));
   }
 

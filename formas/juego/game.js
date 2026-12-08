@@ -33,7 +33,7 @@ const rawStep = G.step;
 G.step = (a) => (flow === 'paused' ? false : rawStep(a));
 kernel.on((ev, a) => {
   if (ev === 'step') onStep(a);
-  else { taught.clear(); if (flow === 'ended' && G.status() === 'playing') flow = 'playing'; render(); }
+  else { taught.clear(); review = null; seen = null; if (flow === 'ended' && G.status() === 'playing') flow = 'playing'; render(); }
 });
 
 const t = (k, v = {}) => String(dict[lang]?.[k] ?? dict.es?.[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
@@ -114,7 +114,7 @@ function figSpec(S) {
   }
   const f = { ...ch.fig };
   if (f.kind === 'poly' && f.grid && !S.tools.cuadricula) delete f.grid;
-  if (f.kind === 'solid' && !f.cubes && (f.solid === 'ortoedro' || f.solid === 'cubo') && S.tools.cubitos) f.cubes = 'base';
+  if (f.kind === 'solid' && !f.cubes && (ch.t === 'ortoedro' || ch.t === 'cubo') && S.tools.cubitos) f.cubes = 'base';
   return f;
 }
 
@@ -122,7 +122,7 @@ function figSpec(S) {
 const ui = {
   stage: $('#stage'), stats: $('#stats'), path: $('#path'), room: $('#room'), torch: $('#torch'), question: $('#question'),
   answer: $('#answer'), news: $('#news'), tools: $('#tools'), turn: $('#turn'), draft: $('#draft'), offers: $('#offers'),
-  ready: $('#ready'), end: $('#end'), menu: $('#menu'), pause: $('#pause'), locale: $('#locale'), sound: $('#sound'),
+  ready: $('#ready'), end: $('#end'), review: $('#review'), menu: $('#menu'), pause: $('#pause'), locale: $('#locale'), sound: $('#sound'),
 };
 function btn(parent, id, content, cls = '') {
   const b = document.createElement('button');
@@ -200,6 +200,45 @@ function newsText(S) {
 }
 
 let figKey = '', shownLevel = 0;
+// Lo que el jugador tenía delante antes de su última acción: sirve para explicar la corrección.
+let seen = null, review = null;
+function snapshot(S) {
+  if (S.mode !== 'solve' || !S.ch) return null;
+  const ch = JSON.parse(JSON.stringify(S.ch));
+  return { ch, spec: figSpec(S), question: questionText(S), entry: S.entry, level: S.level };
+}
+// Ventana de corrección: qué se pedía, tu respuesta, la buena y por qué. No se sigue hasta pulsar Continuar.
+function makeReview(S, prev) {
+  if (!prev) return null;
+  const ch = prev.ch, nv = S.nv || {}, n = S.notice;
+  const right = S.ok === true, time = S.last === 'wait';
+  const rows = [], why = [];
+  let mine = '';
+  if (ch.k === 'choice') mine = ch.sel.filter(Boolean).map((id) => optName(ch, id)).join(t('and'));
+  else if (ch.k === 'num') mine = prev.entry ? prev.entry + (ch.unit ? ' ' + ch.unit : '') : '';
+  else if (ch.t === 'construirTri') { const c = R.triClass([...R.TRI_BASE, [ch.b.x, ch.b.y]]); mine = c.flat ? t('n.flat') : optName(ch, c.lados) + t('and') + optName(ch, c.angulos); }
+  else if (ch.t === 'construirArea') mine = t('rv.rect', { x: ch.b.x, y: ch.b.y, a: ch.b.x * ch.b.y, p: 2 * (ch.b.x + ch.b.y) });
+  else mine = t('rv.box', { x: ch.b.x, y: ch.b.y, z: ch.b.z, v: ch.b.x * ch.b.y * ch.b.z });
+  const good = ch.k === 'build' ? (ch.t === 'construirTri' ? goalText(ch) : '') : answerText(ch, nv.ans);
+  if (!time && mine && !(right && ch.k !== 'build')) rows.push([t('rv.yours'), mine]);
+  if (good) rows.push([t(right ? 'rv.answer' : 'rv.correct'), good]);
+  if (ch.k === 'choice') {
+    if (!right) ch.sel.forEach((id, i) => { if (id && id !== ch.ans[i]) why.push(t('def.' + (id === 'rectangulo' && !TRI_T.has(ch.t) ? 'rect4' : id))); });
+    why.push(defText(ch));
+  } else if (ch.k === 'num') {
+    if (!right && nv.why && nv.why !== 'trap') why.push(t('why.' + nv.why));
+    if (nv.calc) why.push(t('n.calc', { calc: nv.calc, ans: good }));
+  } else {
+    if (!right && nv.why === 'trap') why.push(t('trap.' + ch.t));
+    why.push(t('defBuild.' + ch.t));
+  }
+  const effect = right
+    ? (n === 'won' ? t('n.won') : n === 'levelUp' ? t('n.levelUp', { name: t('lvl.' + S.level) }) : n === 'bossDown' ? t('n.bossDown', { gems: nv.gems })
+      : n === 'rightMore' ? t('rv.left', { left: nv.left }) : nv.gems ? t(nv.gems === 1 ? 'rv.gem' : 'rv.gems', { gems: nv.gems }) : '')
+    : t('rv.' + (n === 'lost' ? 'lost' : /Shield/.test(n) ? 'shield' : /^practice/.test(n) ? 'practice' : 'heart'));
+  return { right, time, title: t(right ? 'rv.right' : time ? 'rv.time' : 'rv.wrong'), effect, asked: prev.question, rows, why: why.filter(Boolean).join(' '), spec: prev.spec, level: prev.level };
+}
+function closeReview() { if (!review) return; review = null; idleSince = 0; render(); }
 function render() {
   const S = kernel.S;
   if (!S || !world) return;
@@ -227,13 +266,14 @@ function render() {
   stat('', 'gem', '× ' + S.gems, t('gemsLabel', { n: S.gems }));
 
   // Mundo: escenario del nivel y figura del reto
-  if (shownLevel !== S.level + 1) { shownLevel = S.level + 1; world.buildRoom(shownLevel); figKey = ''; }
-  const spec = figSpec(S), key = JSON.stringify(spec);
+  const wl = review ? review.level + 1 : S.level + 1;
+  if (shownLevel !== wl) { shownLevel = wl; world.buildRoom(shownLevel); figKey = ''; }
+  const spec = review ? review.spec : figSpec(S), key = JSON.stringify(spec);
   if (key !== figKey) { figKey = key; world.show(spec); }
   ui.turn.hidden = !(spec && spec.kind === 'solid');
   // La respuesta en curso, escrita sobre el mundo junto a la figura
   const said = $('#said'), ch0 = S.mode === 'solve' ? S.ch : null;
-  said.hidden = !ch0 || ch0.k === 'build';
+  said.hidden = !ch0 || ch0.k === 'build' || !!review;
   if (ch0?.k === 'num') said.textContent = `? = ${S.entry || '…'}${ch0.unit ? ' ' + ch0.unit : ''}`;
   else if (ch0?.k === 'choice') said.textContent = ch0.sel.some(Boolean) ? ch0.sel.map((x) => (x ? optName(ch0, x) : '?')).join(' · ') : '?';
 
@@ -338,7 +378,19 @@ function render() {
   }
 
   // Tesoro: elegir herramienta
-  ui.draft.hidden = !(S.mode === 'draft' && flow === 'playing');
+  ui.review.hidden = !review;
+  if (review) {
+    ui.review.dataset.result = review.right ? 'right' : 'wrong';
+    $('#review .seal').innerHTML = review.right ? ICON.gem : ICON.broken;
+    $('#review-title').textContent = review.title;
+    $('#review .effect').textContent = review.effect; $('#review .effect').hidden = !review.effect;
+    $('#review .asked').textContent = review.asked;
+    const dl = $('#review .rows'); dl.replaceChildren();
+    for (const [k, v] of review.rows) { const r = el('div', 'row'); r.append(el('dt', null, k), el('dd', null, v)); dl.append(r); }
+    $('#review .why').textContent = review.why; $('#review .why').hidden = !review.why;
+    $('#review-ok').textContent = t('rv.continue');
+  }
+  ui.draft.hidden = !(S.mode === 'draft' && flow === 'playing') || !!review;
   if (!ui.draft.hidden) {
     $('#draft-title').textContent = t('draftTitle');
     $('#draft-sub').textContent = t('draftSub');
@@ -352,9 +404,9 @@ function render() {
   // Menús
   ui.ready.hidden = flow !== 'ready';
   ui.menu.hidden = flow !== 'paused';
-  ui.end.hidden = status === 'playing' || flow === 'ready';
+  ui.end.hidden = status === 'playing' || flow === 'ready' || !!review;
   ui.pause.hidden = flow !== 'playing';
-  const modal = !ui.ready.hidden || !ui.menu.hidden || !ui.end.hidden || !ui.draft.hidden;
+  const modal = !ui.ready.hidden || !ui.menu.hidden || !ui.end.hidden || !ui.draft.hidden || !ui.review.hidden;
   ui.stage.classList.toggle('modal', modal);
   for (const e of ui.stage.children) {
     if (e.classList.contains('ga-menu')) continue;
@@ -392,7 +444,8 @@ function render() {
     const tally = $('#tally'); tally.replaceChildren();
     for (const [k, val] of [['solvedCount', S.solved], ['missCount', S.missed], ['gemsCount', S.gems]]) tally.append(el('span', null, t(k, { n: val })));
   }
-  ui.answer.inert = flow !== 'playing' || status !== 'playing';
+  ui.answer.inert = flow !== 'playing' || status !== 'playing' || !!review;
+  seen = snapshot(S);
 }
 
 // ---------- sonido ----------
@@ -415,13 +468,16 @@ function cue(type) {
 let acted = false, idleSince = 0;
 const IDLE_MS = 10000;
 function act(id) {
-  if (flow !== 'playing' || G.status() !== 'playing') return;
+  if (flow !== 'playing' || G.status() !== 'playing' || review) return;
   acted = true; idleSince = 0;
   G.step(id);
 }
 function onStep(a) {
   const S = kernel.S;
   if (flow === 'ready') flow = 'playing';
+  const prev = seen;
+  review = null;
+  if (a.type === 'check' || (a.type === 'wait' && S.ok === false)) review = makeReview(S, prev);
   if (a.type === 'check' || (a.type === 'wait' && S.ok === false)) {
     if (a.type === 'check' && S.ok) taught.add(S.nv?.ans?.ids ? 'choice' : S.nv?.ans?.n != null ? 'num' : 'build');
     cue(S.ok ? (S.notice === 'levelUp' ? 'level' : 'good') : 'bad');
@@ -444,6 +500,7 @@ function finish() {
 function setFlow(next) { flow = next; render(); }
 
 $('#start').addEventListener('click', () => setFlow('playing'));
+$('#review-ok').addEventListener('click', closeReview);
 ui.pause.addEventListener('click', () => setFlow('paused'));
 $('#resume').addEventListener('click', () => setFlow('playing'));
 $('#reset').addEventListener('click', () => { flow = 'ready'; G.reset(seed); setFlow('ready'); });
@@ -455,6 +512,7 @@ $('#turn-r').addEventListener('click', () => world.turn(.5));
 addEventListener('keydown', (e) => {
   if (e.target.closest?.('button') && (e.key === 'Enter' || e.key === ' ')) return;
   const S = kernel.S;
+  if (review && ['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); closeReview(); return; }
   if (e.key === 'Escape') { if (flow === 'playing') setFlow('paused'); else if (flow === 'paused') setFlow('playing'); return; }
   if (flow === 'ready' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setFlow('playing'); return; }
   if (flow !== 'playing' || !S) return;
@@ -484,7 +542,7 @@ placeNews();
 function frame(now) {
   // Si no haces nada, la antorcha de la sala se va consumiendo (acción de espera).
   const S = kernel.S;
-  if (flow === 'playing' && acted && !fast && !document.hidden && S.mode === 'solve' && G.status() === 'playing') {
+  if (flow === 'playing' && acted && !fast && !review && !document.hidden && S.mode === 'solve' && G.status() === 'playing') {
     if (!idleSince) idleSince = now;
     if (now - idleSince > IDLE_MS) { idleSince = now; G.step('wait'); }
   } else idleSince = 0;

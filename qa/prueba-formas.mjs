@@ -1,5 +1,5 @@
 // «La expedición de las formas» (#formas): tarjetas en Mates y Practicar, el juego carga en su marco (es/en/ca) con WebGL,
-// se juega el primer paso (marcar un tipo de triángulo → Comprobar), «formas:nivel» guarda el nivel alcanzado y lo pasa al juego (?hasta=),
+// se juega el primer paso (marcar un tipo de triángulo → Comprobar → ventana de corrección → Continuar), «formas:nivel» guarda el nivel alcanzado y lo pasa al juego (?hasta=),
 // el final de partida da XP y guarda el progreso (S.g.fo), un mensaje falso desde fuera del marco no da XP,
 // y en el móvil cabe sin scroll horizontal y el ✕ vuelve a Practicar. Sin errores en la consola.
 // Uso: node qa/prueba-formas.mjs http://localhost:8805 [carpeta-capturas]   (con qa/servidor-prueba.mjs o cualquier servidor estático)
@@ -31,6 +31,10 @@ await F.locator('[data-ga-action="opt-0-0"]').click();
 ok(/Equilátero/.test(await F.locator("#news").textContent()), "marcar «Equilátero» lo confirma en el juego");
 await F.locator('[data-ga-action="check"]').click();
 ok(/\S/.test(await F.locator("#news").textContent()) && await fr.evaluate(() => window.__GA__.state().turn === 2), "Comprobar responde");
+ok(await F.locator("#review").isVisible() && /Equilátero/.test(await F.locator("#review .rows").textContent()) && /lados iguales/.test(await F.locator("#review .why").textContent()),
+  "al comprobar sale la ventana de corrección: tu respuesta, la correcta y por qué");
+await F.locator("#review-ok").click();
+ok(await F.locator("#review").isHidden(), "«Continuar» cierra la corrección y deja seguir");
 if (CAP) await P.screenshot({ path: CAP + "/formas.png" });
 
 /* un mensaje que no viene del marco no cuenta */

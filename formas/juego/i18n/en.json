@@ -221,5 +221,22 @@
  "solvedCount": "Challenges solved: {n}",
  "missCount": "Mistakes: {n}",
  "gemsCount": "Gems: {n}",
- "n.rightPlain": "Well done! It was {ans}."
+ "n.rightPlain": "Well done! It was {ans}.",
+ "rv.right": "Correct!",
+ "rv.wrong": "Not quite",
+ "rv.time": "The torch went out",
+ "rv.yours": "Your answer",
+ "rv.correct": "The right answer",
+ "rv.answer": "Answer",
+ "rv.continue": "Continue",
+ "rv.heart": "You lose a heart.",
+ "rv.shield": "Your shield protects you: no heart lost.",
+ "rv.practice": "In practice you don't lose hearts.",
+ "rv.lost": "That was your last heart.",
+ "rv.gems": "+{gems} gems.",
+ "rv.left": "{left} more to go in this room.",
+ "rv.rect": "a {x} × {y} rectangle: area {a}, perimeter {p}",
+ "rv.box": "{x} × {y} × {z} = {v} cubes",
+ "rv.gem": "+1 gem.",
+ "qAreaRombo": "Area of the rhombus: D and d are its diagonals. What is it? (in {unit})"
 }

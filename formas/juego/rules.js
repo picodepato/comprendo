@@ -181,9 +181,10 @@
         [{ v: b * s, why: 'wLadoInclinado' }, { v: 2 * (b + s), why: 'wPerimetro' }], `${b} × ${h}`);
     },
     romboA(r) {
-      let D, d; do { D = 2 * r.int(2, 4); d = 2 * r.int(1, 3); } while (D === d);
+      // diagonales de 4 a 8 (la menor, de 4 a 6) para que el rombo no salga aplastado; las dos se rotulan D y d
+      let D, d; do { D = 2 * r.int(2, 4); d = 2 * r.int(2, 3); } while (D <= d);
       const u = r.pick(['cm', 'm']);
-      return num('romboA', 'K3', 'qArea', D * d / 2, u + '²', { kind: 'poly', depth: .3, pts: [[0, -d / 2], [D / 2, 0], [0, d / 2], [-D / 2, 0]], heights: [[[-D / 2, 0], [D / 2, 0], `${D} ${u}`], [[0, -d / 2], [0, d / 2], `${d} ${u}`]], grid: [-D / 2, -d / 2, D / 2, d / 2], shape: 'rombo' },
+      return num('romboA', 'K3', 'qAreaRombo', D * d / 2, u + '²', { kind: 'poly', depth: .3, pts: [[0, -d / 2], [D / 2, 0], [0, d / 2], [-D / 2, 0]], heights: [[[-D / 2, 0], [D / 2, 0], `D = ${D} ${u}`], [[0, -d / 2], [0, d / 2], `d = ${d} ${u}`]], grid: [-D / 2, -d / 2, D / 2, d / 2], shape: 'rombo' },
         [{ v: D * d, why: 'wMitad' }, { v: D + d, why: 'wSumaLados' }], `${D} × ${d} : 2`);
     },
     trapecioA(r) {
