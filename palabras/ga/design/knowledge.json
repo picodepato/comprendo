@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "concept",
+      "sourceId": "rae-ngle-morfologia",
+      "section": "Flexión: lexema y morfemas flexivos",
+      "dependsOn": [],
+      "statement": "A word splits into the lexema (carries the meaning, shared by its family) and morphemes. Gender (-o/-a) and number (-s, -es after a consonant) are inflectional morphemes: they change the form, not the meaning.",
+      "misconception": "The whole base word is the lexema (gato + s); plural is always -s (flors); gender and number are one piece (-as).",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "gatas = gat + -a + -s; flores = flor + -es; the lexema of panadero is pan-.",
+      "boundaryNote": "Only words from the game's fixed bank are used; every build has exactly one way to form the word from the hand."
+    },
+    {
+      "id": "K2",
+      "kind": "concept",
+      "sourceId": "rae-ngle-morfologia",
+      "section": "Derivación: prefijos y sufijos",
+      "dependsOn": [
+        "K1"
+      ],
+      "statement": "A derived word adds a prefix (des-, re-, in-, pre-, sub-, super-, anti-, bi-) before or a suffix (-ero, -ista, -ería, -ador, -eza, -ía, -itud, -mente, -oso) after a lexema; each affix adds a meaning (negation, repetition, person, place, quality, manner, abundance).",
+      "misconception": "Any word with a prefix and a suffix is parasynthetic; a suffix is part of the lexema.",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "florista = flor + -ista (persona); releer = re- (otra vez) + leer; zapatería = zapat + -ería (lugar).",
+      "boundaryNote": "Only words from the game's fixed bank are used; every build has exactly one way to form the word from the hand."
+    },
+    {
+      "id": "K3",
+      "kind": "concept",
+      "sourceId": "rae-ngle-morfologia",
+      "section": "Composición",
+      "dependsOn": [
+        "K1"
+      ],
+      "statement": "A compound joins two words in one (verb + noun: sacacorchos, abrelatas; noun + noun: bocacalle; adjective + adjective: agridulce, sordomudo); each part keeps the form it has inside the compound.",
+      "misconception": "Building a compound from the infinitive or the singular (sacar + corcho).",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "sacacorchos = saca + corchos; girasol = gira + sol.",
+      "boundaryNote": "Only words from the game's fixed bank are used; every build has exactly one way to form the word from the hand."
+    },
+    {
+      "id": "K4",
+      "kind": "concept",
+      "sourceId": "rae-ngle-morfologia",
+      "section": "Parasíntesis",
+      "dependsOn": [
+        "K2",
+        "K3"
+      ],
+      "statement": "A parasynthetic word takes a prefix and a suffix at the same time (en- + trist + -ecer), or joins two words and a suffix at once (quince + añ + -ero): the in-between forms (*entriste, *tristecer; *quinceaño, *añero) do not exist.",
+      "misconception": "desordenado, inmovilidad or reutilizable are parasynthetic because they have prefix and suffix, though desorden/ordenado exist and the word was built step by step.",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "aterrizar = a- + terr + -izar (no *atierra, *terrizar); desordenado is derived (desorden and ordenado exist).",
+      "boundaryNote": "Only words from the game's fixed bank are used; every build has exactly one way to form the word from the hand."
+    },
+    {
+      "id": "K5",
+      "kind": "concept",
+      "sourceId": "rae-ngle-morfologia",
+      "section": "Familia léxica",
+      "dependsOn": [
+        "K1"
+      ],
+      "statement": "A word family is the set of words that share a lexema and its meaning (pan, panadero, empanada, panecillo); words that only start with the same letters are not relatives.",
+      "misconception": "pantalla is in the family of pan because it starts with pan-.",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "Intruder of pan: pantalla; relative of diente: dentista (lexema dent-).",
+      "boundaryNote": "Only words from the game's fixed bank are used; every build has exactly one way to form the word from the hand."
+    },
+    {
+      "id": "K6",
+      "kind": "concept",
+      "sourceId": "rae-ngle-morfologia",
+      "section": "Sufijos apreciativos",
+      "dependsOn": [
+        "K2"
+      ],
+      "statement": "Evaluative suffixes add size or attitude without changing the word's category: diminutive (-ito/-ita, -illo, -ecito), augmentative (-azo, -ote, -ona, -aza) and pejorative (-ucho/-ucha, -ejo, -aco, -uza, -ajo). The diminutive keeps the gender of the base.",
+      "misconception": "Every -azo/-ote is pejorative; casa → casito.",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "casita = cas + -ita (diminutivo); casucha = cas + -ucha (despectivo).",
+      "boundaryNote": "Only words from the game's fixed bank are used; every build has exactly one way to form the word from the hand."
+    },
+    {
+      "id": "K7",
+      "kind": "concept",
+      "sourceId": "rae-dpd-siglas",
+      "section": "Siglas, acrónimos y acortamientos",
+      "dependsOn": [
+        "K1"
+      ],
+      "statement": "A sigla is formed from the initials of a phrase, usually skipping small words (DNI, ONU, IVA); an acrónimo joins pieces of several words (ofimática = oficina + informática); an acortamiento cuts the end of one word (bici, profe).",
+      "misconception": "Siglas keep the initials of de/el/sobre (DNID); bici is a sigla.",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "DNI from Documento Nacional de Identidad; cantautor = cant + autor; tele from televisión.",
+      "boundaryNote": "Only words from the game's fixed bank are used; every build has exactly one way to form the word from the hand."
+    }
+  ]
+}

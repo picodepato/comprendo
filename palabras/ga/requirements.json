@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "crea ahora otro juego esta vez de lengua castellana primero de eso para palabras deribadas, raiz parasinteticas, etc, formacion de palabras\n\n[clarify reply]\nMecánica: Forja de palabras (Recomendado) · Estilo: Pixel art · Contenidos: Lexema y morfemas, Derivadas y compuestas, Parasintéticas, Familia léxica y otros · Respuestas: Construyendo y eligiendo (Recomendado)\n\n[during build]\nlos juegos los creamos solo en español",
+  "ruleSources": [
+    {
+      "id": "rae-ngle-morfologia",
+      "publisher": "Real Academia Española y ASALE",
+      "url": "https://www.rae.es/gram%C3%A1tica/morfolog%C3%ADa",
+      "version": "Nueva gramática de la lengua española (2009), Morfología",
+      "summary": "Flexión y formación de palabras: lexema y morfemas flexivos de género y número; derivación por prefijos y sufijos; composición; parasíntesis (prefijo y sufijo a la vez, sin forma intermedia); sufijos apreciativos.",
+      "scope": "public"
+    },
+    {
+      "id": "rae-dpd-siglas",
+      "publisher": "Real Academia Española",
+      "url": "https://www.rae.es/dpd/sigla",
+      "version": "Diccionario panhispánico de dudas (2005), «sigla» y «acrónimo»",
+      "summary": "Sigla: palabra formada con las iniciales de una expresión compleja (ONU, DNI); acrónimo: palabra formada uniendo partes de varias palabras (ofimática, Mercosur).",
+      "scope": "public"
+    },
+    {
+      "id": "rd-217-2022",
+      "publisher": "BOE, Real Decreto 217/2022 (enseñanzas mínimas de la ESO), Lengua Castellana y Literatura",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-4975",
+      "version": "2022",
+      "summary": "Saberes básicos de 1.º-2.º ESO: reflexión sobre la lengua, procedimientos de formación de palabras y relaciones de significado entre palabras (familias léxicas).",
+      "scope": "public"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "source": "user",
+      "quote": "lengua castellana primero de eso",
+      "text": "Content for 1.º ESO Lengua castellana: every word, piece and explanation is in Spanish and fits the 1.º ESO word-formation unit.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R2",
+      "source": "user",
+      "quote": "formacion de palabras",
+      "text": "A run crosses 4 zones of 5 rooms (El taller, La mina, El horno, La cumbre), one per block of word formation, each ending with a boss.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": [],
+        "expect": "st === \"playing\" && s.level === 0 && s.path.length === 1"
+      }
+    },
+    {
+      "id": "R3",
+      "source": "user",
+      "quote": "Lexema y morfemas",
+      "text": "Zone 1 practises the lexema and the gender and number morphemes: build plural and feminine forms from pieces, cut words into lexema + morfemas, pick the lexema and name a morpheme.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R4",
+      "source": "user",
+      "quote": "palabras deribadas",
+      "text": "Zone 2 builds derived words from prefixes and suffixes (from a definition), cuts prefixes and suffixes off, and asks what a prefix or suffix means.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R5",
+      "source": "user",
+      "quote": "Derivadas y compuestas",
+      "text": "Zone 2 also builds and splits compound words (sacacorchos, girasol) and sorts words into simple, derivada or compuesta.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R6",
+      "source": "user",
+      "quote": "parasinteticas",
+      "text": "Zone 3 builds parasynthetic words (en- + trist + -ecer, quince + añ + -ero), cuts them into three pieces, and separates them from derived words with prefix and suffix whose middle steps exist (desordenado).",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R7",
+      "source": "user",
+      "quote": "Familia léxica y otros",
+      "text": "Zone 4 covers familia léxica (find the intruder or the relative), sufijos apreciativos (diminutive, augmentative, pejorative), siglas, acrónimos and acortamientos.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R8",
+      "source": "user",
+      "quote": "Forja de palabras",
+      "text": "Card roguelite: the hand holds morpheme pieces that are played onto the anvil; each correct word hits the room's monster, a miss costs a heart; between rooms the player picks a path and, in chests, golden pieces or tools.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R9",
+      "source": "user",
+      "quote": "Construyendo y eligiendo",
+      "text": "Answers are given by building words from cards, cutting a word by tapping between its letters, and choosing an option.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R10",
+      "source": "user",
+      "quote": "Pixel art",
+      "text": "Pixel-art forge scene (cozy-pixel pack): a smith, an anvil, a forge fire and one monster per zone, drawn on a low-resolution canvas without smoothing.",
+      "check": {
+        "kind": "visual"
+      }
+    },
+    {
+      "id": "R11",
+      "source": "user",
+      "quote": "los juegos los creamos solo en español",
+      "text": "The game ships in Spanish only: one locale and no language switch.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": [],
+        "expect": "st === \"playing\""
+      }
+    },
+    {
+      "id": "R12",
+      "source": "derived",
+      "quote": "",
+      "text": "After every Forjar a correction window says what was asked, your answer, the right one, its pieces and why, and waits for Continuar.",
+      "check": {
+        "kind": "play"
+      }
+    }
+  ]
+}

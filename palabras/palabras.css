@@ -1,0 +1,18 @@
+/* COMPRENDO · «La forja de palabras» (palabras/): tarjeta y marco del juego. El juego tiene su propio CSS en palabras/juego/. */
+.pa-tile{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:14px 0;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,#9b3546 24%,var(--panel)),var(--panel));border:1px solid var(--line);border-left:6px solid #9b3546;color:var(--ink);text-decoration:none}
+.pa-tile:hover{border-color:#9b3546}
+.pa-ti{font-size:40px;flex:none}
+.pa-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.35}
+.pa-tt b{font-size:18px}.pa-tt span,.pa-tt small{color:var(--mute);font-size:14px}
+.pa-tile .btn{flex:none}
+@media(max-width:480px){.pa-tile{flex-wrap:wrap}.pa-tile .btn{width:100%;justify-content:center}}
+
+.pa-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pa-salir{font-weight:600}
+.pa-tit{font-size:18px}
+.pa-stats{color:var(--mute);font-size:14px;margin-inline-start:auto}
+.pa-msg{margin:0;font-weight:600;min-height:0}
+.pa-msg:empty{display:none}
+.pa-frame{display:block;width:100%;height:min(860px,calc(100dvh - 150px));min-height:680px;border:0;border-radius:12px;background:#302033}
+/* móvil: el juego a pantalla completa, por encima de las barras de la web (el propio juego pone un ✕ para salir) */
+@media(max-width:600px){.pa-frame{position:fixed;inset:0;width:100vw;height:100dvh;min-height:0;border-radius:0;z-index:1000}}

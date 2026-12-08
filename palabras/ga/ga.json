@@ -1,0 +1,495 @@
+{
+  "id": "forja-palabras",
+  "title": "La forja de palabras",
+  "version": "0.1.0",
+  "claims": {
+    "knowledge": true,
+    "agents": true
+  },
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "i18n": {
+    "locales": [
+      "es"
+    ],
+    "default": "es",
+    "dir": "game/i18n"
+  },
+  "engine": "plain",
+  "genre": "Roguelite de cartas (forja de palabras)",
+  "workflow": "roguelite-run",
+  "entry": "game/index.html",
+  "domain": "Lengua castellana de 1.º de ESO: formación de palabras (lexema y morfemas, derivación, composición, parasíntesis, familia léxica, apreciativos, siglas, acrónimos y acortamientos)",
+  "knowledgeGoal": "Reconocer y formar palabras por sus piezas: lexema y morfemas flexivos, prefijos y sufijos con su significado, compuestas, parasintéticas (frente a derivadas paso a paso), familias léxicas, sufijos apreciativos, siglas, acrónimos y acortamientos.",
+  "minutes": 15,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "pixel",
+    "stylisation": "Pixel art cálido: una fragua con un herrero, su yunque y un monstruo de las faltas por zona (taller de ladrillo, mina con vigas, horno de lava, cumbre nevada), pintada en un lienzo de baja resolución sin suavizado.",
+    "palette": [
+      "#4c2b44",
+      "#f9ce9e",
+      "#38243a",
+      "#ae4f43",
+      "#ffffff",
+      "#9b3546",
+      "#35614e",
+      "#8b4860",
+      "#302033",
+      "#d48764"
+    ],
+    "camera": "Vista lateral fija: herrero a la izquierda, yunque en el centro y monstruo a la derecha; la palabra se forja encima del yunque.",
+    "conceit": "Forjar palabras a martillazos: cada pieza es un morfema y cada palabra bien forjada es un golpe al monstruo."
+  },
+  "art": {
+    "line": "code",
+    "staging": {
+      "cases": [
+        {
+          "id": "first-piece",
+          "actor": "herrero",
+          "seed": 1,
+          "prefix": [],
+          "action": "card-1"
+        },
+        {
+          "id": "first-forge",
+          "actor": "herrero",
+          "seed": 1,
+          "prefix": [
+            "card-1",
+            "card-2"
+          ],
+          "action": "check"
+        }
+      ]
+    }
+  },
+  "onboarding": {
+    "firstAction": "card-1"
+  },
+  "firstlook": {
+    "es": {
+      "about": [
+        "La forja de palabras",
+        "formación de palabras",
+        "lexema",
+        "morfemas",
+        "prefijos y sufijos"
+      ],
+      "goal": [
+        "Cruza el taller, la mina, el horno y la cumbre forjando palabras",
+        "vencer a los monstruos",
+        "no quedarse sin corazones"
+      ],
+      "firstAction": [
+        "Toca las piezas en orden",
+        "poner una pieza en el yunque",
+        "forjar la palabra"
+      ],
+      "confirmed": [
+        "Pones «mar»",
+        "la pieza aparece en el yunque"
+      ],
+      "nextAction": [
+        "¡Forjar!",
+        "Pulsa ¡Forjar!",
+        "poner la siguiente pieza"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "place-lex",
+        "seed": 1,
+        "prefix": [],
+        "action": "card-1"
+      },
+      {
+        "id": "place-num",
+        "seed": 1,
+        "prefix": [
+          "card-1"
+        ],
+        "action": "card-2"
+      },
+      {
+        "id": "remove",
+        "seed": 1,
+        "prefix": [
+          "card-1"
+        ],
+        "action": "del"
+      },
+      {
+        "id": "forge-right",
+        "seed": 1,
+        "prefix": [
+          "card-1",
+          "card-2"
+        ],
+        "action": "check"
+      },
+      {
+        "id": "forge-wrong",
+        "seed": 1,
+        "prefix": [
+          "card-0"
+        ],
+        "action": "check"
+      },
+      {
+        "id": "pick-prize",
+        "seed": 1,
+        "prefix": [
+          "card-1",
+          "card-2",
+          "check",
+          "door-0"
+        ],
+        "action": "pick-1"
+      },
+      {
+        "id": "fountain",
+        "seed": 1,
+        "prefix": [
+          "card-1",
+          "card-2",
+          "check",
+          "door-0",
+          "pick-1"
+        ],
+        "action": "door-1"
+      },
+      {
+        "id": "elite",
+        "seed": 1,
+        "prefix": [
+          "card-1",
+          "card-2",
+          "check"
+        ],
+        "action": "door-1"
+      },
+      {
+        "id": "elite-piece",
+        "seed": 1,
+        "prefix": [
+          "card-1",
+          "card-2",
+          "check",
+          "door-1"
+        ],
+        "action": "card-3"
+      },
+      {
+        "id": "elite-forge",
+        "seed": 1,
+        "prefix": [
+          "card-1",
+          "card-2",
+          "check",
+          "door-1",
+          "card-3",
+          "card-4"
+        ],
+        "action": "check"
+      },
+      {
+        "id": "magnifier",
+        "seed": 1,
+        "prefix": [
+          "card-1",
+          "card-2",
+          "check",
+          "door-1"
+        ],
+        "action": "hint"
+      }
+    ]
+  },
+  "inputWitness": {
+    "version": 2,
+    "cases": [
+      {
+        "id": "click-card",
+        "events": [
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"card-1\"]"
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "turn"
+          ],
+          "changes": true
+        }
+      },
+      {
+        "id": "enter-forges",
+        "events": [
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"card-1\"]"
+          },
+          {
+            "kind": "key",
+            "key": "Enter"
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "turn"
+          ],
+          "atLeast": 2
+        }
+      }
+    ]
+  },
+  "baselines": {
+    "informed": "agents/informed.mjs"
+  },
+  "env": {
+    "version": 1,
+    "observationSpace": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "room": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "kind": {
+          "enum": [
+            "practica",
+            "combate",
+            "elite",
+            "cofre",
+            "fuente",
+            "jefe"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "solve",
+            "map",
+            "draft",
+            "done"
+          ]
+        },
+        "hearts": {
+          "type": "integer"
+        },
+        "sparks": {
+          "type": "integer"
+        },
+        "heat": {
+          "type": "integer"
+        },
+        "need": {
+          "type": "integer"
+        },
+        "got": {
+          "type": "integer"
+        },
+        "gold": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "doors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "offers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "challenge": {
+          "type": "object",
+          "properties": {
+            "t": {
+              "type": "string"
+            },
+            "k": {
+              "enum": [
+                "build",
+                "cut",
+                "choice",
+                ""
+              ]
+            },
+            "q": {
+              "type": "string"
+            },
+            "qv": {
+              "type": "string",
+              "description": "JSON of the visible prompt data: base word, form, definition key, word to cut or classify"
+            },
+            "hand": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "placed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "word": {
+              "type": "string"
+            },
+            "cuts": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "sel": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "solved": {
+          "type": "integer"
+        },
+        "missed": {
+          "type": "integer"
+        }
+      }
+    },
+    "actionSpace": {
+      "card-0": {},
+      "card-1": {},
+      "card-2": {},
+      "card-3": {},
+      "card-4": {},
+      "card-5": {},
+      "opt-0-0": {},
+      "opt-0-1": {},
+      "opt-0-2": {},
+      "opt-0-3": {},
+      "opt-0-4": {},
+      "gap-1": {},
+      "gap-2": {},
+      "gap-3": {},
+      "gap-4": {},
+      "gap-5": {},
+      "gap-6": {},
+      "gap-7": {},
+      "gap-8": {},
+      "gap-9": {},
+      "gap-10": {},
+      "gap-11": {},
+      "gap-12": {},
+      "gap-13": {},
+      "gap-14": {},
+      "gap-15": {},
+      "gap-16": {},
+      "gap-17": {},
+      "gap-18": {},
+      "gap-19": {},
+      "del": {},
+      "check": {},
+      "hint": {},
+      "door-0": {},
+      "door-1": {},
+      "pick-0": {},
+      "pick-1": {},
+      "pick-2": {},
+      "wait": {}
+    },
+    "seats": {
+      "mode": "turn",
+      "ids": [
+        "player"
+      ]
+    },
+    "tasks": {
+      "difficulties": [
+        0,
+        1,
+        2
+      ],
+      "defaultDifficulty": 1,
+      "scenarios": [
+        "solo"
+      ],
+      "splits": {
+        "train": {
+          "from": 100000,
+          "to": 199999
+        },
+        "heldout": {
+          "from": 400000,
+          "to": 499999
+        },
+        "showcase": {
+          "from": 700000,
+          "to": 709999
+        }
+      }
+    },
+    "capabilities": [
+      {
+        "id": "spanish-word-formation",
+        "description": "Build Spanish words from morpheme cards given a definition or a form, cut words into morphemes, and classify words by formation (derived, compound, parasynthetic), word family, evaluative suffix and abbreviation type, across four zones of rooms with limited hearts.",
+        "eval": {
+          "split": "heldout",
+          "scenario": "solo",
+          "metrics": [
+            "verified success",
+            "challenges solved"
+          ]
+        },
+        "leakCheck": "Change the RNG that generates later rooms, doors and chest offers while keeping the current challenge visible."
+      }
+    ]
+  },
+  "style": {
+    "pack": "cozy-pixel"
+  },
+  "difficulty": {
+    "minEntries": 20
+  }
+}
