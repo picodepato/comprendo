@@ -258,6 +258,7 @@ function render() {
   ui.torch.classList.toggle('low', S.torch <= 3);
   ui.answer.replaceChildren();
   ui.answer.dataset.k = solving ? S.ch.k : S.mode;
+  ui.stage.dataset.k = ui.answer.dataset.k; // en el móvil, el mundo crece cuando el panel necesita poco sitio
   if (S.mode === 'map') {
     ui.question.textContent = t('chooseDoor');
     const doors = el('div', 'doors');

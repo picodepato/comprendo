@@ -564,5 +564,8 @@
   },
   "style": {
     "pack": "low-poly-diorama"
+  },
+  "difficulty": {
+    "minEntries": 20
   }
 }
