@@ -1,0 +1,568 @@
+{
+  "id": "expedicion-formas",
+  "title": "La expedición de las formas",
+  "version": "0.1.0",
+  "claims": {
+    "knowledge": true,
+    "agents": true
+  },
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "i18n": {
+    "locales": [
+      "es",
+      "en",
+      "ca"
+    ],
+    "default": "es",
+    "dir": "game/i18n"
+  },
+  "engine": "3d",
+  "genre": "Roguelite de expedición por salas",
+  "workflow": "roguelite-run",
+  "entry": "game/index.html",
+  "domain": "geometría de 5.º-6.º de Primaria y 1.º de ESO: ángulos, triángulos, cuadriláteros y polígonos; áreas; volúmenes y elementos de los cuerpos",
+  "knowledgeGoal": "Clasificar ángulos, triángulos, cuadriláteros y cuerpos por sus propiedades, calcular áreas de figuras planas (distinguiéndolas del perímetro) y volúmenes contando capas de cubitos, a lo largo de una expedición de tres niveles que pasa del plano (2D) al espacio (3D).",
+  "minutes": 15,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "look": {
+    "dimension": "3d",
+    "style": "low-poly",
+    "stylisation": "Diorama low-poly de colores planos: una llanura vista desde arriba como un pergamino, unas terrazas en isométrica y un templo en perspectiva con columnas, antorchas y un altar donde aparecen cuerpos geométricos hechos con Sculta.",
+    "palette": [
+      "#aad6c4",
+      "#fff1cb",
+      "#253d3f",
+      "#17696b",
+      "#ffffff",
+      "#9c4031",
+      "#276647",
+      "#579b8f",
+      "#2f635b",
+      "#abbf80"
+    ],
+    "camera": "Nivel 1: ortográfica cenital (2D). Nivel 2: ortográfica isométrica (2,5D). Nivel 3: perspectiva con el cuerpo en un plato giratorio (3D).",
+    "conceit": "Expedición de las formas: del plano al espacio"
+  },
+  "art": {
+    "line": "code",
+    "staging": {
+      "cases": [
+        {
+          "id": "first-mark",
+          "actor": "expedicionaria",
+          "seed": 1,
+          "prefix": [],
+          "action": "opt-0-1"
+        },
+        {
+          "id": "first-check",
+          "actor": "expedicionaria",
+          "seed": 1,
+          "prefix": [
+            "opt-0-1"
+          ],
+          "action": "check"
+        }
+      ]
+    }
+  },
+  "onboarding": {
+    "firstAction": "opt-0-0"
+  },
+  "firstlook": {
+    "es": {
+      "about": [
+        "La expedición de las formas",
+        "geometría",
+        "triángulos",
+        "formas"
+      ],
+      "goal": [
+        "Cruza la llanura, las terrazas y el templo sin quedarte sin corazones",
+        "llegar al templo",
+        "no quedarse sin corazones"
+      ],
+      "firstAction": [
+        "Equilátero",
+        "Elegir el tipo de triángulo",
+        "Isósceles",
+        "Escaleno"
+      ],
+      "confirmed": [
+        "Has marcado Equilátero",
+        "Equilátero marcado"
+      ],
+      "nextAction": [
+        "Comprobar",
+        "Pulsa Comprobar"
+      ]
+    },
+    "en": {
+      "about": [
+        "The Shape Expedition",
+        "geometry",
+        "triangles",
+        "shapes"
+      ],
+      "goal": [
+        "Cross the plain, the terraces and the temple without running out of hearts",
+        "reach the temple",
+        "don't run out of hearts"
+      ],
+      "firstAction": [
+        "Equilateral",
+        "Choose the type of triangle",
+        "Isosceles",
+        "Scalene"
+      ],
+      "confirmed": [
+        "You marked Equilateral",
+        "Equilateral marked"
+      ],
+      "nextAction": [
+        "Check",
+        "Press Check"
+      ]
+    },
+    "ca": {
+      "about": [
+        "L'expedició de les formes",
+        "geometria",
+        "triangles",
+        "formes"
+      ],
+      "goal": [
+        "Travessa la plana, les terrasses i el temple sense quedar-te sense cors",
+        "arribar al temple",
+        "no quedar-se sense cors"
+      ],
+      "firstAction": [
+        "Equilàter",
+        "Triar el tipus de triangle",
+        "Isòsceles",
+        "Escalè"
+      ],
+      "confirmed": [
+        "Has marcat Equilàter",
+        "Equilàter marcat"
+      ],
+      "nextAction": [
+        "Comprovar",
+        "Prem Comprovar"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "mark-chip",
+        "seed": 1,
+        "prefix": [],
+        "action": "opt-0-1"
+      },
+      {
+        "id": "mark-other",
+        "seed": 1,
+        "prefix": [],
+        "action": "opt-0-0"
+      },
+      {
+        "id": "mark-third",
+        "seed": 1,
+        "prefix": [],
+        "action": "opt-0-2"
+      },
+      {
+        "id": "check-right",
+        "seed": 1,
+        "prefix": [
+          "opt-0-1"
+        ],
+        "action": "check"
+      },
+      {
+        "id": "check-wrong",
+        "seed": 1,
+        "prefix": [
+          "opt-0-0"
+        ],
+        "action": "check"
+      },
+      {
+        "id": "open-treasure",
+        "seed": 1,
+        "prefix": [
+          "opt-0-1",
+          "check"
+        ],
+        "action": "door-1"
+      },
+      {
+        "id": "pick-tool",
+        "seed": 1,
+        "prefix": [
+          "opt-0-1",
+          "check",
+          "door-1"
+        ],
+        "action": "pick-1"
+      },
+      {
+        "id": "pick-lupa",
+        "seed": 1,
+        "prefix": [
+          "opt-0-1",
+          "check",
+          "door-1"
+        ],
+        "action": "pick-2"
+      },
+      {
+        "id": "open-elite",
+        "seed": 1,
+        "prefix": [
+          "opt-0-1",
+          "check",
+          "door-1",
+          "pick-1"
+        ],
+        "action": "door-1"
+      },
+      {
+        "id": "move-left",
+        "seed": 1,
+        "prefix": [
+          "opt-0-1",
+          "check",
+          "door-1",
+          "pick-1",
+          "door-1"
+        ],
+        "action": "adj-x-down"
+      },
+      {
+        "id": "move-right",
+        "seed": 1,
+        "prefix": [
+          "opt-0-1",
+          "check",
+          "door-1",
+          "pick-1",
+          "door-1"
+        ],
+        "action": "adj-x-up"
+      },
+      {
+        "id": "move-up",
+        "seed": 1,
+        "prefix": [
+          "opt-0-1",
+          "check",
+          "door-1",
+          "pick-1",
+          "door-1"
+        ],
+        "action": "adj-y-up"
+      },
+      {
+        "id": "move-down",
+        "seed": 1,
+        "prefix": [
+          "opt-0-1",
+          "check",
+          "door-1",
+          "pick-1",
+          "door-1"
+        ],
+        "action": "adj-y-down"
+      },
+      {
+        "id": "build-check",
+        "seed": 1,
+        "prefix": [
+          "opt-0-1",
+          "check",
+          "door-1",
+          "pick-1",
+          "door-1"
+        ],
+        "action": "check"
+      },
+      {
+        "id": "use-hint",
+        "seed": 1,
+        "prefix": [
+          "opt-0-1",
+          "check",
+          "door-1",
+          "pick-1",
+          "door-1"
+        ],
+        "action": "hint"
+      }
+    ]
+  },
+  "inputWitness": {
+    "version": 2,
+    "cases": [
+      {
+        "id": "click-chip",
+        "events": [
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"opt-0-1\"]"
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "turn"
+          ],
+          "changes": true
+        }
+      },
+      {
+        "id": "enter-checks",
+        "events": [
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"opt-0-1\"]"
+          },
+          {
+            "kind": "key",
+            "key": "Enter"
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "turn"
+          ],
+          "atLeast": 2
+        }
+      }
+    ]
+  },
+  "baselines": {
+    "informed": "agents/informed.mjs"
+  },
+  "env": {
+    "version": 1,
+    "observationSpace": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "room": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "kind": {
+          "enum": [
+            "practica",
+            "reto",
+            "elite",
+            "tesoro",
+            "descanso",
+            "jefe"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "solve",
+            "map",
+            "draft",
+            "done"
+          ]
+        },
+        "hearts": {
+          "type": "integer"
+        },
+        "gems": {
+          "type": "integer"
+        },
+        "torch": {
+          "type": "integer"
+        },
+        "doors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "offers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "challenge": {
+          "type": "object",
+          "properties": {
+            "t": {
+              "type": "string"
+            },
+            "k": {
+              "enum": [
+                "choice",
+                "num",
+                "build",
+                ""
+              ]
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "sel": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unit": {
+              "type": "string"
+            },
+            "entry": {
+              "type": "string"
+            },
+            "fig": {
+              "type": "string",
+              "description": "JSON of the drawn figure: vertices, labelled sides, angles, heights or solid and its measures"
+            },
+            "goal": {
+              "type": "string"
+            },
+            "b": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "q": {
+              "type": "string"
+            },
+            "qv": {
+              "type": "string"
+            }
+          }
+        },
+        "solved": {
+          "type": "integer"
+        },
+        "missed": {
+          "type": "integer"
+        }
+      }
+    },
+    "actionSpace": {
+      "opt-0-0": {},
+      "opt-0-1": {},
+      "opt-0-2": {},
+      "opt-0-3": {},
+      "opt-0-4": {},
+      "opt-0-5": {},
+      "opt-1-0": {},
+      "opt-1-1": {},
+      "opt-1-2": {},
+      "opt-1-3": {},
+      "opt-1-4": {},
+      "opt-1-5": {},
+      "key-0": {},
+      "key-1": {},
+      "key-2": {},
+      "key-3": {},
+      "key-4": {},
+      "key-5": {},
+      "key-6": {},
+      "key-7": {},
+      "key-8": {},
+      "key-9": {},
+      "key-del": {},
+      "adj-x-up": {},
+      "adj-x-down": {},
+      "adj-y-up": {},
+      "adj-y-down": {},
+      "adj-z-up": {},
+      "adj-z-down": {},
+      "check": {},
+      "hint": {},
+      "door-0": {},
+      "door-1": {},
+      "pick-0": {},
+      "pick-1": {},
+      "pick-2": {},
+      "wait": {}
+    },
+    "seats": {
+      "mode": "turn",
+      "ids": [
+        "player"
+      ]
+    },
+    "tasks": {
+      "difficulties": [
+        0,
+        1,
+        2
+      ],
+      "defaultDifficulty": 1,
+      "scenarios": [
+        "solo"
+      ],
+      "splits": {
+        "train": {
+          "from": 100000,
+          "to": 199999
+        },
+        "heldout": {
+          "from": 400000,
+          "to": 499999
+        },
+        "showcase": {
+          "from": 700000,
+          "to": 709999
+        }
+      }
+    },
+    "capabilities": [
+      {
+        "id": "plane-to-solid-geometry",
+        "description": "Classify angles, triangles, quadrilaterals and solids from a drawn figure, compute areas and volumes from labelled measures, and build shapes to a target, across three levels of rooms with limited hearts.",
+        "eval": {
+          "split": "heldout",
+          "scenario": "solo",
+          "metrics": [
+            "verified success",
+            "challenges solved"
+          ]
+        },
+        "leakCheck": "Change the RNG that generates later rooms, doors and tool offers while keeping the current figure visible."
+      }
+    ]
+  },
+  "style": {
+    "pack": "low-poly-diorama"
+  }
+}

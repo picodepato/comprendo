@@ -1,0 +1,11 @@
+# La expedición de las formas — cuerpos geométricos de los retos (nivel 3).
+# Todos miden 1 de ancho, 1 de fondo y 1 de alto y están centrados: el juego los escala con las medidas de cada reto,
+# así que el volumen del modelo escalado es exactamente el de la fórmula (lo comprueba qa: vol de cada pieza aquí abajo).
+cubo = box(1, 1, 1) | mat("cuerpo", color=(0.93, 0.66, 0.33), roughness=0.7) | flat()
+prisma_tri = extrude2d([(-0.5,-0.5),(0.5,-0.5),(-0.5,0.5)], -0.5, 0.5) | mat("cuerpo", color=(0.93, 0.66, 0.33), roughness=0.7) | flat()
+prisma_hex = cyl(0.5, 1, segs=6) | mat("cuerpo", color=(0.93, 0.66, 0.33), roughness=0.7) | flat()
+piramide = cone(0.7071068, 0, 1, segs=4) | rot(0, 0, 45) | mat("cuerpo", color=(0.93, 0.66, 0.33), roughness=0.7) | flat()
+cilindro = cyl(0.5, 1, segs=24) | mat("cuerpo", color=(0.93, 0.66, 0.33), roughness=0.7) | smooth(40)
+cono = cone(0.5, 0, 1, segs=24) | mat("cuerpo", color=(0.93, 0.66, 0.33), roughness=0.7) | smooth(40)
+esfera = sphere(0.5, segs=16) | mat("cuerpo", color=(0.93, 0.66, 0.33), roughness=0.7) | flat()
+cubito = box(1, 1, 1) | bevel(all, 0.06) | mat("cubito", color=(0.35, 0.61, 0.56), roughness=0.6) | flat()

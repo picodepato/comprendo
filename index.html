@@ -338,6 +338,7 @@ a.stk:focus-visible{outline:3px solid var(--hi,var(--beam));outline-offset:2px}
 <link rel="stylesheet" href="mates/mates.css">
 <link rel="stylesheet" href="dragones/dragones.css">
 <link rel="stylesheet" href="porciones/porciones.css">
+<link rel="stylesheet" href="formas/formas.css">
 <link rel="stylesheet" href="fpb/fpb.css">
 <link rel="stylesheet" href="fpb/sociales.css">
 <link rel="stylesheet" href="temas-profe/temas-profe.css">
@@ -1170,6 +1171,7 @@ function render() {
   if (S.view === "mates" && window.LYAMates) return LYAMates.render($("app"));
   if (S.view === "drag" && window.LYADragones) return LYADragones.render($("app"));
   if (S.view === "porc" && window.LYAPorciones) return LYAPorciones.render($("app"));
+  if (S.view === "formas" && window.LYAFormas) return LYAFormas.render($("app"));
   if (S.view === "fpb" && window.LYAFpb) return LYAFpb.render($("app"));
   if (S.view === "tp" && window.LYATemasProfe) return LYATemasProfe.render($("app"));
   if (S.view === "cc" && window.LYAConcursos) return LYAConcursos.render($("app"));
@@ -1195,6 +1197,7 @@ async function route() {
   else if (window.LYAMates?.isMates(h)) S.view = "mates";
   else if (window.LYADragones?.isDragones(h)) S.view = "drag";
   else if (window.LYAPorciones?.isPorciones(h)) S.view = "porc";
+  else if (window.LYAFormas?.isFormas(h)) S.view = "formas";
   else if (window.LYAFpb?.isFpb(h)) S.view = "fpb";
   else if (window.LYATemasProfe?.isTp(h)) S.view = "tp";
   else if (h === "diccionario") S.view = "dict";
@@ -1282,6 +1285,7 @@ start();
 <script src="dragones/preguntas.js"></script>
 <script src="dragones/dragones.js"></script>
 <script src="porciones/porciones.js"></script>
+<script src="formas/formas.js"></script>
 <script src="cuaderno/cuaderno.js"></script>
 <script src="fpb/fpb.js"></script>
 <script src="fpb/grupo.js"></script>

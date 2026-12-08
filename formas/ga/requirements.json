@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "Vale, después de este juego lo que quiero es que crees con Sculptor, lo que es parecido a Blender, pero un poquito más barato. Quiero que crees un nuevo juego y que sea en 3D de geometría y que tenga 3 niveles: la básica, media y más difícil, donde se practique pues en la más difícil volúmenes, la media áreas, y en la primera solamente forma de figuras, tipos de triángulos, ángulos. Que esa primera parte a lo mejor puede ser 2D y luego va haciéndose 3D. Y que el juego pues también tenga un estilo roguelike.\n\n[clarify reply]\nMecánica: El de la expedición por salas, pero creo que sería interesante que no solamente en mesa básica para triángulo, figuras planas básicas, rectángulo, rombo, cuadrado e etc. · Curso: 5.º-6.º Primaria y 1.º ESO · Estilo: Low-poly de colores planos (Recomendado) · Respuestas: Manipulando y escribiendo (Recomendado)\n\n[style checkpoint]\nAprobado (Recomendado)",
+  "ruleSources": [
+    {
+      "id": "openstax-prealgebra-9-4",
+      "publisher": "OpenStax, Rice University",
+      "url": "https://openstax.org/books/prealgebra-2e/pages/9-4-use-properties-of-angles-triangles-and-the-pythagorean-theorem",
+      "version": "Prealgebra 2e (2020)",
+      "summary": "Types of angles; the angles of a triangle add up to 180°; right triangles.",
+      "scope": "public"
+    },
+    {
+      "id": "openstax-prealgebra-9-5",
+      "publisher": "OpenStax, Rice University",
+      "url": "https://openstax.org/books/prealgebra-2e/pages/9-5-use-properties-of-rectangles-triangles-and-trapezoids",
+      "version": "Prealgebra 2e (2020)",
+      "summary": "Perimeter and area of rectangles, triangles (½·b·h) and trapezoids (½·h·(b+B)).",
+      "scope": "public"
+    },
+    {
+      "id": "openstax-prealgebra-9-6",
+      "publisher": "OpenStax, Rice University",
+      "url": "https://openstax.org/books/prealgebra-2e/pages/9-6-solve-geometry-applications-circles-and-irregular-figures",
+      "version": "Prealgebra 2e (2020)",
+      "summary": "Area of irregular figures by splitting them into rectangles and taking away gaps.",
+      "scope": "public"
+    },
+    {
+      "id": "openstax-prealgebra-9-7",
+      "publisher": "OpenStax, Rice University",
+      "url": "https://openstax.org/books/prealgebra-2e/pages/9-7-solve-geometry-applications-volume-and-surface-area",
+      "version": "Prealgebra 2e (2020)",
+      "summary": "Volume of a rectangular solid V = L·W·H and of a cube V = s³, counted in unit cubes; surface area is different.",
+      "scope": "public"
+    },
+    {
+      "id": "rd-157-2022",
+      "publisher": "BOE, Real Decreto 157/2022 (Matemáticas Educación Primaria)",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-3296",
+      "version": "2022",
+      "summary": "Sentido espacial, 3.er ciclo: clasificación de triángulos y cuadriláteros, polígonos, ángulos, área de figuras planas, poliedros y cuerpos redondos con sus elementos.",
+      "scope": "public"
+    },
+    {
+      "id": "rd-217-2022",
+      "publisher": "BOE, Real Decreto 217/2022 (Matemáticas ESO)",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-4975",
+      "version": "2022",
+      "summary": "Sentido de la medida en 1.º ESO: áreas de figuras planas y volúmenes de cuerpos; relación de Euler en poliedros.",
+      "scope": "public"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "source": "user",
+      "quote": "que tenga 3 niveles: la básica, media y más difícil",
+      "text": "A run crosses 3 levels of 6 rooms: La llanura (basic), Las terrazas (middle) and El templo (hardest); each ends with a guardian.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": [],
+        "expect": "st === \"playing\" && s.level === 0 && s.path.length === 1"
+      }
+    },
+    {
+      "id": "R2",
+      "source": "user",
+      "quote": "en la primera solamente forma de figuras, tipos de triángulos, ángulos",
+      "text": "Level 1 asks only about shapes: triangles by sides and by angles, types of angle, the missing angle, quadrilaterals and polygons.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R3",
+      "source": "user",
+      "quote": "no solamente en mesa básica para triángulo, figuras planas básicas, rectángulo, rombo, cuadrado e etc.",
+      "text": "Level 1 also names quadrilaterals (cuadrado, rectángulo, rombo, romboide, trapecio, trapezoide) and polygons up to 8 sides.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R4",
+      "source": "user",
+      "quote": "la media áreas",
+      "text": "Level 2 asks for the area of rectangles, squares, triangles, rhomboids, rhombuses, trapezoids and L shapes, and to build a rectangle of a given area; one perimeter question keeps area and perimeter apart.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R5",
+      "source": "user",
+      "quote": "en la más difícil volúmenes",
+      "text": "Level 3 asks for volumes of cuboids, cubes and triangular prisms (counting unit cubes first), faces/edges/vertices, polyhedron vs round solid, and to build a cuboid of a given volume.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R6",
+      "source": "user",
+      "quote": "esa primera parte a lo mejor puede ser 2D y luego va haciéndose 3D",
+      "text": "Level 1 is seen from above (2D), level 2 from an isometric angle (2.5D) and level 3 in perspective with solids that turn (3D).",
+      "check": {
+        "kind": "visual"
+      }
+    },
+    {
+      "id": "R7",
+      "source": "user",
+      "quote": "que crees con Sculptor",
+      "text": "The temple pieces and the geometric solids are Sculta models (sculta/*.sculta → .glb); the solids are unit-sized so their scaled volume matches the formula.",
+      "check": {
+        "kind": "visual"
+      }
+    },
+    {
+      "id": "R8",
+      "source": "user",
+      "quote": "también tenga un estilo roguelike",
+      "text": "Seeded runs, hearts lost for good, a choice of 2 doors between rooms (challenge, elite, treasure, campfire) and tools from treasure that change the rest of the run.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R9",
+      "source": "user",
+      "quote": "Manipulando y escribiendo",
+      "text": "Answers are given by choosing chips, typing a number on a keypad, or building a shape with +/− buttons.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R10",
+      "source": "user",
+      "quote": "5.º-6.º Primaria y 1.º ESO",
+      "text": "Whole-number measures only; areas up to 2 digits and volumes up to 3 digits; no π, decimals or unit conversion.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R11",
+      "source": "user",
+      "quote": "Low-poly de colores planos",
+      "text": "Low-poly flat-colour diorama (low-poly-diorama pack) with three.js and flat-shaded Sculta models.",
+      "check": {
+        "kind": "visual"
+      }
+    },
+    {
+      "id": "R12",
+      "source": "harness",
+      "assumed": true,
+      "text": "Inside COMPRENDO: new folder, XP through the site, a tile in Practicar and Mates; Spanish first with English and Catalan via ?lang=es|en|ca; phone and desktop.",
+      "check": {
+        "kind": "play"
+      }
+    }
+  ]
+}

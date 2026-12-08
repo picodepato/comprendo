@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "concept",
+      "sourceId": "openstax-prealgebra-9-4",
+      "section": "9.4 Use Properties of Angles, Triangles, and the Pythagorean Theorem",
+      "dependsOn": [],
+      "statement": "Angles: agudo < 90°, recto = 90°, obtuso between 90° and 180°, llano = 180°. A triangle is equilátero/isósceles/escaleno by how many sides are equal, and acutángulo/rectángulo/obtusángulo by its largest angle; its three angles add up to 180°.",
+      "misconception": "The angles of a triangle add up to 360° (or the missing angle is the sum of the other two); an obtuse triangle is called acute because two of its angles are acute.",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "With 35° and 55° given, the missing angle is 90 (360 − 35 − 55 = 270 costs a heart). A triangle with sides 5, 5, 6 is isósceles. Building on base (−3,0)–(3,0), the vertex (0,3) gives an isósceles rectángulo.",
+      "boundaryNote": "Angles are multiples of 5°; the build grid uses integer vertices so every class is exact."
+    },
+    {
+      "id": "K2",
+      "kind": "concept",
+      "sourceId": "rd-157-2022",
+      "section": "Sentido espacial, 3.er ciclo: figuras planas y cuerpos",
+      "dependsOn": [
+        "K1"
+      ],
+      "statement": "Quadrilaterals by sides, right angles and parallel sides: cuadrado, rectángulo, rombo, romboide, trapecio, trapezoide. Polygons are named by their sides (5–8). Solids: poliedros have only flat faces, cuerpos redondos have a curved surface; cube 6/12/8, triangular prism 5/9/6, hexagonal prism 8/18/12 and square pyramid 5/8/5 faces/edges/vertices (F + V − E = 2).",
+      "misconception": "A tilted square or any 4-equal-sided shape is a cuadrado; a romboide is a rectángulo; a cone or cylinder is a poliedro.",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "A rhombus with diagonals 7.2 and 4.8 is rombo, not cuadrado (no right angles). The hexagonal prism has 18 edges.",
+      "boundaryNote": "Shapes are drawn to scale with tick marks for equal sides and a square mark for right angles."
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "sourceId": "openstax-prealgebra-9-5",
+      "section": "9.5 Use Properties of Rectangles, Triangles, and Trapezoids",
+      "dependsOn": [
+        "K2"
+      ],
+      "statement": "Area counts unit squares: rectangle b·h, square l², triangle b·h/2 with the height (not the slanted side), romboide b·h, rombo D·d/2, trapecio (B+b)·h/2, L shapes as big rectangle minus the gap. Perimeter is the length of the edge, a different measure.",
+      "misconception": "Give the perimeter (or the sum of two sides) as the area; forget to divide by 2 in triangles, rhombuses and trapezoids; multiply by the slanted side.",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "A 4 × 6 rectangle has area 24 (20 = perimetro costs a heart). A trapezoid with B = 8, b = 4, h = 4 has area 24 (48 costs a heart). Building a 15 u² rectangle with a perimeter of 15 is the typical trap.",
+      "boundaryNote": "Whole-number sides; every area is a whole number of square units."
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "sourceId": "openstax-prealgebra-9-7",
+      "section": "9.7 Solve Geometry Applications: Volume and Surface Area",
+      "dependsOn": [
+        "K3"
+      ],
+      "statement": "Volume counts unit cubes: cuboid largo·ancho·alto, cube l³, prism = area of the base × height (triangular base p·q/2). One layer of cubes is the base area; the height says how many layers.",
+      "misconception": "Give only the base (one layer), add the three measures, or give the surface area (the faces) as the volume.",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "A 4 × 3 × 2 cuboid holds 24 cubes (12 = one layer costs a heart; 9 = 4 + 3 + 2 costs a heart). Building 12 cubes with a 3 × 4 base and height 2 is the base trap.",
+      "boundaryNote": "Whole-number edges up to 8; volumes up to 3 digits."
+    }
+  ]
+}

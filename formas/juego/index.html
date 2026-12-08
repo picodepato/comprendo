@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es" data-pack="low-poly-diorama" data-ga-flow="off">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>La expedición de las formas</title>
+  <link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+  <link rel="stylesheet" href="game.css">
+  <script type="importmap">{ "imports": { "three": "./assets/three/three.module.js", "three/addons/": "./assets/three/addons/" } }</script>
+</head>
+<body>
+  <main id="stage" data-ga-world data-ga-art-stage>
+    <header id="hud">
+      <div id="titles"><h1 data-ga-copy="title"></h1><p id="subtitle" data-ga-copy="subtitle"></p><p id="goal" data-ga-goal></p></div>
+      <div id="stats" data-ga-hud="critical"></div>
+      <div id="settings" data-ga-hud>
+        <button type="button" class="ga-button setting" data-ga-locale-switch id="locale"></button>
+        <button type="button" class="ga-button setting" id="sound" aria-pressed="false"></button>
+        <button type="button" class="ga-button setting" data-ga-ui="pause" id="pause"></button>
+      </div>
+    </header>
+    <section id="world" data-ga-world-surface>
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div id="labels" aria-hidden="true"></div>
+      <p id="said" aria-hidden="true" hidden></p>
+      <ol id="path"></ol>
+      <div id="turn" hidden>
+        <button type="button" class="ga-button" id="turn-l">↶</button>
+        <button type="button" class="ga-button" id="turn-r">↷</button>
+      </div>
+    </section>
+    <aside id="panel" class="ga-panel" data-ga-world-surface>
+      <p id="room" class="eyebrow"></p>
+      <div id="torch" role="meter" aria-valuemin="0"><i></i></div>
+      <h2 id="question"></h2>
+      <div id="answer"></div>
+      <p id="news" class="ga-toast" data-ga-feedback aria-live="polite"></p>
+      <div id="tools"></div>
+    </aside>
+
+    <section id="draft" class="ga-menu" role="dialog" aria-modal="true" aria-labelledby="draft-title" hidden>
+      <h2 id="draft-title"></h2>
+      <p id="draft-sub"></p>
+      <div id="offers"></div>
+    </section>
+    <section id="ready" class="ga-menu" data-ga-run-ready role="dialog" aria-modal="true" aria-labelledby="ready-title" hidden>
+      <div class="seal" aria-hidden="true"></div>
+      <h2 id="ready-title"></h2>
+      <p id="ready-sub"></p>
+      <p class="goal"></p>
+      <p id="rules"></p>
+      <div id="levels"></div>
+      <button type="button" class="ga-button" data-primary data-ga-ui="start" id="start"></button>
+    </section>
+    <section id="end" class="ga-menu" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+      <div class="seal" aria-hidden="true"></div>
+      <h2 id="end-title"></h2>
+      <p data-ga-cause></p>
+      <div id="tally"></div>
+      <button type="button" class="ga-button" data-primary data-ga-ui="restart" id="restart"></button>
+    </section>
+    <section id="menu" class="ga-menu" role="dialog" aria-modal="true" aria-labelledby="menu-title" hidden>
+      <h2 id="menu-title"></h2>
+      <button type="button" class="ga-button" data-ga-ui="resume" id="resume"></button>
+      <button type="button" class="ga-button" data-ga-ui="reset" id="reset"></button>
+    </section>
+  </main>
+  <script src="ga-kernel.js"></script>
+  <script src="rules.js"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
