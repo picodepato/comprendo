@@ -116,7 +116,7 @@ async function renderRoom(el, n) {
     ${both() ? `<p class="en">${esc(tl("sala_title", S.know))}</p>` : ""}<p class="lead">${TB("sala_sub")}</p>
     <p class="gnote">${pool.few ? TB("sala_few", {n: pool.have}) : TB("sala_dict", {n: pool.words.length})}</p></div></section>
     ${window.LYANav ? window.LYANav.practicarExtra() : ""}${window.LYAGram ? window.LYAGram.room() : ""}
-    ${window.LYADragones ? window.LYADragones.tile() : ""}${window.LYAPorciones ? window.LYAPorciones.tile() : ""}${window.LYAFormas ? window.LYAFormas.tile() : ""}${window.LYAPalabras ? window.LYAPalabras.tile() : ""}${window.LYADetective ? window.LYADetective.tile() : ""}
+    ${window.LYADragones ? window.LYADragones.tile() : ""}${window.LYAPorciones ? window.LYAPorciones.tile() : ""}${window.LYAFormas ? window.LYAFormas.tile() : ""}${window.LYAPalabras ? window.LYAPalabras.tile() : ""}${window.LYADetective ? window.LYADetective.tile() : ""}${window.LYAMercado ? window.LYAMercado.tile() : ""}
     ${window.LYANav ? `<h2 class="nvh2 gmini">🎲 ${esc(window.LYANav.t("t_juegos"))}</h2>` : ""}<div class="ggrid">${GAMES.map(g => tile(g, null)).join("")}</div>${!window.LYANav && window.LYAGarabatos ? window.LYAGarabatos.room() : ""}`;  /* Garabatos está en «En grupo» */
 }
 function offer(meta) {

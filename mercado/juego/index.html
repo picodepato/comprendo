@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mercado de palabras</title>
+  <link rel="stylesheet" href="game.css">
+  <script type="importmap">{ "imports": { "three": "../../formas/juego/assets/three/three.module.js" } }</script>
+</head>
+<body>
+  <header id="top">
+    <h1 class="logo">Mercado <span>de palabras</span></h1>
+    <div id="stats" aria-live="polite"></div>
+    <div id="tools-top"></div>
+  </header>
+  <main id="shop">
+    <section id="stage" aria-label="El puesto del mercado">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div id="bubble" class="bubble" role="status" aria-live="polite" hidden></div>
+      <div id="patience" class="patience" hidden><i></i></div>
+    </section>
+    <section id="ficha" class="card" aria-label="Ficha de análisis" hidden>
+      <p class="kicker" id="order-who"></p>
+      <p class="sentence" id="order-s"></p>
+      <h2 class="h">Ficha de <b id="order-w"></b></h2>
+      <div id="fields"></div>
+      <div class="row-btns">
+        <button id="b-lupa" class="btn" type="button"></button>
+        <button id="b-entregar" class="btn main" type="button">Entregar la ficha</button>
+      </div>
+    </section>
+  </main>
+
+  <section id="start" class="overlay">
+    <div class="card big">
+      <p class="kicker">Lengua castellana · ESO · análisis morfológico</p>
+      <h2 class="title">¡Abre tu puesto en el mercado!</h2>
+      <p class="lead">Los clientes traen palabras en una frase. Haz la ficha de cada una como en el cuaderno: su categoría (la estantería donde va) y todos sus rasgos. Si la ficha está bien, cobras y la palabra va a su estantería. Con lo que ganes, mejora el puesto.</p>
+      <h3 class="h">Elige tu curso</h3>
+      <div id="cursos" class="cursos"></div>
+    </div>
+  </section>
+
+  <div id="review" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="rv-title">
+    <div class="card big">
+      <h2 id="rv-title" class="title"></h2>
+      <p id="rv-sub" class="lead"></p>
+      <table class="rv-table"><thead><tr><th>Rasgo</th><th>Tu ficha</th><th>Lo correcto</th></tr></thead><tbody id="rv-rows"></tbody></table>
+      <div id="rv-notes" class="notes"></div>
+      <button id="rv-ok" class="btn main wide" type="button">Siguiente cliente</button>
+    </div>
+  </div>
+
+  <div id="day" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="day-title">
+    <div class="card big">
+      <h2 id="day-title" class="title"></h2>
+      <p id="day-sum" class="lead"></p>
+      <h3 class="h">Mejora tu puesto</h3>
+      <div id="upgrades" class="upgrades"></div>
+      <button id="day-ok" class="btn main wide" type="button">Abrir el día siguiente</button>
+    </div>
+  </div>
+
+  <section id="report" class="overlay" hidden>
+    <div class="card big">
+      <p class="kicker">Balance de la temporada</p>
+      <h2 id="rp-title" class="title"></h2>
+      <p id="rp-sum" class="lead"></p>
+      <h3 class="h">Rasgos: lo que dominas y lo que toca repasar</h3>
+      <ul id="rp-rows" class="rp-rows"></ul>
+      <div class="row-btns">
+        <button id="rp-again" class="btn main" type="button">Otra temporada</button>
+        <button id="rp-cursos" class="btn" type="button">Cambiar de curso</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="mercancia.js"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

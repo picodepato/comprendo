@@ -341,6 +341,7 @@ a.stk:focus-visible{outline:3px solid var(--hi,var(--beam));outline-offset:2px}
 <link rel="stylesheet" href="formas/formas.css">
 <link rel="stylesheet" href="palabras/palabras.css">
 <link rel="stylesheet" href="detective/detective.css">
+<link rel="stylesheet" href="mercado/mercado.css">
 <link rel="stylesheet" href="fpb/fpb.css">
 <link rel="stylesheet" href="fpb/sociales.css">
 <link rel="stylesheet" href="temas-profe/temas-profe.css">
@@ -1176,6 +1177,7 @@ function render() {
   if (S.view === "formas" && window.LYAFormas) return LYAFormas.render($("app"));
   if (S.view === "palabras" && window.LYAPalabras) return LYAPalabras.render($("app"));
   if (S.view === "detective" && window.LYADetective) return LYADetective.render($("app"));
+  if (S.view === "mercado" && window.LYAMercado) return LYAMercado.render($("app"));
   if (S.view === "fpb" && window.LYAFpb) return LYAFpb.render($("app"));
   if (S.view === "tp" && window.LYATemasProfe) return LYATemasProfe.render($("app"));
   if (S.view === "cc" && window.LYAConcursos) return LYAConcursos.render($("app"));
@@ -1204,6 +1206,7 @@ async function route() {
   else if (window.LYAFormas?.isFormas(h)) S.view = "formas";
   else if (window.LYAPalabras?.isPalabras(h)) S.view = "palabras";
   else if (window.LYADetective?.isDetective(h)) S.view = "detective";
+  else if (window.LYAMercado?.isMercado(h)) S.view = "mercado";
   else if (window.LYAFpb?.isFpb(h)) S.view = "fpb";
   else if (window.LYATemasProfe?.isTp(h)) S.view = "tp";
   else if (h === "diccionario") S.view = "dict";
@@ -1294,6 +1297,7 @@ start();
 <script src="formas/formas.js"></script>
 <script src="palabras/palabras.js"></script>
 <script src="detective/detective.js"></script>
+<script src="mercado/mercado.js"></script>
 <script src="cuaderno/cuaderno.js"></script>
 <script src="fpb/fpb.js"></script>
 <script src="fpb/grupo.js"></script>
