@@ -120,7 +120,7 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
   #bubble .frac b { border-bottom-width: 2px; }
   #mast h1 { font-size: 20px; }
 }
-@media (min-width: 760px) {
+@media (min-width: 760px) and (min-height: 600px) {
   #stage { height: 100dvh; min-height: 0; overflow: hidden;
     grid-template-columns: 1.3fr 1fr; grid-template-rows: auto auto auto minmax(0, 1fr);
     grid-template-areas: "mast mast" "street plate" "news plate" "counter counter"; }
