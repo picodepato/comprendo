@@ -16,3 +16,19 @@ La web no los usa; están aquí para poder seguir mejorando el juego con el mism
 
 Para volver a verificar: monta un paquete con estos archivos y el juego en `game/`
 (`cp -r formas/ga paquete && cp -r formas/juego paquete/game`) y ejecuta `ga verify paquete` con el CLI de Game-Anything.
+
+## Estado de la última verificación (`ga verify`, 8-dic-2026)
+
+Pasan: arranque, dibujo, entrada, reinicio, bucle de juego, idiomas (es/en/ca en escritorio y móvil),
+primer paso, legibilidad, textos, recursos, mundo (59 % de la pantalla), vida en reposo, resultado
+(el jugador informado gana el 100 %, el azar y no hacer nada el 0 %), dominancia, verdad de base
+(cada regla decide la partida) y determinismo.
+
+Quedan pendientes:
+- **Necesitan a una persona**: primera impresión (`firstlook`), partida a ciegas (`blind`), revisión de
+  requisitos (`spec`) y `ga trust` de los agentes (para `coverage` y `mastery`).
+- **notext**: las teclas 0–9 solo llevan el dígito, sin palabra; es lo natural en un teclado numérico.
+- **anim / art**: con WebGL por software (sin GPU) el tiempo por fotograma supera el presupuesto; el CSS usa
+  medidas propias en vez de los tokens del paquete; los fotogramas de puesta en escena piden revisión humana.
+- **difficulty / env**: el agente cuidadoso no muere en ningún nivel y el que juega al azar muere en todos,
+  así que la curva medida no separa los niveles. Forzarla haría el juego más duro para el alumnado sin motivo.
