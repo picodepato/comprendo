@@ -1,0 +1,39 @@
+@font-face { font-family: "Silkscreen"; src: url("../assets/style-chunky-8bit/display.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+:root {
+  --ga-pack: chunky-8bit;
+  --ga-sky: #557A76;
+  --ga-surface: #F5DEA5;
+  --ga-ink: #182626;
+  --ga-accent: #8C472E;
+  --ga-on-accent: #FFF1CC;
+  --ga-danger: #E18167;
+  --ga-success: #8BC49A;
+  --ga-mid: #365854;
+  --ga-night: #263837;
+  --ga-ground: #BB834C;
+  --ga-font: "Silkscreen", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --ga-weight: 400;
+  --ga-type-small: 14px;
+  --ga-type-body: 18px;
+  --ga-type-label: 24px;
+  --ga-type-title: 32px;
+  --ga-type-display: 48px;
+  --ga-type-readable: max(var(--ga-type-body), 18px);
+  --ga-space-xs: 4px;
+  --ga-space-sm: 8px;
+  --ga-space-md: 12px;
+  --ga-space-lg: 20px;
+  --ga-space-xl: 32px;
+  --ga-radius-action: 0px;
+  --ga-radius-edge: 0px;
+  --ga-radius-icon: 50%;
+  --ga-type-fluid-title: clamp(var(--ga-type-label), 4vw, var(--ga-type-title));
+  --ga-type-fluid-display: clamp(var(--ga-type-title), 6vw, var(--ga-type-display));
+  --ga-type-ceremony: clamp(var(--ga-type-title), 10vw, var(--ga-type-display));
+  --ga-border: 2px;
+  --ga-shadow: 3px 3px 0 #182626;
+  --ga-ease: steps(4, end);
+  --ga-fast: 112ms;
+  --ga-action: 220ms;
+  --ga-idle: 2800ms;
+}

@@ -1,0 +1,371 @@
+{
+  "id": "justo-la-porcion",
+  "title": "Justo la porción",
+  "version": "0.1.0",
+  "claims": {
+    "knowledge": true,
+    "agents": true
+  },
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "i18n": {
+    "locales": [
+      "es",
+      "en",
+      "ca"
+    ],
+    "default": "es"
+  },
+  "engine": "plain",
+  "genre": "Roguelite por oleadas",
+  "workflow": "roguelite-run",
+  "entry": "game/index.html",
+  "domain": "fracciones (parte de un todo, equivalentes, suma y comparación)",
+  "knowledgeGoal": "Componer exactamente una fracción pedida sumando porciones de pizzas cortadas en distintos denominadores, reconociendo equivalencias y sin malgastar pizza.",
+  "minutes": 7,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "pixel",
+    "stylisation": "Pizzería de barrio en pixel art de 10 colores: monstruos en cola por la calle, pizzas cortadas en porciones iguales y un plato que se llena.",
+    "palette": [
+      "#557A76",
+      "#F5DEA5",
+      "#182626",
+      "#8C472E",
+      "#FFF1CC",
+      "#E18167",
+      "#8BC49A",
+      "#365854",
+      "#263837",
+      "#BB834C"
+    ],
+    "camera": "Vista lateral fija de la calle (192×80 píxeles fuente, escalado entero) sobre un mostrador visto desde arriba.",
+    "conceit": "Pizza-defensa: la puerta aguanta mordiscos"
+  },
+  "art": {
+    "line": "code",
+    "staging": {
+      "cases": [
+        {
+          "id": "first-cut",
+          "actor": "pizzera",
+          "seed": 1,
+          "prefix": [],
+          "action": "cut-2"
+        },
+        {
+          "id": "first-serve",
+          "actor": "pizzera",
+          "seed": 1,
+          "prefix": [
+            "cut-2",
+            "take-0"
+          ],
+          "action": "serve"
+        }
+      ]
+    }
+  },
+  "templateStyle": {
+    "pack": "chunky-8bit",
+    "version": 1,
+    "status": "preview"
+  },
+  "onboarding": {
+    "firstAction": "cut-2"
+  },
+  "firstlook": {
+    "es": {
+      "about": [
+        "Justo la porción",
+        "pizza",
+        "monstruos"
+      ],
+      "goal": [
+        "Da a cada monstruo justo lo que pide"
+      ],
+      "firstAction": [
+        "Corta una pizza",
+        "cortar",
+        "en 2 partes"
+      ],
+      "confirmed": [
+        "Pizza cortada"
+      ],
+      "nextAction": [
+        "Toca la pizza",
+        "Servir"
+      ]
+    },
+    "en": {
+      "about": [
+        "Just the Slice",
+        "pizza",
+        "monsters"
+      ],
+      "goal": [
+        "Give each monster exactly what it asks for"
+      ],
+      "firstAction": [
+        "Cut a pizza",
+        "cut",
+        "in 2 parts"
+      ],
+      "confirmed": [
+        "Pizza cut"
+      ],
+      "nextAction": [
+        "Tap the pizza",
+        "Serve"
+      ]
+    },
+    "ca": {
+      "about": [
+        "Just la porció",
+        "pizza",
+        "monstres"
+      ],
+      "goal": [
+        "Dona a cada monstre just el que demana"
+      ],
+      "firstAction": [
+        "Talla una pizza",
+        "tallar",
+        "en 2 parts"
+      ],
+      "confirmed": [
+        "Pizza tallada"
+      ],
+      "nextAction": [
+        "Toca la pizza",
+        "Servir"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "cut-half",
+        "seed": 1,
+        "prefix": [],
+        "action": "cut-2"
+      },
+      {
+        "id": "take-slice",
+        "seed": 1,
+        "prefix": [
+          "cut-2"
+        ],
+        "action": "take-0"
+      },
+      {
+        "id": "serve-exact",
+        "seed": 1,
+        "prefix": [
+          "cut-2",
+          "take-0"
+        ],
+        "action": "serve"
+      },
+      {
+        "id": "serve-miss",
+        "seed": 1,
+        "prefix": [
+          "cut-4",
+          "take-0"
+        ],
+        "action": "serve"
+      },
+      {
+        "id": "take-whole",
+        "seed": 1,
+        "prefix": [],
+        "action": "whole"
+      },
+      {
+        "id": "cut-quarters",
+        "seed": 1,
+        "prefix": [],
+        "action": "cut-4"
+      },
+      {
+        "id": "undo-slice",
+        "seed": 1,
+        "prefix": [
+          "cut-2",
+          "take-0"
+        ],
+        "action": "undo"
+      }
+    ]
+  },
+  "baselines": {
+    "informed": "agents/informed.mjs"
+  },
+  "env": {
+    "version": 1,
+    "observationSpace": {
+      "type": "object",
+      "properties": {
+        "wave": {
+          "type": "integer"
+        },
+        "waves": {
+          "type": "integer"
+        },
+        "hearts": {
+          "type": "integer"
+        },
+        "mode": {
+          "enum": [
+            "serve",
+            "draft",
+            "done"
+          ]
+        },
+        "cutters": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "knife": {
+          "type": "boolean"
+        },
+        "scale": {
+          "type": "boolean"
+        },
+        "maxOpen": {
+          "type": "integer"
+        },
+        "whole": {
+          "type": "integer"
+        },
+        "open": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "plate": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "want": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "queue": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "offers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fed": {
+          "type": "integer"
+        },
+        "missed": {
+          "type": "integer"
+        },
+        "patience": {
+          "type": "integer"
+        }
+      }
+    },
+    "actionSpace": {
+      "whole": {},
+      "undo": {},
+      "serve": {},
+      "cut-2": {},
+      "cut-3": {},
+      "cut-4": {},
+      "cut-5": {},
+      "cut-6": {},
+      "cut-8": {},
+      "cut-12": {},
+      "take-0": {},
+      "take-1": {},
+      "take-2": {},
+      "take-3": {},
+      "split-0": {},
+      "split-1": {},
+      "split-2": {},
+      "split-3": {},
+      "pick-0": {},
+      "pick-1": {},
+      "pick-2": {},
+      "wait": {}
+    },
+    "seats": {
+      "mode": "turn",
+      "ids": [
+        "player"
+      ]
+    },
+    "tasks": {
+      "difficulties": [
+        0,
+        1,
+        2
+      ],
+      "defaultDifficulty": 2,
+      "scenarios": [
+        "solo"
+      ],
+      "splits": {
+        "train": {
+          "from": 100000,
+          "to": 199999
+        },
+        "heldout": {
+          "from": 400000,
+          "to": 499999
+        },
+        "showcase": {
+          "from": 700000,
+          "to": 709999
+        }
+      }
+    },
+    "capabilities": [
+      {
+        "id": "exact-fraction-composition",
+        "description": "Compose exactly the requested fraction from slices of pizzas cut into different denominators, using equivalences, while conserving a limited pizza supply across five waves.",
+        "eval": {
+          "split": "heldout",
+          "scenario": "solo",
+          "metrics": [
+            "verified success",
+            "monsters fed"
+          ]
+        },
+        "leakCheck": "Change the RNG that generates later waves and upgrade offers while keeping the current queue visible."
+      }
+    ]
+  },
+  "style": {
+    "pack": "chunky-8bit"
+  }
+}

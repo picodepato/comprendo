@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "game": "justo-la-porcion",
+  "decisions": [
+    {
+      "stage": "target",
+      "source": "production/evidence/target-set.json",
+      "revision": "1e6fd8b2aaa82fb7d5aec03cbc7c2fcc99e46917c6c4e27f6cba6db1adde63d9",
+      "verdict": "approve",
+      "note": "Aprobado (Recomendado)",
+      "at": "2026-12-08T09:19:36.733Z",
+      "views": [
+        {
+          "locale": "es",
+          "width": 1280,
+          "height": 800,
+          "path": "production/evidence/target-desktop-es.png",
+          "name": "target-1280x800-es.png",
+          "sha256": "c708ff20698178004ecee03b1ffab828958e3e7001c266066c57a790ae89a5a0"
+        },
+        {
+          "locale": "en",
+          "width": 1280,
+          "height": 800,
+          "path": "production/evidence/target-desktop-en.png",
+          "name": "target-1280x800-en.png",
+          "sha256": "d934f42411b8a3c5c130c604e84d555a312801c5910ba0d213eb6e413de2ceaa"
+        },
+        {
+          "locale": "ca",
+          "width": 1280,
+          "height": 800,
+          "path": "production/evidence/target-desktop-ca.png",
+          "name": "target-1280x800-ca.png",
+          "sha256": "b41a0897367192e7db1b4ef66716411b9c4dcd9f85c5b7f3e0dac4bab1fb026c"
+        },
+        {
+          "locale": "es",
+          "width": 390,
+          "height": 844,
+          "path": "production/evidence/target-phone-es.png",
+          "name": "target-390x844-es.png",
+          "sha256": "64a71e690685341e3bebe0bac01a5eda78c9afe2962440444f6602cbee4c8995"
+        },
+        {
+          "locale": "en",
+          "width": 390,
+          "height": 844,
+          "path": "production/evidence/target-phone-en.png",
+          "name": "target-390x844-en.png",
+          "sha256": "b216b88dcdaceec9fcd9a25844ed1bc723e078d030064d529a49cffc5f428b68"
+        },
+        {
+          "locale": "ca",
+          "width": 390,
+          "height": 844,
+          "path": "production/evidence/target-phone-ca.png",
+          "name": "target-390x844-ca.png",
+          "sha256": "a82d3fd70bf79bf2b441c9bc02c985d1032837f63a8359e1d3e52f9e93918d32"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "concept",
+      "sourceId": "openstax-prealgebra-4-1",
+      "section": "4.1 Visualize Fractions",
+      "dependsOn": [],
+      "statement": "A pizza cut into d equal slices: each slice is 1/d of the pizza; k slices are k/d. An uncut pizza is 1 = d/d.",
+      "misconception": "Treat a slice from a pizza cut in 3 as the same size as a slice from a pizza cut in 4.",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "Cut a whole pizza with cutter d and check that it holds d slices and that taking k of them puts k/d on the plate.",
+      "boundaryNote": "Only equal cuts with d in {2,3,4,5,6,8,12} and doubled cuts up to 24."
+    },
+    {
+      "id": "K2",
+      "kind": "concept",
+      "sourceId": "openstax-prealgebra-4-1",
+      "section": "4.1 Visualize Fractions — Find Equivalent Fractions",
+      "dependsOn": [
+        "K1"
+      ],
+      "statement": "k/d = (k·m)/(d·m). A monster asking 1/2 accepts 2/4, 3/6 or 4/8. Splitting every slice of a pizza in two doubles the count and halves each slice: the amount does not change.",
+      "misconception": "Think 2/4 is more than 1/2 because there are more pieces.",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "Serve 2/4 to a 1/2 request and 1/2 to a 1/2 request: both are exact. With the knife, a pizza with 3 quarters left becomes 6 eighths.",
+      "boundaryNote": "Requests are shown in lowest terms; the plate is compared by value, not by the written form."
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "sourceId": "openstax-prealgebra-4-5",
+      "section": "4.5 Add and Subtract Fractions with Different Denominators",
+      "dependsOn": [
+        "K1",
+        "K2"
+      ],
+      "statement": "The plate holds the sum of its slices: a/b + c/d = (a·d + b·c)/(b·d). 1/2 + 1/3 = 5/6.",
+      "misconception": "Add numerators and denominators: 1/2 + 1/3 = 2/5.",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "Serve 1/2 + 1/3 to a 5/6 request (exact) and to a 2/5 request (too much). Randomizing the sum rule (adding tops and bottoms) must change those outcomes.",
+      "boundaryNote": "Sums up to 2 whole pizzas (the final monster)."
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "sourceId": "openstax-prealgebra-4-5",
+      "section": "4.5 Add and Subtract Fractions with Different Denominators — compare",
+      "dependsOn": [
+        "K1"
+      ],
+      "statement": "Compare the plate with the request: equal is fed; less leaves the monster hungry; more is too much. Either miss costs one heart and the plate. The game says by how much (the difference).",
+      "misconception": "Give a bit extra to be safe.",
+      "accuracy": "exact",
+      "boundary": "exact",
+      "verification": "Serve 3/4 to a 2/3 request: too much by 1/12, one heart lost.",
+      "boundaryNote": "Exact rational comparison, no rounding."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "Me gustaría que hiciésemos una prueba para crear un juego de esta misma manera, utilizando estas reglas. Así que bueno, descárgalo, prepáralo y vamos a hacer una prueba aquí para crear un juego cortito para aprender las fracciones que sea roguelike.\n\n[clarify reply]\nMecánica: Pizza-defensa por oleadas · Edad: 1.º-2.º ESO (Recomendado) · Estilo: Chunky 8-bit (Recomendado) · Destino: Dentro de COMPRENDO (Recomendado)\n\n[options chosen]\nPizza-defensa por oleadas: Cortas pizzas o barras en partes para dar a cada monstruo la porción exacta que pide; oleadas cada vez más difíciles con mejoras entre ellas.\n1.º-2.º ESO: Suma y resta con distinto denominador, equivalentes y comparar. Encaja con mates/ y Dragones de COMPRENDO.\nChunky 8-bit: Píxel grande, colores vivos, aspecto de roguelike clásico.\nDentro de COMPRENDO: Carpeta nueva (p. ej. fracciones/) en la rama de trabajo, con XP de la web y botón en Practicar. Sin PR.",
+  "ruleSources": [
+    {
+      "id": "openstax-prealgebra-4-1",
+      "publisher": "OpenStax, Rice University",
+      "url": "https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions",
+      "version": "Prealgebra 2e (2020)",
+      "summary": "Fractions as parts of a whole cut into equal parts; equivalent fractions by multiplying top and bottom by the same number.",
+      "scope": "public"
+    },
+    {
+      "id": "openstax-prealgebra-4-5",
+      "publisher": "OpenStax, Rice University",
+      "url": "https://openstax.org/books/prealgebra-2e/pages/4-5-add-and-subtract-fractions-with-different-denominators",
+      "version": "Prealgebra 2e (2020)",
+      "summary": "Add fractions with different denominators through a common denominator; compare fractions.",
+      "scope": "public"
+    },
+    {
+      "id": "rd-217-2022",
+      "publisher": "BOE, Real Decreto 217/2022 (Matemáticas ESO)",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-4975",
+      "version": "2022",
+      "summary": "Saberes básicos de 1.º-2.º ESO: sentido numérico, fracciones, equivalencia y operaciones.",
+      "scope": "public"
+    }
+  ],
+  "requirements": [
+    { "id": "R1", "source": "user", "quote": "un juego cortito para aprender las fracciones", "text": "A full run is 5 waves and about 5–8 minutes; every request is a fraction of a pizza.", "check": { "kind": "play" } },
+    { "id": "R2", "source": "user", "quote": "que sea roguelike", "text": "Runs are seeded, hearts are lost for good, and after each wave the player picks 1 of 3 upgrades that change the next waves.", "check": { "kind": "state", "seed": 1, "script": [], "expect": "st === \"playing\" && s.hearts >= 3 && s.wave === 0" } },
+    { "id": "R3", "source": "user", "quote": "Cortas pizzas o barras en partes para dar a cada monstruo la porción exacta que pide", "text": "The player cuts whole pizzas with owned cutters, moves slices to a plate and serves; only an exact amount feeds the monster.", "check": { "kind": "play" } },
+    { "id": "R4", "source": "user", "quote": "oleadas cada vez más difíciles con mejoras entre ellas", "text": "Requests use the newest cutter and grow in size; the last wave has a monster asking for more than one pizza.", "check": { "kind": "play" } },
+    { "id": "R5", "source": "user", "quote": "Suma y resta con distinto denominador, equivalentes y comparar", "text": "Exactness is by value (K2), the plate is a sum of unlike fractions (K3) and a miss says how much was missing or extra (K4).", "check": { "kind": "play" } },
+    { "id": "R6", "source": "user", "quote": "Chunky 8-bit", "text": "Code-drawn pixel art in the chunky-8bit palette, upscaled with crisp pixels.", "check": { "kind": "visual" } },
+    { "id": "R7", "source": "user", "quote": "Dentro de COMPRENDO", "text": "The game lives in a new folder of the COMPRENDO site, gives XP through the site and appears in Practicar.", "check": { "kind": "play" } },
+    { "id": "R8", "source": "harness", "assumed": true, "text": "Spanish first, English and Catalan via ?lang=es|en|ca, phone and desktop, touch and mouse.", "check": { "kind": "visual" } },
+    { "id": "R9", "source": "harness", "assumed": true, "text": "Scope: add and compare fractions with denominators 2–12 and equivalents; no decimals, percentages, multiplication or division.", "check": { "kind": "play" } }
+  ]
+}

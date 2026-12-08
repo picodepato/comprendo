@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es" data-pack="chunky-8bit" data-ga-flow="off">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Justo la porción</title>
+  <link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <main id="stage" data-ga-world data-ga-art-stage>
+    <header id="mast">
+      <div id="titles"><h1 data-ga-copy="title"></h1><p id="subtitle" data-ga-copy="subtitle"></p><p id="goal" class="goal" data-ga-goal></p></div>
+      <div id="stats" data-ga-hud="critical"></div>
+      <div id="settings" data-ga-hud>
+        <button type="button" class="ga-button setting" data-ga-locale-switch id="locale"></button>
+        <button type="button" class="ga-button setting" id="sound" aria-pressed="false"></button>
+        <button type="button" class="ga-button setting" data-ga-ui="pause" id="pause"></button>
+      </div>
+    </header>
+    <section id="street" data-ga-world-surface>
+      <canvas id="scene" width="192" height="80" aria-hidden="true"></canvas>
+      <div id="bubble" class="ga-card" aria-live="polite"></div>
+    </section>
+    <p id="news" class="ga-toast" data-ga-feedback aria-live="polite"></p>
+    <section id="counter" data-ga-world-surface>
+      <h2 id="board-title" class="label"></h2>
+      <div id="board"></div>
+    </section>
+    <section id="plate-box" class="ga-panel" data-ga-world-surface>
+      <h2 id="plate-title" class="label"></h2>
+      <div id="plate-view"><canvas id="plate" width="40" height="40" aria-hidden="true"></canvas><canvas id="plate2" width="40" height="40" aria-hidden="true" hidden></canvas></div>
+      <p id="expr" aria-live="polite"></p>
+      <div class="row">
+        <button type="button" class="ga-button" data-ga-action="wait" id="wait"></button>
+        <button type="button" class="ga-button" data-ga-action="undo" id="undo"></button>
+        <button type="button" class="ga-button" data-primary data-ga-action="serve" data-ga-world-object="serve" id="serve"></button>
+      </div>
+    </section>
+
+    <section id="draft" class="ga-menu" role="dialog" aria-modal="true" aria-labelledby="draft-title" hidden>
+      <h2 id="draft-title"></h2>
+      <p id="draft-sub"></p>
+      <div id="offers"></div>
+    </section>
+    <section id="ready" class="ga-menu" data-ga-run-ready role="dialog" aria-modal="true" aria-labelledby="ready-title" hidden>
+      <canvas class="seal" width="24" height="24" aria-hidden="true"></canvas>
+      <h2 id="ready-title"></h2>
+      <p id="ready-sub"></p>
+      <p class="goal"></p>
+      <p id="rules"></p>
+      <button type="button" class="ga-button" data-primary data-ga-ui="start" id="start"></button>
+    </section>
+    <section id="end" class="ga-menu" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+      <canvas id="end-art" width="48" height="32" aria-hidden="true"></canvas>
+      <h2 id="end-title"></h2>
+      <p data-ga-cause></p>
+      <div id="tally"></div>
+      <button type="button" class="ga-button" data-primary data-ga-ui="restart" id="restart"></button>
+    </section>
+    <section id="menu" class="ga-menu" role="dialog" aria-modal="true" aria-labelledby="menu-title" hidden>
+      <h2 id="menu-title"></h2>
+      <button type="button" class="ga-button" data-ga-ui="resume" id="resume"></button>
+      <button type="button" class="ga-button" data-ga-ui="reset" id="reset"></button>
+    </section>
+  </main>
+  <script src="ga-kernel.js"></script>
+  <script src="rules.js"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+/* COMPRENDO · «Justo la porción» (porciones/): tarjeta y marco del juego. El juego tiene su propio CSS en porciones/juego/. */
+.po-tile{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:14px 0;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,#c8553d 24%,var(--panel)),var(--panel));border:1px solid var(--line);border-left:6px solid #c8553d;color:var(--ink);text-decoration:none}
+.po-tile:hover{border-color:#c8553d}
+.po-ti{font-size:40px;flex:none}
+.po-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.35}
+.po-tt b{font-size:18px}.po-tt span,.po-tt small{color:var(--mute);font-size:14px}
+.po-tile .btn{flex:none}
+@media(max-width:480px){.po-tile{flex-wrap:wrap}.po-tile .btn{width:100%;justify-content:center}}
+
+.po{display:flex;flex-direction:column;gap:8px}
+.po-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.po-salir{font-weight:600}
+.po-tit{font-size:18px}
+.po-stats{color:var(--mute);font-size:14px;margin-inline-start:auto}
+.po-msg{margin:0;font-weight:600;min-height:0}
+.po-msg:empty{display:none}
+.po-frame{display:block;width:100%;height:min(860px,calc(100dvh - 150px));min-height:640px;border:0;border-radius:12px;background:#182626}
+/* móvil: el juego a pantalla completa, por encima de las barras de la web (el propio juego pone un ✕ para salir) */
+@media(max-width:600px){.po-frame{position:fixed;inset:0;width:100vw;height:100dvh;min-height:0;border-radius:0;z-index:1000}}
