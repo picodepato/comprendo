@@ -1,5 +1,5 @@
 // «Detective de oraciones» (#detective): el banco de casos es coherente (cada marca usa una etiqueta del curso, el veredicto está entre las opciones
-// y un análisis perfecto da 3 estrellas), tarjeta en Practicar, el juego carga en su marco, se marca un grupo a mano (primera y última palabra →
+// y un análisis perfecto da 3 estrellas), tarjeta en Practicar, el juego carga en su marco, se marca un grupo a mano (tocando sus palabras una a una →
 // tipo → función → Anotar), «Interrogar» da una pista, al resolver sale la corrección y «Siguiente caso» sigue; al acabar la ronda sale el informe,
 // se da XP y se guarda el progreso (S.g.de); un mensaje falso no da XP; en el móvil cabe sin scroll horizontal y el ✕ vuelve. Sin errores en la consola.
 // Uso: node qa/prueba-detective.mjs http://localhost:8805 [carpeta-capturas]
@@ -37,7 +37,7 @@ let [F, fr] = await marco(P);
 ok(/detective de oraciones/i.test(await F.locator(".logo").textContent()) && await F.locator(".curso").count() === 4, "#detective abre el juego con los 4 cursos");
 await F.locator('[data-curso="1"]').click();
 const m = await fr.evaluate(() => window.__DET__.state().cs.marks.find(x => x.f === "SUJ") || window.__DET__.state().cs.marks.find(x => x.t));
-await F.locator(`[data-word="${m.a}"]`).click(); await F.locator(`[data-word="${m.b}"]`).click();
+for (let i = m.a; i <= m.b; i++) await F.locator(`[data-word="${i}"]`).click();  // toques uno a uno, como un rotulador
 await F.locator(`#tipos .chip[title="${C.TIPOS[m.t]}"]`).click();
 await F.locator(`#funcs .chip[title="${C.F[m.f][1]}"]`).click();
 await F.locator("#b-anotar").click();

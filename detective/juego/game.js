@@ -24,7 +24,7 @@ const BURST = (txt, color) => `<svg viewBox="0 0 220 120"><path d="M110 4 L128 3
 $('#detective').innerHTML = DETECTIVE; $('#cover-art').innerHTML = DETECTIVE;
 
 /* ---------- estado ---------- */
-let run = null, cs = null, user = [], sel = null, selEnd = false, pickT = null, pickF = null, verdict = null, selMark = -1, last = null;
+let run = null, cs = null, user = [], sel = null, pickT = null, pickF = null, verdict = null, selMark = -1, last = null;
 const GROUPS = [['Sujeto y predicado', ['NV', 'SUJ', 'PV', 'PN']], ['Complementos del verbo', ['CD', 'CI', 'ATR', 'CPRED', 'CREG', 'CAG']],
   ['Circunstanciales', ['CCL', 'CCT', 'CCM', 'CCCANT', 'CCCOMP', 'CCINS', 'CCCAU', 'CCFIN']],
   ['Proposiciones y nexos', ['PROP', 'NX', 'ANT', 'REL']]];
@@ -61,7 +61,7 @@ function drawSheet(box, words, marks, opts = {}) {
     const inSel = sel && !opts.static && i >= sel.a && i <= sel.b;
     const b = el(opts.static ? 'span' : 'button', 'word' + (inSel ? ' sel' : ''), w);
     b.style.gridColumn = String(i + 1); b.style.gridRow = '1';
-    if (!opts.static) { b.type = 'button'; b.dataset.word = i; b.setAttribute('aria-pressed', String(!!inSel)); b.addEventListener('click', () => tapWord(i)); }
+    if (!opts.static) { b.type = 'button'; b.dataset.word = i; b.setAttribute('aria-pressed', String(!!inSel)); b.addEventListener('pointerdown', (e) => dragStart(e, i)); b.addEventListener('click', (e) => { if (e.detail === 0) tapWord(i); }); }
     box.append(b);
   });
   const rows = layout(marks);
@@ -76,13 +76,45 @@ function drawSheet(box, words, marks, opts = {}) {
 }
 
 /* ---------- acciones ---------- */
+/* marcar como con un rotulador: tocar palabras una a una (la marca crece o se encoge por los extremos) o arrastrar el dedo por encima */
 function tapWord(i) {
   selMark = -1;
-  if (!sel || selEnd) { sel = { a: i, b: i }; selEnd = false; }
-  else { sel = { a: Math.min(sel.a, i), b: Math.max(sel.a, i) }; selEnd = true; }
-  say(`Has rodeado <b>«${esc(cs.words.slice(sel.a, sel.b + 1).join(' '))}»</b>. ${selEnd ? '' : 'Toca la última palabra del grupo (o la misma si es solo una). '}Ahora elige su ${C.needsTipo(run.level, pickF || 'SUJ') && L().tipos.length ? 'tipo y su ' : ''}función.`);
+  if (!sel) sel = { a: i, b: i };
+  else if (i < sel.a || i > sel.b) sel = { a: Math.min(sel.a, i), b: Math.max(sel.b, i) };
+  else if (sel.a === sel.b) sel = null;
+  else if (i === sel.a) sel = { a: i + 1, b: sel.b };
+  else if (i === sel.b) sel = { a: sel.a, b: i - 1 };
+  else sel = { a: sel.a, b: i };
+  told();
+}
+function told() {
+  if (!sel) say('Selección vacía. Toca o arrastra sobre las palabras del grupo.');
+  else say(`Marcado: <b>«${esc(cs.words.slice(sel.a, sel.b + 1).join(' '))}»</b>. Toca más palabras para alargarlo (o una de los extremos para quitarla) y elige su ${L().tipos.length ? 'tipo y su ' : ''}etiqueta.`);
   render();
 }
+let drag = null;
+function dragStart(e, i) {
+  if (e.button > 0) return;
+  drag = { i, moved: false, base: sel ? { ...sel } : null };
+  try { e.target.releasePointerCapture?.(e.pointerId); } catch (er) { /* */ }
+}
+addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const w = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('#sheet .word');
+  if (!w) return;
+  const j = Number(w.dataset.word);
+  if (j === drag.i && !drag.moved) return;
+  drag.moved = true; selMark = -1;
+  const next = { a: Math.min(drag.i, j), b: Math.max(drag.i, j) };
+  if (!sel || sel.a !== next.a || sel.b !== next.b) { sel = next; told(); }
+});
+addEventListener('pointerup', (e) => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!d.moved) { sel = d.base; tapWord(d.i); }
+  e.preventDefault();
+});
+addEventListener('pointercancel', () => { drag = null; });
 function anotar() {
   if (!sel || !pickF || (C.needsTipo(run.level, pickF) && !pickT)) return;
   const m = { a: sel.a, b: sel.b, f: pickF, t: C.needsTipo(run.level, pickF) ? pickT : null };
@@ -107,10 +139,10 @@ function resolver() {
   last = g; showReview(g);
 }
 function startCase() {
-  cs = C.caseOf(run.level, run.order[run.at]); user = []; sel = null; selEnd = false; pickT = null; pickF = null; verdict = null; selMark = -1;
+  cs = C.caseOf(run.level, run.order[run.at]); user = []; sel = null; pickT = null; pickF = null; verdict = null; selMark = -1;
   $('#case-title').textContent = `Caso ${run.at + 1} de ${run.order.length} · ${L().zone}`;
   say(run.at === 0
-    ? `¡Bienvenido/a a ${esc(L().zone)}! Toca la <b>primera</b> y la <b>última</b> palabra de un grupo para rodearlo, elige su etiqueta y pulsa <b>Anotar</b>.`
+    ? `¡Bienvenido/a a ${esc(L().zone)}! Marca un grupo como con un rotulador: <b>toca sus palabras</b> una a una o <b>arrastra el dedo</b> por encima. Luego elige su etiqueta y pulsa <b>Anotar</b>.`
     : `Nuevo caso. Empieza por el verbo: ¿cuál es el verbo conjugado?`);
   render();
 }
